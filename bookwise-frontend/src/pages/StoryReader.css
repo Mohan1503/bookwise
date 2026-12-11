@@ -620,3 +620,281 @@
 @media (prefers-reduced-motion: reduce) {
   .tale *, .tale { transition: none !important; animation: none !important; }
 }
+
+/* --- Picture-book backdrop (paper theme) -------------------------------------------- */
+.tale--paper {
+  background:
+    radial-gradient(rgba(247, 185, 51, 0.26) 1.5px, transparent 1.5px) 0 0 / 44px 44px,
+    radial-gradient(rgba(109, 183, 255, 0.24) 1.5px, transparent 1.5px) 22px 22px / 62px 62px,
+    radial-gradient(circle at 8% 10%, rgba(255, 214, 102, 0.42), transparent 30%),
+    radial-gradient(circle at 93% 7%, rgba(133, 201, 255, 0.4), transparent 28%),
+    radial-gradient(circle at 90% 90%, rgba(255, 170, 205, 0.36), transparent 30%),
+    radial-gradient(circle at 10% 88%, rgba(158, 230, 180, 0.38), transparent 28%),
+    var(--tale-bg);
+}
+
+/* The story sits on a soft picture-book page in the scrolling view. */
+.tale--paper .tale__page .tale__story {
+  padding: clamp(1.4rem, 4vw, 3rem);
+  border: 1px solid var(--tale-line);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 214, 102, 0.16), transparent 38%),
+    var(--tale-surface);
+  box-shadow: 0 26px 50px -34px rgba(92, 62, 12, 0.45);
+}
+
+/* --- Book view: the story as pages you turn ----------------------------------------- */
+.tale__book-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 2.4rem 1rem 8rem;
+}
+
+.tale__book-shell {
+  position: relative;
+  width: min(1040px, 100%);
+  padding: clamp(16px, 2.6vw, 32px) clamp(18px, 3.4vw, 44px);
+  border: 1px solid var(--tale-line);
+  border-radius: 22px;
+  background: var(--tale-surface);
+  box-shadow:
+    0 1px 0 var(--tale-line),
+    0 2px 0 var(--tale-surface),
+    0 3px 0 var(--tale-line),
+    0 4px 0 var(--tale-surface),
+    0 34px 60px -34px rgba(72, 46, 8, 0.5);
+}
+
+.tale__book-shell.is-spread::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 50%;
+  width: 54px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(90, 62, 20, 0.07) 42%,
+    rgba(90, 62, 20, 0.14) 50%,
+    rgba(90, 62, 20, 0.07) 58%,
+    transparent
+  );
+}
+
+.tale__book {
+  position: relative;
+  overflow: hidden;
+  height: clamp(360px, calc(100dvh - 320px), 660px);
+}
+
+/* Fixed height + column-width turns the text into pages; the transform shows one
+   (or a spread of two) at a time. */
+.tale__book-flow {
+  position: relative;
+  column-fill: auto;
+  transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.tale__book-flow .tale__story {
+  max-width: none;
+  margin: 0;
+}
+
+.tale__book-foot {
+  color: var(--tale-soft);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.tale__book-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.tale__book-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.65rem 1.35rem;
+  border: 1.5px solid var(--tale-line);
+  border-radius: 999px;
+  background: var(--tale-surface);
+  color: var(--tale-ink);
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--tale-line);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.tale__book-turn:hover:not(:disabled) { transform: translateY(-2px); }
+.tale__book-turn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 2px 0 var(--tale-line); }
+.tale__book-turn:disabled { opacity: 0.45; cursor: default; }
+
+.tale__book-turn--next {
+  border-color: var(--tale-accent);
+  background: var(--tale-accent);
+  color: #fff;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--tale-accent) 65%, #000);
+}
+
+@media (max-width: 640px) {
+  .tale__book-wrap { padding: 1.4rem 0.75rem 7.5rem; }
+  .tale__book { height: clamp(340px, calc(100dvh - 300px), 560px); }
+  .tale__book-shell { border-radius: 18px; }
+  .tale--paper .tale__page .tale__story { border-radius: 20px; }
+}
+
+/* --- Page-turn animation ------------------------------------------------------------ */
+.tale__leaf {
+  position: absolute;
+  top: clamp(16px, 2.6vw, 32px);
+  bottom: clamp(16px, 2.6vw, 32px);
+  width: 50%;
+  border-radius: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06) 55%, rgba(96, 66, 20, 0.16)),
+    var(--tale-surface);
+  box-shadow: -24px 10px 44px -26px rgba(64, 42, 8, 0.55);
+  will-change: transform, opacity;
+}
+
+.tale__book-shell:not(.is-spread) .tale__leaf { width: 100%; }
+
+.tale__leaf--next {
+  right: clamp(18px, 3.4vw, 44px);
+  transform-origin: left center;
+  animation: tale-leaf-next 520ms cubic-bezier(0.3, 0.1, 0.32, 1) forwards;
+}
+
+.tale__leaf--prev {
+  left: clamp(18px, 3.4vw, 44px);
+  transform-origin: right center;
+  animation: tale-leaf-prev 520ms cubic-bezier(0.3, 0.1, 0.32, 1) forwards;
+}
+
+@keyframes tale-leaf-next {
+  from { transform: perspective(1800px) rotateY(0deg); opacity: 0.95; }
+  60% { opacity: 0.8; }
+  to { transform: perspective(1800px) rotateY(-125deg); opacity: 0; }
+}
+
+@keyframes tale-leaf-prev {
+  from { transform: perspective(1800px) rotateY(0deg); opacity: 0.95; }
+  60% { opacity: 0.8; }
+  to { transform: perspective(1800px) rotateY(125deg); opacity: 0; }
+}
+
+.tale__book-shell.is-turning { animation: tale-book-settle 520ms ease; }
+
+@keyframes tale-book-settle {
+  40% { transform: translateY(-2px) rotate(0.15deg); }
+}
+
+/* --- Playful doodles around the story (paper theme) ---------------------------------- */
+.tale__doodles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tale__page,
+.tale__book-wrap,
+.tale__missing {
+  position: relative;
+  z-index: 1;
+}
+
+.tale__doodle { position: absolute; }
+
+.tale__doodle--sun {
+  top: 86px;
+  left: clamp(8px, 4vw, 56px);
+  width: clamp(56px, 7vw, 84px);
+  color: #f7c948;
+  filter: drop-shadow(0 8px 14px rgba(247, 201, 72, 0.3));
+  animation: tale-doodle-sway 10s ease-in-out infinite;
+}
+
+.tale__doodle-rays {
+  transform-origin: 32px 32px;
+  animation: tale-doodle-spin 70s linear infinite;
+}
+
+.tale__doodle--cloud {
+  color: #eef6ff;
+  filter: drop-shadow(0 10px 16px rgba(80, 130, 200, 0.18));
+}
+
+.tale__doodle--cloud-a {
+  top: 160px;
+  right: 5%;
+  width: clamp(70px, 9vw, 120px);
+  animation: tale-doodle-drift 26s ease-in-out infinite;
+}
+
+.tale__doodle--cloud-b {
+  top: 48%;
+  left: 2.5%;
+  width: clamp(48px, 6vw, 84px);
+  opacity: 0.7;
+  animation: tale-doodle-drift 34s ease-in-out infinite reverse;
+}
+
+.tale__doodle--star {
+  width: 22px;
+  color: #ffd166;
+  animation: tale-doodle-twinkle 4.5s ease-in-out infinite;
+}
+
+.tale__doodle--star-a { top: 34%; right: 4.5%; }
+.tale__doodle--star-b { bottom: 20%; left: 7%; width: 16px; animation-delay: -2.2s; }
+
+.tale__doodle--balloon {
+  right: 6%;
+  bottom: 10%;
+  width: clamp(34px, 4vw, 48px);
+  color: #ff8fa3;
+  filter: drop-shadow(0 10px 14px rgba(255, 143, 163, 0.3));
+  animation: tale-doodle-float 8s ease-in-out infinite;
+}
+
+@keyframes tale-doodle-sway {
+  50% { transform: translateY(8px) rotate(3deg); }
+}
+
+@keyframes tale-doodle-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tale-doodle-drift {
+  50% { transform: translate(26px, -8px); }
+}
+
+@keyframes tale-doodle-twinkle {
+  50% { opacity: 0.35; transform: scale(0.8) rotate(12deg); }
+}
+
+@keyframes tale-doodle-float {
+  50% { transform: translateY(-16px) rotate(-2deg); }
+}
+
+@media (max-width: 720px) {
+  .tale__doodle--cloud-b,
+  .tale__doodle--star-b { display: none; }
+  .tale__doodle--sun { top: 74px; }
+}

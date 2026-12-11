@@ -34,8 +34,8 @@ export default function AuthLayout() {
           </ul>
 
           <p className="auth-layout__note">
-            This is a frontend demo. Accounts are stored in your browser only —
-            please do not use a real password.
+            Your account is stored securely on the BookWise server. Use a
+            strong, unique password you don’t use anywhere else.
           </p>
         </div>
       </section>

@@ -2,7 +2,7 @@
   padding-block: 52px 28px;
   background:
     radial-gradient(circle at 78% 0%, rgba(61, 78, 216, 0.1), transparent 52%),
-    linear-gradient(180deg, #fdfbf7 0%, var(--ivory) 100%);
+    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -122,7 +122,7 @@
 .explore__skeleton {
   aspect-ratio: 3 / 5;
   border-radius: var(--radius-lg);
-  background: linear-gradient(100deg, var(--ivory-deep) 30%, #faf6ee 50%, var(--ivory-deep) 70%);
+  background: linear-gradient(100deg, var(--ivory-deep) 30%, var(--surface) 50%, var(--ivory-deep) 70%);
   background-size: 200% 100%;
   animation: explore-shimmer 1.2s linear infinite;
 }

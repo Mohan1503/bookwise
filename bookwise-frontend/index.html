@@ -8,7 +8,23 @@
       name="description"
       content="BookWise — a modern digital bookstore with an AI reading assistant. Read smarter. Discover more."
     />
-    <meta name="theme-color" content="#faf7f1" />
+    <meta name="theme-color" id="theme-color" content="#faf7f1" />
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('bookwise.theme');
+          var dark =
+            stored === 'dark' ||
+            (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          document.getElementById('theme-color').setAttribute('content', dark ? '#0d1220' : '#faf7f1');
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -78,7 +78,7 @@ const expectations = [
 let failures = 0;
 
 for (const [path, needle] of expectations) {
-  let html = '';
+  let html;
   try {
     html = renderAt(path);
   } catch (error) {

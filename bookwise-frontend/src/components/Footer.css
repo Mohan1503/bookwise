@@ -1,6 +1,6 @@
 .footer {
   margin-top: auto;
-  background: var(--navy);
+  background: var(--inverse);
   color: #c9d0e4;
   padding-block: 64px 28px;
 }

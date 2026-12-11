@@ -37,7 +37,7 @@
   background:
     radial-gradient(circle at 85% 18%, rgba(61, 78, 216, 0.16), transparent 42%),
     radial-gradient(circle at 8% 90%, rgba(234, 179, 8, 0.1), transparent 38%),
-    linear-gradient(180deg, #fdfbf7 0%, var(--ivory) 100%);
+    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -45,7 +45,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(16, 26, 51, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: linear-gradient(90deg, transparent 0%, #000 55%, transparent 100%);
   pointer-events: none;
@@ -123,7 +123,7 @@
   padding: 5px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--surface-glass-soft);
   color: var(--navy-soft);
   font-weight: 600;
   transition: border-color var(--transition), color var(--transition);
@@ -253,7 +253,7 @@
   padding: 12px 18px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--surface-glass);
   box-shadow: var(--shadow-md);
   color: var(--navy-soft);
   font-size: 0.88rem;
@@ -384,7 +384,7 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: linear-gradient(140deg, var(--indigo-soft), #f3e8ff);
+  background: linear-gradient(140deg, var(--indigo-soft), var(--ivory-deep));
   color: var(--indigo);
 }
 
@@ -402,7 +402,7 @@
 .home-feature__badge {
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: #fdf3e0;
+  background: var(--warning-soft);
   color: var(--warning);
   font-family: var(--font-sans);
   font-size: 0.7rem;
@@ -452,8 +452,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
   font-family: var(--font-serif);
   font-size: 1.3rem;
   font-weight: 600;
@@ -545,15 +545,15 @@
   align-self: flex-end;
   max-width: 85%;
   border-bottom-right-radius: 4px;
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
 }
 
 .home-ai__bubble--ai {
   align-self: flex-start;
   border-bottom-left-radius: 4px;
   background: rgba(255, 255, 255, 0.95);
-  color: var(--navy-soft);
+  color: #3a4560;
 }
 
 .home-ai__label {
@@ -609,8 +609,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: var(--navy);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-text);
 }
 
 .home-stack__item span:last-child {

@@ -54,7 +54,7 @@ export default function Footer() {
 
         <div className="footer__bottom">
           <p className="footer__copyright">
-            © {year} BookWise. A frontend demo — no real payments are processed.
+            © {year} BookWise. Cart and checkout are demos — no real payments are processed.
           </p>
           <ul className="footer__legal">
             {legalLinks.map((link) => (

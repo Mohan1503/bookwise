@@ -67,15 +67,15 @@
 }
 
 .admin-alert--error {
-  border-color: #f5c2c5;
+  border-color: var(--danger-border);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
 .admin-alert--warning {
-  border-color: #f1dcae;
-  background: #fdf6e7;
-  color: #7a5310;
+  border-color: var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning-text);
 }
 
 .admin-toast--error {
@@ -112,7 +112,7 @@
 }
 
 .admin-stat--link:hover {
-  border-color: #c7cdf6;
+  border-color: var(--indigo);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -171,7 +171,7 @@
 }
 
 .admin-card--danger {
-  border-color: #f5d0d2;
+  border-color: var(--danger-border);
 }
 
 .admin-danger {
@@ -586,7 +586,7 @@ select.input {
 }
 
 .picker__chip button:hover {
-  background: rgb(61 78 216 / 15%);
+  background: var(--indigo-soft);
 }
 
 .picker__box {
@@ -598,7 +598,7 @@ select.input {
 
 .picker__box:focus-within {
   border-color: var(--indigo);
-  box-shadow: 0 0 0 3px rgba(61, 78, 216, 0.14);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .picker__search {
@@ -660,8 +660,8 @@ select.input {
 }
 
 .picker__option.is-selected .picker__check {
-  border-color: var(--indigo);
-  background: var(--indigo);
+  border-color: var(--indigo-solid);
+  background: var(--indigo-solid);
 }
 
 .picker__empty {

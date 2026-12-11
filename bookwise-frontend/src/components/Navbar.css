@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(250, 247, 241, 0.9);
+  background: var(--nav-glass);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-soft);
 }
@@ -39,8 +39,8 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--navy);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-text);
 }
 
 .navbar__links {
@@ -118,8 +118,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 18px;
@@ -156,8 +156,8 @@
 }
 
 .navbar__avatar:hover {
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
 }
 
 .navbar__burger {
@@ -218,15 +218,15 @@
 
 .navbar__drawer-link--primary {
   margin-top: 6px;
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
   text-align: center;
   font-weight: 600;
 }
 
 .navbar__drawer-link--primary:hover {
-  background: var(--indigo-deep);
-  color: #fff;
+  background: var(--indigo-solid-hover);
+  color: var(--on-indigo);
 }
 
 .navbar__drawer-divider {

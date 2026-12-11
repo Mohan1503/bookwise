@@ -2,7 +2,7 @@
   padding-block: 48px 30px;
   background:
     radial-gradient(circle at 84% 8%, rgba(61, 78, 216, 0.12), transparent 46%),
-    linear-gradient(180deg, #fdfbf7 0%, var(--ivory) 100%);
+    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -203,8 +203,8 @@
 }
 
 .chat__row--user .chat__avatar {
-  background: var(--navy);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--inverse-text);
 }
 
 .chat__bubble {
@@ -220,9 +220,9 @@
 
 .chat__row--user .chat__bubble {
   border-radius: 16px 16px 4px 16px;
-  background: var(--indigo);
-  border-color: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  border-color: var(--indigo-solid);
+  color: var(--on-indigo);
 }
 
 .chat__bubble--loading {
@@ -282,8 +282,8 @@
 
 .chat__cite:hover,
 .chat__cite:focus-visible {
-  background: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  color: var(--on-indigo);
 }
 
 .chat__sources {

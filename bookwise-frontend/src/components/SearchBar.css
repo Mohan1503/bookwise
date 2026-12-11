@@ -72,13 +72,13 @@
 }
 
 .filter-chip--active {
-  background: var(--indigo);
-  border-color: var(--indigo);
-  color: #fff;
+  background: var(--indigo-solid);
+  border-color: var(--indigo-solid);
+  color: var(--on-indigo);
 }
 
 .filter-chip--active:hover {
-  color: #fff;
+  color: var(--on-indigo);
 }
 
 .search-bar__count {

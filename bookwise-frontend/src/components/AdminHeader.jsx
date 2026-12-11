@@ -1,6 +1,7 @@
-import { Menu, Search, ShieldCheck, X } from 'lucide-react';
+import { Menu, Moon, Search, ShieldCheck, Sun, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import useTheme from '../hooks/useTheme';
 import './AdminHeader.css';
 
 const TITLES = [
@@ -21,6 +22,8 @@ export default function AdminHeader({ onToggleMenu, menuOpen }) {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const { resolvedTheme, toggle: toggleTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const currentQuery = pathname === '/admin/books' ? new URLSearchParams(search).get('q') ?? '' : '';
 
   function handleSearch(event) {
@@ -56,6 +59,16 @@ export default function AdminHeader({ onToggleMenu, menuOpen }) {
           autoComplete="off"
         />
       </form>
+
+      <button
+        type="button"
+        className="admin-header__theme"
+        onClick={toggleTheme}
+        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+      </button>
 
       <div className="admin-header__profile" title={user?.email}>
         <span className="admin-header__avatar" aria-hidden="true">

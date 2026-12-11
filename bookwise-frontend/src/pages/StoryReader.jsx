@@ -34,6 +34,7 @@ const FONTS = [
   { value: 'sans', label: 'Sans' },
 ];
 const SIZES = [16, 17, 18, 19, 20, 22, 24, 26];
+const BOOK_GAP = 48; // space between the pages of the book view
 
 // Literata is a typeface made for long reading on screens; only the story reader loads it.
 function loadReadingFont() {
@@ -79,6 +80,40 @@ function joinParts(parts, current, onPick) {
       <Sentence part={part} current={current} onPick={onPick} />
     </span>
   ));
+}
+
+/** Playful animated illustrations around the story (paper theme only). */
+function StoryDoodles() {
+  return (
+    <div className="tale__doodles" aria-hidden="true">
+      <svg className="tale__doodle tale__doodle--sun" viewBox="0 0 64 64" fill="none">
+        <g className="tale__doodle-rays" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+          <path d="M32 5v7M32 52v7M5 32h7M52 32h7M12.6 12.6l5 5M46.4 46.4l5 5M51.4 12.6l-5 5M17.6 46.4l-5 5" />
+        </g>
+        <circle cx="32" cy="32" r="13" fill="currentColor" />
+      </svg>
+
+      <svg className="tale__doodle tale__doodle--cloud tale__doodle--cloud-a" viewBox="0 0 96 48" fill="currentColor">
+        <path d="M22 40a12 12 0 0 1-1-23.9A16 16 0 0 1 52.6 12a13 13 0 0 1 20 9.6A10.5 10.5 0 0 1 70 40Z" />
+      </svg>
+      <svg className="tale__doodle tale__doodle--cloud tale__doodle--cloud-b" viewBox="0 0 96 48" fill="currentColor">
+        <path d="M22 40a12 12 0 0 1-1-23.9A16 16 0 0 1 52.6 12a13 13 0 0 1 20 9.6A10.5 10.5 0 0 1 70 40Z" />
+      </svg>
+
+      <svg className="tale__doodle tale__doodle--star tale__doodle--star-a" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 1.5 14.9 9l7.6 3-7.6 3-2.9 7.5L9.1 15 1.5 12l7.6-3Z" />
+      </svg>
+      <svg className="tale__doodle tale__doodle--star tale__doodle--star-b" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 1.5 14.9 9l7.6 3-7.6 3-2.9 7.5L9.1 15 1.5 12l7.6-3Z" />
+      </svg>
+
+      <svg className="tale__doodle tale__doodle--balloon" viewBox="0 0 48 64" fill="none">
+        <path d="M24 2c11 0 19 8 19 19 0 13-13 22-19 25-6-3-19-12-19-25C5 10 13 2 24 2Z" fill="currentColor" />
+        <path d="M18 46h12l-2 9h-8z" fill="#b9813e" />
+        <path d="M19 44l-2 13M29 44l2 13" stroke="#8a5a26" strokeWidth="1.5" />
+      </svg>
+    </div>
+  );
 }
 
 /** A new story is a fresh reader (state, listening, scroll), so key it by the story. */
@@ -144,18 +179,88 @@ function StoryReader({ bookId, position }) {
     return () => observer.disconnect();
   }, [bookId, position, data, finished]);
 
+  // --- Book view ---------------------------------------------------------------------
+  // Like a picture book: the story is laid out in fixed-height columns, each column is
+  // a page, and the reader turns them (two at a time on wide screens).
+  const [view, setView] = useLocalStorage('bookwise.stories.view', 'scroll'); // 'scroll' | 'book'
+  const [spread, setSpread] = useState(() => (typeof window === 'undefined' ? false : window.matchMedia('(min-width: 900px)').matches));
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
+  const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
+  const bookRef = useRef(null);
+  const flowRef = useRef(null);
+  const [turn, setTurn] = useState(null); // { id, direction } while a page turn animates
+  const turnTimer = useRef(null);
+
+  const turnStep = spread ? 2 : 1;
+  const lastBookPage = Math.max(0, Math.floor((pageCount - 1) / turnStep) * turnStep);
+  const atBookEnd = pageIndex >= lastBookPage;
+  const bookProgress = Math.min(1, (pageIndex + turnStep) / Math.max(1, pageCount));
+
+  useEffect(() => {
+    if (view !== 'book') return undefined;
+    const element = bookRef.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const wide = window.matchMedia('(min-width: 900px)').matches;
+      const columns = wide ? 2 : 1;
+      setSpread(wide);
+      setPageSize({
+        width: Math.floor((element.clientWidth - BOOK_GAP * (columns - 1)) / columns),
+        height: element.clientHeight,
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => observer.disconnect();
+  }, [view]);
+
+  // Count the columns (= pages) once the text is laid out at the current size.
+  useEffect(() => {
+    const flow = flowRef.current;
+    if (view !== 'book' || !flow || !pageSize.width) return;
+    const total = Math.max(1, Math.round((flow.scrollWidth + BOOK_GAP) / (pageSize.width + BOOK_GAP)));
+    setPageCount(total);
+    setPageIndex((index) => Math.min(index, Math.max(0, Math.floor((total - 1) / turnStep) * turnStep)));
+  }, [view, pageSize, data, size, font, turnStep]);
+
+  const turnPage = useCallback((direction) => {
+    const next = Math.min(Math.max(0, pageIndex + direction * turnStep), lastBookPage);
+    if (next === pageIndex) return;
+    setPageIndex(next);
+    // A translucent leaf sweeps over the page while the text slides to its new place.
+    setTurn({ id: Date.now(), direction });
+    clearTimeout(turnTimer.current);
+    turnTimer.current = setTimeout(() => setTurn(null), 560);
+  }, [pageIndex, lastBookPage, turnStep]);
+
+  useEffect(() => () => clearTimeout(turnTimer.current), []);
+
   const goToStory = useCallback((number, state) => navigate(`/stories/${bookId}/${number}`, { state }), [bookId, navigate]);
 
   useEffect(() => {
     const onKey = (event) => {
       if (event.target.closest?.('input, textarea, select') || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') setPanel(null);
+      if (view === 'book') {
+        if (event.key === 'ArrowRight') {
+          if (!atBookEnd) turnPage(1);
+          else if (data?.next) goToStory(data.next.position);
+        }
+        if (event.key === 'ArrowLeft') {
+          if (pageIndex > 0) turnPage(-1);
+          else if (data?.previous) goToStory(data.previous.position);
+        }
+        return;
+      }
       if (event.key === 'ArrowRight' && data?.next) goToStory(data.next.position);
       if (event.key === 'ArrowLeft' && data?.previous) goToStory(data.previous.position);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [data, goToStory]);
+  }, [data, goToStory, view, atBookEnd, pageIndex, turnPage]);
 
   // --- Listen mode -------------------------------------------------------------------
   const layout = useMemo(() => (data ? layoutStory(data) : null), [data]);
@@ -197,14 +302,24 @@ function StoryReader({ bookId, position }) {
     restartSentence();
   }, [voiceSettings, restartSentence]);
 
-  // Keep the sentence being read on screen.
+  // Keep the sentence being read on screen (or on page, in the book view).
   useEffect(() => {
     if (current < 0) return;
     const element = document.querySelector(`.tale__story [data-s="${current}"]`);
     if (!element) return;
+    if (view === 'book') {
+      const step = pageSize.width + BOOK_GAP;
+      if (!pageSize.width) return;
+      // The page is measured after layout, so turn it on the next frame.
+      const page = Math.floor((element.offsetLeft + 1) / step);
+      const frame = requestAnimationFrame(() => {
+        setPageIndex(Math.max(0, Math.floor(page / turnStep) * turnStep));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     const rect = element.getBoundingClientRect();
     if (rect.top < 90 || rect.bottom > window.innerHeight - 120) element.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [current]);
+  }, [current, view, pageSize.width, turnStep]);
 
   // At the end of the story, go on to the next one (if the reader wants that).
   const lastSentence = layout ? layout.sentences.length - 1 : -1;
@@ -235,6 +350,73 @@ function StoryReader({ bookId, position }) {
   const themeClass = `tale tale--${theme} tale--${font}${listenOpen ? ' tale--listening' : ''}`;
   const style = { '--tale-size': `${size}px` };
 
+  const storyContent = !data ? (
+    <div className="tale__loading" role="status">
+      <span className="tale__skeleton tale__skeleton--title" />
+      <span className="tale__skeleton" />
+      <span className="tale__skeleton" />
+      <span className="tale__skeleton tale__skeleton--short" />
+    </div>
+  ) : (
+    <article className="tale__story" lang="en">
+      <header className="tale__head">
+        <p className="tale__kicker">{data.book_title}</p>
+        <h1 className="tale__title"><Sentence part={layout.title} current={current} onPick={pick} /></h1>
+        <p className="tale__meta">
+          <span>{data.reading_minutes} min read</span>
+          {finished ? <span className="tale__read"><Check size={14} aria-hidden="true" /> Read</span> : null}
+        </p>
+        <div className="tale__ornament" aria-hidden="true"><span>❦</span></div>
+      </header>
+
+      <div className="tale__text">
+        {layout.blocks.map((block, index) => {
+          if (block.type === 'break') return <p key={index} className="tale__break" aria-hidden="true">✻ ✻ ✻</p>;
+          if (block.type === 'h') return <h2 key={index} className="tale__subhead">{joinParts(block.parts, current, pick)}</h2>;
+          if (block.type === 'verse') {
+            return (
+              <p key={index} className="tale__verse">
+                {block.lines.map((line, lineIndex) => (
+                  <span key={lineIndex} className="tale__verse-line">{joinParts(line, current, pick)}</span>
+                ))}
+              </p>
+            );
+          }
+          return <p key={index}>{joinParts(block.parts, current, pick)}</p>;
+        })}
+      </div>
+
+      <div className="tale__end" ref={endRef}>
+        <span aria-hidden="true">✦</span> The End <span aria-hidden="true">✦</span>
+      </div>
+
+      <nav className="tale__next" aria-label="More stories">
+        {data.previous ? (
+          <Link to={`/stories/${bookId}/${data.previous.position}`} className="tale__nav tale__nav--previous">
+            <span className="tale__nav-label"><ChevronLeft size={15} aria-hidden="true" /> Previous story</span>
+            <span className="tale__nav-title">{data.previous.title}</span>
+          </Link>
+        ) : <span />}
+        {data.next ? (
+          <Link to={`/stories/${bookId}/${data.next.position}`} className="tale__nav tale__nav--next">
+            <span className="tale__nav-label">Next story <ChevronRight size={15} aria-hidden="true" /></span>
+            <span className="tale__nav-title">{data.next.title}</span>
+          </Link>
+        ) : (
+          <Link to={`/stories/${bookId}`} className="tale__nav tale__nav--next">
+            <span className="tale__nav-label">You finished the book <BookOpen size={15} aria-hidden="true" /></span>
+            <span className="tale__nav-title">Back to {data.book_title}</span>
+          </Link>
+        )}
+      </nav>
+      {data.pdf_page ? (
+        <p className="tale__pdf-link">
+          <Link to={`/read/${bookId}?page=${data.pdf_page}`}>Read this story in the book view <ArrowRight size={14} aria-hidden="true" /></Link>
+        </p>
+      ) : null}
+    </article>
+  );
+
   if (story.error && !data) {
     return (
       <div className={themeClass} style={style}>
@@ -248,7 +430,8 @@ function StoryReader({ bookId, position }) {
 
   return (
     <div className={themeClass} style={style}>
-      <div className="tale__progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
+      {theme === 'paper' ? <StoryDoodles /> : null}
+      <div className="tale__progress" aria-hidden="true"><span style={{ transform: `scaleX(${view === 'book' ? bookProgress : progress})` }} /></div>
 
       <header className="tale__bar">
         <Link to={`/stories/${bookId}`} className="tale__back" aria-label="Back to the collection">
@@ -257,6 +440,16 @@ function StoryReader({ bookId, position }) {
         </Link>
         {data ? <span className="tale__count">Story {data.position} of {data.story_count}</span> : null}
         <div className="tale__tools">
+          <button
+            type="button"
+            className={`tale__tool${view === 'book' ? ' is-active' : ''}`}
+            onClick={() => setView(view === 'book' ? 'scroll' : 'book')}
+            aria-pressed={view === 'book'}
+            aria-label={view === 'book' ? 'Switch to scrolling view' : 'Switch to book view'}
+            title={view === 'book' ? 'Scrolling view' : 'Book view (pages)'}
+          >
+            <BookOpen size={18} />
+          </button>
           <button
             type="button"
             className={`tale__tool${panel === 'contents' ? ' is-active' : ''}`}
@@ -359,74 +552,54 @@ function StoryReader({ bookId, position }) {
         </>
       ) : null}
 
-      <main className="tale__page">
-        {!data ? (
-          <div className="tale__loading" role="status">
-            <span className="tale__skeleton tale__skeleton--title" />
-            <span className="tale__skeleton" />
-            <span className="tale__skeleton" />
-            <span className="tale__skeleton tale__skeleton--short" />
+      {view === 'book' ? (
+        <main className="tale__book-wrap">
+          <div className={`tale__book-shell${spread ? ' is-spread' : ''}${turn ? ` is-turning is-turning--${turn.direction > 0 ? 'next' : 'prev'}` : ''}`}>
+            <div className="tale__book" ref={bookRef}>
+              <div
+                className="tale__book-flow"
+                ref={flowRef}
+                style={{
+                  columnWidth: pageSize.width ? `${pageSize.width}px` : undefined,
+                  columnGap: `${BOOK_GAP}px`,
+                  height: pageSize.height ? `${pageSize.height}px` : '100%',
+                  transform: `translateX(${-pageIndex * (pageSize.width + BOOK_GAP)}px)`,
+                }}
+              >
+                {storyContent}
+              </div>
+            </div>
+            {turn ? <span key={turn.id} className={`tale__leaf tale__leaf--${turn.direction > 0 ? 'next' : 'prev'}`} aria-hidden="true" /> : null}
           </div>
-        ) : (
-          <article className="tale__story" lang="en">
-            <header className="tale__head">
-              <p className="tale__kicker">{data.book_title}</p>
-              <h1 className="tale__title"><Sentence part={layout.title} current={current} onPick={pick} /></h1>
-              <p className="tale__meta">
-                <span>{data.reading_minutes} min read</span>
-                {finished ? <span className="tale__read"><Check size={14} aria-hidden="true" /> Read</span> : null}
-              </p>
-              <div className="tale__ornament" aria-hidden="true"><span>❦</span></div>
-            </header>
-
-            <div className="tale__text">
-              {layout.blocks.map((block, index) => {
-                if (block.type === 'break') return <p key={index} className="tale__break" aria-hidden="true">✻ ✻ ✻</p>;
-                if (block.type === 'h') return <h2 key={index} className="tale__subhead">{joinParts(block.parts, current, pick)}</h2>;
-                if (block.type === 'verse') {
-                  return (
-                    <p key={index} className="tale__verse">
-                      {block.lines.map((line, lineIndex) => (
-                        <span key={lineIndex} className="tale__verse-line">{joinParts(line, current, pick)}</span>
-                      ))}
-                    </p>
-                  );
-                }
-                return <p key={index}>{joinParts(block.parts, current, pick)}</p>;
-              })}
-            </div>
-
-            <div className="tale__end" ref={endRef}>
-              <span aria-hidden="true">✦</span> The End <span aria-hidden="true">✦</span>
-            </div>
-
-            <nav className="tale__next" aria-label="More stories">
-              {data.previous ? (
-                <Link to={`/stories/${bookId}/${data.previous.position}`} className="tale__nav tale__nav--previous">
-                  <span className="tale__nav-label"><ChevronLeft size={15} aria-hidden="true" /> Previous story</span>
-                  <span className="tale__nav-title">{data.previous.title}</span>
-                </Link>
-              ) : <span />}
-              {data.next ? (
-                <Link to={`/stories/${bookId}/${data.next.position}`} className="tale__nav tale__nav--next">
-                  <span className="tale__nav-label">Next story <ChevronRight size={15} aria-hidden="true" /></span>
-                  <span className="tale__nav-title">{data.next.title}</span>
-                </Link>
-              ) : (
-                <Link to={`/stories/${bookId}`} className="tale__nav tale__nav--next">
-                  <span className="tale__nav-label">You finished the book <BookOpen size={15} aria-hidden="true" /></span>
-                  <span className="tale__nav-title">Back to {data.book_title}</span>
-                </Link>
-              )}
-            </nav>
-            {data.pdf_page ? (
-              <p className="tale__pdf-link">
-                <Link to={`/read/${bookId}?page=${data.pdf_page}`}>Read this story in the book view <ArrowRight size={14} aria-hidden="true" /></Link>
-              </p>
-            ) : null}
-          </article>
-        )}
-      </main>
+          <div className="tale__book-foot" aria-live="polite">
+            {spread && pageIndex + 1 < pageCount
+              ? `Pages ${pageIndex + 1}–${Math.min(pageIndex + 2, pageCount)} of ${pageCount}`
+              : `Page ${pageIndex + 1} of ${pageCount}`}
+          </div>
+          <div className="tale__book-nav">
+            <button
+              type="button"
+              className="tale__book-turn"
+              onClick={() => turnPage(-1)}
+              disabled={listenOpen || pageIndex === 0}
+              title={listenOpen ? 'Listening — use the listen controls' : undefined}
+            >
+              <ChevronLeft size={17} aria-hidden="true" /> Previous
+            </button>
+            <button
+              type="button"
+              className="tale__book-turn tale__book-turn--next"
+              onClick={() => (atBookEnd ? data?.next && goToStory(data.next.position) : turnPage(1))}
+              disabled={listenOpen || (!atBookEnd && pageCount <= turnStep)}
+              title={listenOpen ? 'Listening — use the listen controls' : undefined}
+            >
+              {atBookEnd ? (data?.next ? 'Next story' : 'The End') : 'Next page'} <ChevronRight size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </main>
+      ) : (
+        <main className="tale__page">{storyContent}</main>
+      )}
 
       {listenOpen ? (
         <div className="tale__listen" role="region" aria-label="Listen mode">

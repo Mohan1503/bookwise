@@ -2,8 +2,8 @@
 
 React + Vite storefront. Public catalogue, account, profile, wishlist, and
 reading-progress data are loaded from the FastAPI backend. The cart and checkout
-remain browser-local demo functionality; the AI Reader chat remains the existing
-demo service and is not changed by the API integration.
+remain browser-local demo functionality; the AI Reader answers questions through
+the backend's RAG endpoints.
 
 ## Run locally
 

@@ -7,7 +7,7 @@
   gap: 16px;
   min-height: 72px;
   padding: 12px 32px;
-  background: rgb(255 255 255 / 92%);
+  background: var(--surface-glass);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }
@@ -43,7 +43,7 @@
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: var(--surface-muted);
   color: var(--muted);
   transition: border-color var(--transition), background-color var(--transition);
 }
@@ -61,6 +61,25 @@
   background: transparent;
   color: var(--navy);
   outline: none;
+}
+
+.admin-header__theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.admin-header__theme:hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
 }
 
 .admin-header__profile {

@@ -48,8 +48,7 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: 'Ask the AI Reader',
-    text: 'Pick a book and ask for a summary, key ideas or a reading plan. Currently a preview built on catalogue details.',
-    badge: 'Preview',
+    text: 'Pick a book and ask for a summary, key ideas or a reading plan. Answers are grounded in the book’s own text, with page references.',
   },
   {
     icon: ShoppingBag,

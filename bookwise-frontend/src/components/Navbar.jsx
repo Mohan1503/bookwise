@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Heart, LogOut, Menu, ShoppingBag, User, X } from 'lucide-react';
+import { Heart, LogOut, Menu, Moon, ShoppingBag, Sun, User, X } from 'lucide-react';
 import { primaryLinks } from '../data/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import useTheme from '../hooks/useTheme';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -13,6 +14,8 @@ export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
+  const { resolvedTheme, toggle: toggleTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   // Close the mobile drawer whenever the route changes. Adjusting state during
   // render (instead of in an effect) avoids an extra render pass.
@@ -90,6 +93,16 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar__actions">
+          <button
+            type="button"
+            className="navbar__icon-btn"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          </button>
+
           <NavLink
             to="/wishlist"
             className="navbar__icon-btn"
@@ -185,6 +198,9 @@ export default function Navbar() {
           >
             Cart {cartCount > 0 ? `(${cartCount})` : ''}
           </NavLink>
+          <button type="button" className="navbar__drawer-link" onClick={toggleTheme}>
+            {isDark ? 'Light mode' : 'Dark mode'}
+          </button>
 
           {isAuthenticated ? (
             <>
