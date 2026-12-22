@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, LogIn, RotateCcw, Send, Sparkles, Square, User } from 'lucide-react';
 import BookCover from '../components/BookCover';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -95,10 +95,13 @@ function applyEvent(message, event) {
 
 export default function AIReader() {
   const { isAuthenticated } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedBook = searchParams.get('book') ?? '';
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [selectedId, setSelectedId] = useState(() => readSession(BOOK_KEY, ''));
+  // Opening /ai-reader?book=<id> (from a story page or a link) starts on that book.
+  const [selectedId, setSelectedId] = useState(() => requestedBook || readSession(BOOK_KEY, ''));
   const [chats, setChats] = useState(loadChats);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);

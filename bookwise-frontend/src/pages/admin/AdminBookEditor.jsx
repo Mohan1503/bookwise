@@ -31,6 +31,7 @@ import {
 import AdminCover from '../../components/admin/AdminCover';
 import MultiPicker from '../../components/admin/MultiPicker';
 import StatusPill from '../../components/admin/StatusPill';
+import { askQuestion } from '../../services/aiReaderService';
 import { BOOK_STATUSES, formatBytes, formatDate, SLUG_PATTERN, slugify } from '../../utils/admin';
 
 function loadLookups() {
@@ -341,6 +342,7 @@ function BookEditorForm({ book, setBook, lookups, setLookups }) {
             <CoverPanel book={book} setBook={setBook} settings={lookups.settings} />
             <FilesPanel book={book} setBook={setBook} settings={lookups.settings} />
             <AiReaderPanel book={book} />
+            <AiPreviewPanel book={book} />
             <DangerPanel book={book} />
           </>
         )}
@@ -634,6 +636,126 @@ function AiReaderPanel({ book }) {
             <Link to="/ai-reader" className="btn btn--ghost btn--sm">Open AI Reader</Link>
           ) : null}
         </div>
+      ) : null}
+    </section>
+  );
+}
+
+function applyPreviewEvent(turn, event) {
+  switch (event.type) {
+    case 'sources':
+      return { ...turn, mode: event.mode ?? 'text', sources: event.sources };
+    case 'text':
+      return { ...turn, answer: turn.answer + event.text };
+    case 'citations':
+      return { ...turn, answer: turn.answer + event.sources.map((id) => ` [${id}]`).join('') };
+    case 'done':
+      return { ...turn, status: 'done' };
+    case 'error':
+      return { ...turn, status: 'error', error: event.message };
+    default:
+      return turn;
+  }
+}
+
+function pageRange(source) {
+  return source.page_start === source.page_end
+    ? `Page ${source.page_start}`
+    : `Pages ${source.page_start}–${source.page_end}`;
+}
+
+/** Try the reader's AI chat on this book, drafts included (superadmins only on the backend). */
+function AiPreviewPanel({ book }) {
+  const [input, setInput] = useState('');
+  const [turns, setTurns] = useState([]);
+  const [busy, setBusy] = useState(false);
+
+  async function ask(event) {
+    event.preventDefault();
+    const question = input.trim();
+    if (!question || busy) return;
+    const id = `${Date.now()}-${turns.length}`;
+    const earlier = turns.filter((turn) => turn.status === 'done');
+    setTurns((current) => [
+      ...current,
+      { id, question, answer: '', sources: [], mode: 'text', status: 'streaming', error: '' },
+    ]);
+    setInput('');
+    setBusy(true);
+    const update = (change) =>
+      setTurns((current) => current.map((turn) => (turn.id === id ? change(turn) : turn)));
+    try {
+      await askQuestion({
+        bookId: book.id,
+        question,
+        history: earlier.flatMap((turn) => [
+          { role: 'user', content: turn.question },
+          { role: 'assistant', content: turn.answer },
+        ]),
+        onEvent: (next) => update((turn) => applyPreviewEvent(turn, next)),
+      });
+      update((turn) => (turn.status === 'streaming' ? { ...turn, status: 'done' } : turn));
+    } catch (error) {
+      update((turn) => ({ ...turn, status: 'error', error: error.message }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel admin-card">
+      <h2 className="admin-card__title">Preview AI chat</h2>
+      <p className="admin-card__hint">
+        Asks exactly what readers get. Drafts work too (admins only); answers use the book&rsquo;s
+        text once it is prepared above.
+      </p>
+
+      {turns.length ? (
+        <ol className="admin-ai-preview">
+          {turns.map((turn) => (
+            <li key={turn.id} className="admin-ai-preview__turn">
+              <p className="admin-ai-preview__question">{turn.question}</p>
+              {turn.answer ? <p className="admin-ai-preview__answer">{turn.answer}</p> : null}
+              {turn.status === 'streaming' ? <LoadingSpinner label="Reading the book…" inline size="sm" /> : null}
+              {turn.status === 'error' ? (
+                <p className="admin-alert admin-alert--error" role="alert">{turn.error}</p>
+              ) : null}
+              {turn.status === 'done' && turn.mode === 'catalogue' ? (
+                <p className="admin-card__hint">Answered from the catalogue only: no book text is indexed.</p>
+              ) : null}
+              {turn.status === 'done' && turn.sources.length ? (
+                <ul className="admin-ai-preview__sources">
+                  {turn.sources.map((source) => (
+                    <li key={source.id}>
+                      <strong>[{source.id}]</strong> {pageRange(source)} · “{source.excerpt}”
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      <form className="admin-ai-preview__composer" onSubmit={ask}>
+        <label className="sr-only" htmlFor="ai-preview-input">Ask a question about this book</label>
+        <input
+          id="ai-preview-input"
+          className="input"
+          value={input}
+          maxLength={2000}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder={`Ask about “${book.title}”`}
+          disabled={busy}
+        />
+        <button type="submit" className="btn btn--secondary btn--sm" disabled={busy || !input.trim()}>
+          {busy ? 'Thinking…' : 'Ask'}
+        </button>
+      </form>
+      {turns.length ? (
+        <button type="button" className="text-link" onClick={() => setTurns([])} disabled={busy}>
+          Clear preview
+        </button>
       ) : null}
     </section>
   );

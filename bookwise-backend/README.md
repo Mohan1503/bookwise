@@ -99,7 +99,9 @@ a publisher. Deleting a book also removes its local cover and files.
 Uploads are separately gated: set `ADMIN_UPLOADS_ENABLED=true` and restart to
 enable cover and book-file uploads. `POST /api/v1/admin/books/{book_id}/files`
 accepts validated PDF uploads; `GET /api/v1/books/{book_id}/files/{file_id}/download`
-streams a file only for a published public book. Filebase remains private and
+streams a file only for a published public book. With `AI_AUTO_INDEX_UPLOADS`,
+uploading a PDF (or deleting one while another PDF remains) queues the book for
+the AI Reader index. Filebase remains private and
 the API does not return a presigned URL. Deleting a book also attempts to remove
 its stored objects; a storage cleanup error prevents deleting the database
 record.
@@ -154,8 +156,9 @@ The AI Reader answers questions about a book from the book's own PDF text:
    keyword matches rarely found the scene asked about. A dropped database
    connection is retried once. Whole-book questions (summaries, themes, reading
    plans) also get passages sampled evenly through the book.
-3. **Answering**: `POST /api/v1/ai/ask` (signed-in readers, published books only)
-   sends the passages to the AI service (Claude: as `search_result` blocks with
+3. **Answering**: `POST /api/v1/ai/ask` (signed-in readers, published books only;
+   superadmins may also ask about drafts and private books, which the admin
+   editor's preview uses) sends the passages to the AI service (Claude: as `search_result` blocks with
    citations on), and
    streams the answer back as server-sent events: `sources`, `text`, `citations`
    (which numbered passages support the text before it), then `done` or `error`.

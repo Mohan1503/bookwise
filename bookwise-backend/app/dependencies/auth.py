@@ -97,16 +97,19 @@ def get_current_user(
     return user
 
 
+def is_superadmin(db: Session, user: User) -> bool:
+    return db.execute(
+        select(Role.id)
+        .join(UserRole, UserRole.role_id == Role.id)
+        .where(UserRole.user_id == user.id, Role.name == "superadmin")
+    ).scalar_one_or_none() is not None
+
+
 def get_superadmin_user(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> User:
-    has_superadmin_role = db.execute(
-        select(Role.id)
-        .join(UserRole, UserRole.role_id == Role.id)
-        .where(UserRole.user_id == user.id, Role.name == "superadmin")
-    ).scalar_one_or_none()
-    if has_superadmin_role is None:
+    if not is_superadmin(db, user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Superadmin access is required.",

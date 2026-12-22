@@ -43,7 +43,9 @@ only to accounts with the backend-issued `superadmin` role:
 - `/admin`: catalogue statistics and recently added books
 - `/admin/books`: search, filter by status, paginate, publish/unpublish, delete
 - `/admin/books/new` and `/admin/books/:bookId`: the book form, with inline
-  creation of authors and categories, cover upload and PDF management
+  creation of authors and categories, cover upload and PDF management. Once a
+  book has a PDF, the AI Reader panel shows its indexing status and a chat
+  preview (drafts included, since the backend lets superadmins preview them).
 - `/admin/authors`, `/admin/categories`, `/admin/publishers`: add, edit, delete
 - `/admin/settings`: your account and the server's upload/storage settings
 

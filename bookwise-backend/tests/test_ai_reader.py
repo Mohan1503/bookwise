@@ -327,6 +327,20 @@ def test_ask_refuses_unpublished_books(reader, fake_claude):
     assert not fake_claude.calls
 
 
+def test_superadmin_can_preview_unpublished_books(admin, fake_claude):
+    """The admin editor's chat preview works on drafts, unlike the reader's endpoint."""
+    client, test_session, headers, _ = admin
+    with test_session() as db:
+        draft = str(_add_book(db, published=False))
+
+    response = client.post(f"{API}/ai/ask", headers=headers, json={"book_id": draft, "question": "Who is single?"})
+
+    assert response.status_code == 200, response.text
+    events = _events(response)
+    assert events[0]["type"] == "sources" and events[-1]["type"] == "done"
+    assert fake_claude.calls
+
+
 def test_books_without_text_are_answered_from_the_catalogue(reader, fake_claude):
     client, test_session, headers = reader
     with test_session() as db:

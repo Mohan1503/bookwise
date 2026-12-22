@@ -7,6 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import Response
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -14,6 +15,7 @@ from app.core.exceptions import conflict_on_integrity_error
 from app.database.session import get_db
 from app.dependencies.auth import get_superadmin_user
 from app.models.book import Book
+from app.models.book_file import BookFile
 from app.models.user import User
 from app.rag.index_queue import index_queue
 from app.schemas.books import AdminBookResponse, BookCreate, BookListResponse, BookResponse, BookUpdate
@@ -233,6 +235,18 @@ def delete_book_file(book_id: UUID, file_id: UUID, db: Session = Depends(get_db)
         ) from exc
     except StorageError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    # The deleted file may have been the indexed one; prepare whichever PDF is left.
+    remaining_pdf = db.execute(
+        select(BookFile.id)
+        .where(
+            BookFile.book_id == book_id,
+            BookFile.is_active.is_(True),
+            func.lower(BookFile.format) == "pdf",
+        )
+        .limit(1)
+    ).first()
+    if settings.AI_AUTO_INDEX_UPLOADS and remaining_pdf:
+        index_queue.enqueue(book_id)
     return _admin_book(service, book_id)
 
 

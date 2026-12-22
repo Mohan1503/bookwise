@@ -414,6 +414,9 @@ function StoryReader({ bookId, position }) {
           <Link to={`/read/${bookId}?page=${data.pdf_page}`}>Read this story in the book view <ArrowRight size={14} aria-hidden="true" /></Link>
         </p>
       ) : null}
+      <p className="tale__pdf-link">
+        <Link to={`/ai-reader?book=${bookId}`}>Ask the AI about this collection <ArrowRight size={14} aria-hidden="true" /></Link>
+      </p>
     </article>
   );
 

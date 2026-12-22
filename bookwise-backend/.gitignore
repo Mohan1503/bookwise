@@ -4,4 +4,5 @@
 .venv/
 __pycache__/
 .pytest_cache/
-storage/
+# Local data only: the Python package app/storage/ must stay tracked.
+/storage/

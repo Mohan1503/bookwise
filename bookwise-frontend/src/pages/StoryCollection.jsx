@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, Clock, Play } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Clock, Play, Sparkles } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import StoryCover from '../components/StoryCover';
 import useApiData from '../hooks/useApiData';
@@ -56,6 +56,9 @@ export default function StoryCollection() {
                   {resume ? `Continue · ${resumeTitle}` : 'Start with the first story'}
                 </Link>
                 <Link to={`/read/${book.id}`} className="btn btn--ghost btn--lg story-book__pages">Read as a book</Link>
+                <Link to={`/ai-reader?book=${book.id}`} className="btn btn--ghost btn--lg story-book__pages">
+                  <Sparkles size={16} aria-hidden="true" /> Ask the AI
+                </Link>
               </div>
             </div>
           </div>

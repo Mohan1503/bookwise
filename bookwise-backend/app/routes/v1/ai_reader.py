@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.database.session import get_db
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_current_user, is_superadmin
 from app.models.book import Book
 from app.models.book_chunk import BookIndex
 from app.models.user import User
@@ -67,7 +67,9 @@ def ask_about_book(
     the preceding text), then `done` or `error`.
     """
     book = BookService(db).get_book_by_id(payload.book_id)
-    if book is None or book.status != "PUBLISHED" or book.visibility != "PUBLIC":
+    is_public = book is not None and book.status == "PUBLISHED" and book.visibility == "PUBLIC"
+    # Superadmins can preview the answer for drafts and private books from the admin editor.
+    if book is None or (not is_public and not is_superadmin(db, user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     if not answer.is_configured():
         raise HTTPException(

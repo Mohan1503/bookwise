@@ -173,6 +173,30 @@ def test_uploading_a_pdf_queues_the_book_for_the_ai_reader(admin, local_uploads,
     assert recorded_queue == [(str(book_id), False)]
 
 
+def test_deleting_a_pdf_requeues_the_remaining_one(admin, local_uploads, recorded_queue, monkeypatch):
+    client, test_session, headers, _ = admin
+    monkeypatch.setattr(settings, "AI_AUTO_INDEX_UPLOADS", True)
+    with test_session() as db:
+        book_id = _book(db, pdf=False)
+    for _ in range(2):
+        response = client.post(
+            f"{API}/admin/books/{book_id}/files",
+            headers=headers,
+            files={"file": ("novel.pdf", PDF_BYTES, "application/pdf")},
+        )
+        assert response.status_code == 201, response.text
+    files = client.get(f"{API}/admin/books/{book_id}", headers=headers).json()["files"]
+    recorded_queue.clear()
+
+    # Deleting one PDF prepares the one that is left (the deleted one may be the indexed one).
+    assert client.delete(f"{API}/admin/books/{book_id}/files/{files[0]['id']}", headers=headers).status_code == 200
+    assert recorded_queue == [(str(book_id), False)]
+
+    recorded_queue.clear()
+    assert client.delete(f"{API}/admin/books/{book_id}/files/{files[1]['id']}", headers=headers).status_code == 200
+    assert recorded_queue == []  # no PDF left to prepare
+
+
 # --- search model preloading ---------------------------------------------------
 
 @pytest.mark.parametrize(("preload", "key", "expected"), [(True, "gsk-test", 1), (True, "", 0), (False, "gsk-test", 0)])

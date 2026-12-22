@@ -805,3 +805,49 @@ select.input {
   font-weight: 600;
   color: var(--indigo-deep);
 }
+
+/* Chat preview panel in the book editor */
+.admin-ai-preview {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-ai-preview__turn {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+}
+
+.admin-ai-preview__question {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.admin-ai-preview__answer {
+  white-space: pre-wrap;
+}
+
+.admin-ai-preview__sources {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.admin-ai-preview__composer {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.admin-ai-preview__composer .input {
+  flex: 1;
+  min-width: 0;
+}
