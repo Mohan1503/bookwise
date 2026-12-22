@@ -134,6 +134,7 @@ export default function AIReader() {
   }, [selectedId]);
 
   useEffect(() => {
+    if (!messages.length) return; // don't jump past the page header on load
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages]);
 
