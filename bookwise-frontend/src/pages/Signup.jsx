@@ -38,8 +38,8 @@ export default function Signup() {
       nextErrors.email = 'Enter a valid email address.';
 
     if (!form.password) nextErrors.password = 'Password is required.';
-    else if (form.password.length < 8)
-      nextErrors.password = 'Password must be at least 8 characters long.';
+    else if (form.password.length < 6)
+      nextErrors.password = 'Password must be at least 6 characters long.';
 
     if (!form.confirmPassword) nextErrors.confirmPassword = 'Confirm your password.';
     else if (form.password !== form.confirmPassword)
@@ -170,7 +170,7 @@ export default function Signup() {
               className={errors.password ? 'input input--error' : 'input'}
               value={form.password}
               onChange={(event) => updateField('password', event.target.value)}
-              placeholder="At least 8 characters"
+              placeholder="At least 6 characters"
               autoComplete="new-password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'signup-password-error' : 'signup-password-hint'}
@@ -196,7 +196,7 @@ export default function Signup() {
             </p>
           ) : (
             <p className="field__hint" id="signup-password-hint">
-              Use at least 8 characters. A mix of letters and numbers works best.
+              Use at least 6 characters. A mix of letters and numbers works best.
             </p>
           )}
           {passwordStrength !== null ? (

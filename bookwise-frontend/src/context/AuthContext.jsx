@@ -105,8 +105,8 @@ export function AuthProvider({ children }) {
     const normalizedEmail = String(email ?? '').trim().toLowerCase();
     if (trimmedName.length < 2) return { success: false, error: 'Please enter your full name.' };
     if (!isValidEmail(normalizedEmail)) return { success: false, error: 'Enter a valid email address.' };
-    if (!password || password.length < 8) {
-      return { success: false, error: 'Password must be at least 8 characters long.' };
+    if (!password || password.length < 6) {
+      return { success: false, error: 'Password must be at least 6 characters long.' };
     }
     if (password !== confirmPassword) return { success: false, error: 'Passwords do not match.' };
     if (!acceptTerms) return { success: false, error: 'Please accept the terms to continue.' };
