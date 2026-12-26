@@ -1,9 +1,12 @@
 .category-card {
+  /* --tone is the category's colour, set by CategoryCard.jsx. */
+  --tone-text: color-mix(in srgb, var(--tone) 86%, #000);
+  --tone-soft: color-mix(in srgb, var(--tone) 14%, var(--surface));
   display: flex;
   align-items: flex-start;
   gap: 16px;
   padding: 22px;
-  background: var(--surface);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 9%, var(--surface)), var(--surface) 62%);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
@@ -13,9 +16,14 @@
     border-color var(--transition);
 }
 
+[data-theme='dark'] .category-card {
+  --tone-text: color-mix(in srgb, var(--tone) 55%, #fff);
+  --tone-soft: color-mix(in srgb, var(--tone) 30%, var(--surface));
+}
+
 .category-card:hover {
   transform: translateY(-3px);
-  border-color: var(--indigo);
+  border-color: var(--tone-text);
   box-shadow: var(--shadow-md);
 }
 
@@ -27,8 +35,8 @@
   height: 46px;
   flex: none;
   border-radius: var(--radius-md);
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--tone-soft);
+  color: var(--tone-text);
 }
 
 .category-card__body {
@@ -46,7 +54,7 @@
 }
 
 .category-card:hover .category-card__name {
-  color: var(--indigo);
+  color: var(--tone-text);
 }
 
 .category-card__description {
@@ -74,6 +82,6 @@
 }
 
 .category-card:hover .category-card__arrow {
-  color: var(--indigo);
+  color: var(--tone-text);
   transform: translateX(3px);
 }

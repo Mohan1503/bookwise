@@ -1,0 +1,106 @@
+.continue__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.continue__card {
+  display: flex;
+  gap: 18px;
+  height: 100%;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.continue__card:hover {
+  transform: translateY(-3px);
+  border-color: var(--indigo);
+  box-shadow: var(--shadow-md);
+}
+
+.continue__cover {
+  flex: none;
+  width: 92px;
+  aspect-ratio: 3 / 4;
+  align-self: center;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* The plain placeholder cover is too wordy at this size. */
+.continue__cover .book-cover__title,
+.continue__cover .book-cover__author {
+  display: none;
+}
+
+.continue__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.continue__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--navy);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.continue__author {
+  overflow: hidden;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.continue__place {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 0.8rem;
+  color: var(--navy-soft);
+}
+
+.continue__bar {
+  height: 6px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--indigo-soft);
+}
+
+.continue__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--indigo-solid);
+}
+
+.continue__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--indigo);
+}

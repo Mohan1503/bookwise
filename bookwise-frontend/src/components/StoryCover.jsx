@@ -1,3 +1,5 @@
+import StoryArt from './StoryArt';
+import { STORY_ART } from './storyArtScenes';
 import './StoryCover.css';
 
 // Each shelf has its own colours; the book picks one variation so covers differ.
@@ -15,6 +17,9 @@ function hash(value) {
 
 /** A printed-storybook style cover for a story collection. */
 export default function StoryCover({ book, shelf = 'classics', size = 'md' }) {
+  if (STORY_ART[book.slug]) {
+    return <StoryArt book={book} className={`story-cover-art story-cover-art--${size}`} />;
+  }
   const options = PALETTES[shelf] || PALETTES.classics;
   const [base, accent] = options[hash(book.id || book.title || '') % options.length];
   return (

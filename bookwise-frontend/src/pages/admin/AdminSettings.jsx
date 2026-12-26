@@ -47,6 +47,7 @@ export default function AdminSettings() {
               <div><dt>Maximum file size</dt><dd>{settings.max_upload_size_mb} MB <code>MAX_UPLOAD_SIZE_MB</code></dd></div>
               <div><dt>Cover formats</dt><dd>{settings.allowed_cover_extensions.join(', ')}</dd></div>
               <div><dt>Book file formats</dt><dd>{settings.allowed_book_extensions.join(', ')}</dd></div>
+              <div><dt>Background formats</dt><dd>{settings.allowed_background_extensions.join(', ')} up to {settings.max_background_size_mb} MB</dd></div>
             </dl>
           ) : <p className="muted">Loading…</p>}
         </section>

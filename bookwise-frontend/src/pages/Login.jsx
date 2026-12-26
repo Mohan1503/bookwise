@@ -158,8 +158,6 @@ export default function Login({ adminOnly = false }) {
             />
             <span>Remember me</span>
           </label>
-
-          <span className="auth-link">Forgot password?</span>
         </div>
 
         <button

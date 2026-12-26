@@ -1,0 +1,108 @@
+/* Reading background picker, shared by the reader and the admin preview. */
+.reading-bg {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.reading-bg__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reading-bg__hint {
+  color: var(--reading-bg-muted, #6f7891);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.reading-bg__saving {
+  color: var(--reading-bg-accent, #3d4ed8);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reading-bg__error {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--danger-soft, #fdecec);
+  color: var(--danger, #b4232b);
+  font-size: 0.78rem;
+}
+
+.reading-bg__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.reading-bg__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--reading-bg-surface, #fff);
+  color: inherit;
+  text-align: left;
+  transition: border-color 140ms ease;
+}
+
+.reading-bg__card:hover,
+.reading-bg__card:focus-visible {
+  border-color: var(--reading-bg-line, #e5e1d8);
+}
+
+.reading-bg__card.is-selected {
+  border-color: var(--reading-bg-accent, #3d4ed8);
+}
+
+.reading-bg__image,
+.reading-bg__none {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--reading-bg-soft, #f3eee4);
+}
+
+.reading-bg__none {
+  display: grid;
+  place-items: center;
+  color: var(--reading-bg-muted, #6f7891);
+}
+
+.reading-bg__meta {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px 7px;
+}
+
+.reading-bg__meta strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reading-bg__meta small {
+  color: var(--reading-bg-muted, #6f7891);
+  font-size: 0.68rem;
+}
+
+.reading-bg__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--reading-bg-accent, #3d4ed8);
+  color: #fff;
+}

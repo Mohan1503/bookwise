@@ -106,6 +106,54 @@ the API does not return a presigned URL. Deleting a book also attempts to remove
 its stored objects; a storage cleanup error prevents deleting the database
 record.
 
+## Reading streak and yearly goal
+
+The profile page shows a reading streak, an activity calendar and a yearly goal.
+The readers report pages as they are turned (`reading_days`, one row per reader per
+day, in the reader's own time zone) and books as they are finished
+(`book_completions`). Finished books only count when the saved progress is 100%.
+
+- `POST /api/v1/reader/activity` (`day`, `pages`, and `book_id` when it was finished)
+- `GET /api/v1/reader/stats?today=YYYY-MM-DD`
+- `PUT /api/v1/reader/goal` (`year`, `target`; a null target removes the goal)
+
+## Reading backgrounds
+
+Readers can optionally place an image behind their book. Ten nature photos and
+eight illustrations come with the frontend (`src/assets/backgrounds`, listed in `src/reader/scenery.js`);
+that choice is remembered in the browser and needs no backend. The rest of this
+section is about backgrounds uploaded by superadmins. That choice is stored
+per user in `user_reading_preferences`, so it is the same in the PDF reader and
+the story reader and comes back on the next visit. If the chosen background is
+unpublished, deactivated or deleted, the reader automatically uses the default
+(no background); no preference data is lost while a background is merely
+unpublished.
+
+Superadmins manage the images in **Admin → Reading backgrounds** (frontend) or
+through the admin API. Uploaded images are drafts until published, can be
+edited, reordered, deactivated, given a new image, unpublished or deleted.
+Only active + published backgrounds are listed for readers. Images are limited
+to `MAX_BACKGROUND_SIZE_MB` (10 MB by default) and PNG, JPG or WebP
+(`ALLOWED_BACKGROUND_EXTENSIONS`); WebP is recommended because it is much
+smaller. They are stored in `storage/uploads/backgrounds/` (or Filebase under
+`backgrounds/` when `STORAGE_PROVIDER=filebase`), served with a versioned,
+cacheable URL, and loaded lazily in the picker.
+
+Admin API (`/api/v1/admin`):
+
+- `GET /reading-backgrounds`, `POST /reading-backgrounds` (multipart image +
+  name, description, category, display_order), `PUT /reading-backgrounds/{id}`,
+  `POST /reading-backgrounds/{id}/image`, `GET /reading-backgrounds/{id}/image`,
+  `POST /reading-backgrounds/{id}/publish`, `POST /reading-backgrounds/{id}/unpublish`,
+  `DELETE /reading-backgrounds/{id}`
+
+Reader API:
+
+- `GET /api/v1/reading-backgrounds` (published and active only),
+  `GET /api/v1/reading-backgrounds/{id}/image`
+- `GET /api/v1/reader/background`, `PUT /api/v1/reader/background`
+  (`{"background_id": "<uuid>"}` or `null` for the default)
+
 The backend now supports end-user registration/login, profiles, wishlists, and
 per-user reading progress. Subscription checks and per-user protected-book
 access are not implemented. Private and draft books are denied by the public

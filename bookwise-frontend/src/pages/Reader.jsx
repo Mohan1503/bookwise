@@ -17,6 +17,7 @@ import {
   Trash2,
   ChevronRight,
   Coffee,
+  Image as ImageIcon,
   List,
   Maximize,
   Minimize,
@@ -41,7 +42,11 @@ import {
   updateHighlight,
 } from '../services/api';
 import { openPdf, readOutline, renderPage, renderTextLayer } from '../reader/pdf';
+import { pagesBetween, trackReading } from '../reader/activity';
+import { backgroundSrc } from '../reader/scenery';
+import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, pageSentences, speechSupported, useListen, useVoices } from '../reader/useListen';
+import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
 import './Reader.css';
 
 const THEMES = [
@@ -328,8 +333,10 @@ function BookReader({ bookId, requestedPage }) {
   const touchStartRef = useRef(null);
   const bookRef = useRef(null);
   const pointerDownRef = useRef(null);
+  const countedPageRef = useRef(null); // the page today's reading is counted up to
   const [annotations, setAnnotations] = useState({ bookmarks: [], highlights: [] });
   const [notesOpen, setNotesOpen] = useState(false);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [selectionMenu, setSelectionMenu] = useState(null); // text selected, choosing a colour
   const [highlightMenu, setHighlightMenu] = useState(null); // an existing highlight, opened
   const [noteDraft, setNoteDraft] = useState('');
@@ -338,6 +345,7 @@ function BookReader({ bookId, requestedPage }) {
   const [listenRate, setListenRate] = useLocalStorage('bookwise.reader.listenRate', 1);
   const [voiceURI, setVoiceURI] = useLocalStorage('bookwise.reader.voice', '');
   const voices = useVoices();
+  const readingBackground = useReadingBackground(backgroundOpen);
 
   const totalPages = pdf?.numPages ?? 0;
   const zoom = ZOOM_LEVELS[zoomIndex];
@@ -460,7 +468,13 @@ function BookReader({ bookId, requestedPage }) {
     if (!pdf) return undefined;
     const timer = window.setTimeout(() => {
       saveReadingProgress({ bookId, page: lastVisible, totalPages: pdf.numPages })
-        .then(() => setSaveState('saved'))
+        .then(() => {
+          setSaveState('saved');
+          // Opening the book isn't reading yet; turning a page is.
+          const pages = pagesBetween(countedPageRef.current ?? lastVisible, lastVisible);
+          countedPageRef.current = lastVisible;
+          if (pages) trackReading({ pages, finishedBookId: lastVisible >= pdf.numPages ? bookId : null });
+        })
         .catch(() => setSaveState('error'));
     }, 800);
     return () => window.clearTimeout(timer);
@@ -670,8 +684,10 @@ function BookReader({ bookId, requestedPage }) {
   }
 
   function togglePanel(panel) {
+    readingBackground.setPreview(undefined);
     setContentsOpen((open) => (panel === 'contents' ? !open : false));
     setNotesOpen((open) => (panel === 'notes' ? !open : false));
+    setBackgroundOpen((open) => (panel === 'background' ? !open : false));
   }
 
   useEffect(() => {
@@ -692,6 +708,7 @@ function BookReader({ bookId, requestedPage }) {
       } else if (event.key === 'Escape') {
         setContentsOpen(false);
         setNotesOpen(false);
+        setBackgroundOpen(false);
       }
     }
     window.addEventListener('keydown', handleKey);
@@ -815,7 +832,7 @@ function BookReader({ bookId, requestedPage }) {
   }
 
   return (
-    <div className={`reader reader--${activeTheme.value}`} ref={rootRef}>
+    <div className={`reader reader--${activeTheme.value}${readingBackground.applied ? ' has-background' : ''}`} ref={rootRef}>
       <header className="reader__bar reader__bar--top">
         <Link to={backTo} className="reader__icon-btn" aria-label="Back to book details">
           <ArrowLeft size={19} />
@@ -856,6 +873,16 @@ function BookReader({ bookId, requestedPage }) {
             title="Bookmarks and highlights"
           >
             <NotebookPen size={19} />
+          </button>
+          <button
+            type="button"
+            className={`reader__icon-btn${backgroundOpen ? ' is-active' : ''}`}
+            onClick={() => togglePanel('background')}
+            aria-label="Reading background"
+            aria-expanded={backgroundOpen}
+            title="Reading background"
+          >
+            <ImageIcon size={19} />
           </button>
           {outline.length ? (
             <button
@@ -927,6 +954,33 @@ function BookReader({ bookId, requestedPage }) {
       ) : null}
 
       <div className="reader__body">
+        {readingBackground.applied ? (
+          <div
+            className="reader__backdrop"
+            aria-hidden="true"
+            style={{ backgroundImage: `url("${backgroundSrc(readingBackground.applied)}")` }}
+          />
+        ) : null}
+        {backgroundOpen ? (
+          <nav className="reader__contents reader__backgrounds" aria-label="Reading background">
+            <div className="reader__contents-head">
+              <strong>Reading background</strong>
+              <button type="button" className="reader__icon-btn reader__icon-btn--small" onClick={() => setBackgroundOpen(false)} aria-label="Close reading background">
+                <X size={15} />
+              </button>
+            </div>
+            <ReadingBackgroundPicker
+              backgrounds={readingBackground.backgrounds}
+              selectedId={readingBackground.selected?.id ?? null}
+              onSelect={readingBackground.select}
+              onPreview={readingBackground.setPreview}
+              loading={readingBackground.loadingList}
+              error={readingBackground.error}
+              note={readingBackground.note}
+              saving={readingBackground.saving}
+            />
+          </nav>
+        ) : null}
         {notesOpen ? (
           <nav className="reader__contents reader__notes" aria-label="Bookmarks and highlights">
             <div className="reader__contents-head">

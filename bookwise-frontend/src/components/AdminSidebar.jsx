@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   ExternalLink,
+  Image as ImageIcon,
   LayoutDashboard,
   Library,
   LogOut,
@@ -19,6 +20,7 @@ const groups = [
     label: 'Catalog',
     items: [
       { to: '/admin/books', label: 'Books', icon: BookOpen },
+      { to: '/admin/reading-backgrounds', label: 'Reading backgrounds', icon: ImageIcon },
       { to: '/admin/authors', label: 'Authors', icon: Users },
       { to: '/admin/categories', label: 'Categories', icon: Tag },
       { to: '/admin/publishers', label: 'Publishers', icon: Building2 },

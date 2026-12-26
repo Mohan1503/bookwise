@@ -29,11 +29,20 @@ class LocalFileStorage:
         self.books_dir = self.uploads_dir / settings.BOOKS_DIR
         self.pdf_dir = self.books_dir / settings.PDF_DIR
         self.epub_dir = self.books_dir / settings.EPUB_DIR
+        self.backgrounds_dir = self.uploads_dir / settings.BACKGROUNDS_DIR
         self.temp_dir = self.uploads_dir / settings.TEMP_DIR
         self._ensure_directories()
 
     def _ensure_directories(self) -> None:
-        for directory in [self.uploads_dir, self.covers_dir, self.books_dir, self.pdf_dir, self.epub_dir, self.temp_dir]:
+        for directory in [
+            self.uploads_dir,
+            self.covers_dir,
+            self.books_dir,
+            self.pdf_dir,
+            self.epub_dir,
+            self.backgrounds_dir,
+            self.temp_dir,
+        ]:
             directory.mkdir(parents=True, exist_ok=True)
 
     def _safe_name(self, filename: str, kind: str) -> str:
@@ -50,6 +59,8 @@ class LocalFileStorage:
     def _resolve_target_dir(self, kind: str) -> Path:
         if kind == "cover":
             return self.covers_dir
+        if kind == "background":
+            return self.backgrounds_dir
         if kind == "pdf":
             return self.pdf_dir
         if kind == "epub":
@@ -80,7 +91,13 @@ class LocalFileStorage:
         if upload.filename is None:
             raise StorageError("Missing filename")
 
-        allowed = settings.ALLOWED_COVER_EXTENSIONS if kind == "cover" else settings.ALLOWED_BOOK_EXTENSIONS
+        allowed = (
+            settings.ALLOWED_COVER_EXTENSIONS
+            if kind == "cover"
+            else settings.ALLOWED_BACKGROUND_EXTENSIONS
+            if kind == "background"
+            else settings.ALLOWED_BOOK_EXTENSIONS
+        )
         self._validate_upload(upload, allowed, max_size_mb=settings.MAX_UPLOAD_SIZE_MB)
 
         if content is None:

@@ -98,8 +98,12 @@
   justify-content: center;
   width: 40px;
   height: 40px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--navy-soft);
+  cursor: pointer;
   transition:
     background-color var(--transition),
     color var(--transition);
@@ -257,6 +261,28 @@
 
 @media (min-width: 981px) {
   .navbar__drawer {
+    display: none;
+  }
+}
+
+/* Phones: keep every signed-in button inside the bar. */
+@media (max-width: 480px) {
+  .navbar__inner {
+    gap: 6px;
+  }
+
+  .navbar__actions {
+    gap: 2px;
+  }
+
+  .navbar__icon-btn {
+    width: 36px;
+  }
+}
+
+/* Smallest phones: the profile link is also in the menu. */
+@media (max-width: 379px) {
+  .navbar__actions .navbar__account {
     display: none;
   }
 }

@@ -13,6 +13,8 @@ import {
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
 import ReadButton from '../components/ReadButton';
+import ReadingTime from '../components/ReadingTime';
+import { BookDetailsSkeleton } from '../components/Skeleton';
 import { getBook, getRelatedBooks, readableFile } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -46,6 +48,8 @@ export default function BookDetails() {
   const loading = currentRequest === null;
   const error = currentRequest?.error ?? '';
 
+  if (loading) return <BookDetailsSkeleton />;
+
   if (!book) {
     return (
       <div className="container section">
@@ -54,7 +58,7 @@ export default function BookDetails() {
             <BookOpen size={28} />
           </span>
           <h1 className="empty-state__title">
-            {loading ? 'Loading book…' : error ? 'Could not load this book' : 'We couldn’t find that book'}
+            {error ? 'Could not load this book' : 'We couldn’t find that book'}
           </h1>
           <p className="empty-state__text">
             {error || 'The title you’re looking for isn’t in the catalogue. It may have been renamed, or the link might be incomplete.'}
@@ -83,6 +87,8 @@ export default function BookDetails() {
 
   return (
     <div className="details">
+      {/* The cover itself, heavily blurred, colours the top of the page. */}
+      <div className="details__glow" aria-hidden="true"><BookCover book={book} eager /></div>
       <div className="container section section--tight">
         <Link to="/books" className="details__back">
           <ArrowLeft size={16} aria-hidden="true" />
@@ -137,6 +143,7 @@ export default function BookDetails() {
                 </dt>
                 <dd>Digital edition</dd>
               </div>
+              <ReadingTime book={book} />
             </dl>
 
             <div className="details__buy">
@@ -144,6 +151,10 @@ export default function BookDetails() {
 
               <div className="details__actions">
                 <ReadButton book={book} />
+                <Link to={`/ai-reader?book=${book.id}`} className="btn btn--secondary btn--lg">
+                  <Sparkles size={17} aria-hidden="true" />
+                  Ask AI about this book
+                </Link>
                 {book.categories.includes('Stories') ? (
                   <Link to={`/stories/${book.id}`} className="btn btn--secondary btn--lg">
                     Read story by story

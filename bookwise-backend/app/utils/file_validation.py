@@ -44,24 +44,33 @@ def _image_signature_matches(extension: str, content: bytes) -> bool:
     return False
 
 
-def validated_image_content(upload: UploadFile) -> bytes:
-    """Read a cover upload and confirm its bytes match the image type its name claims."""
+def validated_image_content(
+    upload: UploadFile,
+    *,
+    allowed_extensions: set[str] | None = None,
+    max_size_mb: int | None = None,
+    label: str = "Cover",
+) -> bytes:
+    """Read an image upload and confirm its bytes match the image type its name claims."""
     if not upload.filename:
         raise StorageError("Upload requires a filename.")
 
+    allowed = allowed_extensions or settings.ALLOWED_COVER_EXTENSIONS
+    limit_mb = max_size_mb or settings.MAX_UPLOAD_SIZE_MB
+
     extension = Path(upload.filename.replace("\\", "/")).suffix.lower()
-    if extension not in settings.ALLOWED_COVER_EXTENSIONS:
-        allowed = ", ".join(sorted(settings.ALLOWED_COVER_EXTENSIONS))
-        raise StorageError(f"Cover images must be one of: {allowed}.")
-    if settings.MAX_UPLOAD_SIZE_MB <= 0:
+    if extension not in allowed:
+        allowed_text = ", ".join(sorted(allowed))
+        raise StorageError(f"{label} images must be one of: {allowed_text}.")
+    if limit_mb <= 0:
         raise StorageError("Max upload size must be greater than zero.")
 
     upload.file.seek(0)
-    content = upload.file.read(settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024 + 1)
+    content = upload.file.read(limit_mb * 1024 * 1024 + 1)
     upload.file.seek(0)
     if not content:
         raise StorageError("The uploaded image is empty.")
-    if len(content) > settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024:
+    if len(content) > limit_mb * 1024 * 1024:
         raise StorageError("Uploaded file exceeds allowed size.")
     if not _image_signature_matches(extension, content):
         raise StorageError("The uploaded file is not a valid image of the stated type.")

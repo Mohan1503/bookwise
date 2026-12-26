@@ -37,6 +37,7 @@ const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminBooks = lazy(() => import('./pages/admin/AdminBooks'));
 const AdminBookEditor = lazy(() => import('./pages/admin/AdminBookEditor'));
+const AdminReadingBackgrounds = lazy(() => import('./pages/admin/AdminReadingBackgrounds'));
 const AdminEntityManager = lazy(() => import('./pages/admin/AdminEntityManager'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
@@ -154,6 +155,7 @@ export default function App() {
                 <Route path="books" element={page(AdminBooks)} />
                 <Route path="books/new" element={page(AdminBookEditor)} />
                 <Route path="books/:bookId" element={page(AdminBookEditor)} />
+                <Route path="reading-backgrounds" element={page(AdminReadingBackgrounds)} />
                 <Route path="authors" element={page(AdminEntityManager, { kind: 'authors' })} />
                 <Route path="categories" element={page(AdminEntityManager, { kind: 'categories' })} />
                 <Route path="publishers" element={page(AdminEntityManager, { kind: 'publishers' })} />

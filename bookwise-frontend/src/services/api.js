@@ -260,6 +260,77 @@ export function saveReadingProgress({ bookId, page, totalPages }) {
   });
 }
 
+/* --------------------------------------------------------------------------
+   Reading backgrounds (optional image behind the reader)
+   -------------------------------------------------------------------------- */
+
+/** Turn an API-relative path (such as a background's image_url) into a full URL. */
+export function resolveApiUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path}`;
+}
+
+/** Published, active backgrounds readers may choose from. */
+export function listReadingBackgrounds() {
+  return apiRequest('/reading-backgrounds');
+}
+
+/** The signed-in reader's saved background (both fields null for the default). */
+export function getReaderBackground() {
+  return apiRequest('/reader/background');
+}
+
+/** Choose a background, or pass null to return to the default. */
+export function saveReaderBackground(backgroundId) {
+  return apiRequest('/reader/background', {
+    method: 'PUT',
+    body: JSON.stringify({ background_id: backgroundId }),
+  });
+}
+
+export function listAdminReadingBackgrounds() {
+  return apiRequest('/admin/reading-backgrounds');
+}
+
+export function createAdminReadingBackground(formData) {
+  return apiRequest('/admin/reading-backgrounds', { method: 'POST', body: formData });
+}
+
+export function updateAdminReadingBackground(backgroundId, changes) {
+  return apiRequest(`/admin/reading-backgrounds/${encodeURIComponent(backgroundId)}`, {
+    method: 'PUT',
+    body: JSON.stringify(changes),
+  });
+}
+
+export function replaceAdminReadingBackgroundImage(backgroundId, formData) {
+  return apiRequest(`/admin/reading-backgrounds/${encodeURIComponent(backgroundId)}/image`, {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+export function setAdminReadingBackgroundPublished(backgroundId, published) {
+  const action = published ? 'publish' : 'unpublish';
+  return apiRequest(`/admin/reading-backgrounds/${encodeURIComponent(backgroundId)}/${action}`, { method: 'POST' });
+}
+
+export function deleteAdminReadingBackground(backgroundId) {
+  return apiRequest(`/admin/reading-backgrounds/${encodeURIComponent(backgroundId)}`, { method: 'DELETE' });
+}
+
+/** Fetch a background image with the admin's token (drafts can be previewed too). */
+export async function fetchAdminReadingBackgroundImage(backgroundId) {
+  const token = getAuthToken();
+  const response = await fetch(
+    `${API_BASE_URL}/admin/reading-backgrounds/${encodeURIComponent(backgroundId)}/image`,
+    { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+  );
+  if (!response.ok) throw new ApiError(`Background image request failed (${response.status}).`, response.status);
+  return response.blob();
+}
+
 /**
  * Download a book's PDF for the reader (sign-in required). Reports progress
  * as a fraction between 0 and 1 when the server sends a Content-Length.
@@ -301,6 +372,23 @@ export async function downloadBookFile(bookId, fileId, onProgress, signal) {
     offset += chunk.length;
   }
   return data;
+}
+
+/** Add pages to a day's reading; bookId is set when they finished that book. */
+export function recordReading({ day, pages, bookId = null }) {
+  return apiRequest('/reader/activity', {
+    method: 'POST',
+    body: JSON.stringify({ day, pages, book_id: bookId }),
+  });
+}
+
+/** { current_streak, longest_streak, read_today, days: [{ day, pages }], goal: { year, target, finished } } */
+export function getReadingStats(today) {
+  return apiRequest(`/reader/stats?today=${today}`);
+}
+
+export function saveReadingGoal({ year, target }) {
+  return apiRequest('/reader/goal', { method: 'PUT', body: JSON.stringify({ year, target }) });
 }
 
 export async function listReadingProgress() {
