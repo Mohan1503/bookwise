@@ -28,6 +28,9 @@ class User(Base):
     reading_progress: Mapped[list["ReadingProgress"]] = relationship(back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
     bookmarks: Mapped[list["Bookmark"]] = relationship(back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
     wishlists: Mapped[list["Wishlist"]] = relationship(back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
+    reading_preference: Mapped["UserReadingPreference | None"] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True, uselist=False
+    )
     audit_logs: Mapped[list["AuditLog"]] = relationship(back_populates="user", passive_deletes=True)
 
     @property

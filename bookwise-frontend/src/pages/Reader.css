@@ -1054,3 +1054,52 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   Reading background (optional image behind the pages)
+   ========================================================================== */
+
+.reader__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* A light wash: the pages have their own paper, so the image can show. */
+.reader__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--reader-stage);
+  opacity: 0.12;
+}
+
+.reader--night .reader__backdrop::after {
+  opacity: 0.5;
+}
+
+.reader.has-background .reader__stage {
+  z-index: 1;
+  background: transparent;
+}
+
+.reader__contents {
+  position: relative;
+  z-index: 2;
+}
+
+.reader__backgrounds {
+  --reading-bg-accent: var(--reader-accent);
+  --reading-bg-surface: var(--reader-paper);
+  --reading-bg-line: var(--reader-line);
+  --reading-bg-muted: var(--reader-muted);
+  --reading-bg-soft: var(--reader-hover);
+}
+
+.reader__backgrounds .reading-bg {
+  flex: 1;
+  min-height: 0;
+}

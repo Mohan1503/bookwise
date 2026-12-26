@@ -265,6 +265,11 @@
 }
 
 /* Categories ------------------------------------------------------------ */
+.home-hero__placeholder {
+  width: 100%;
+  height: 100%;
+}
+
 .home-categories {
   background: var(--surface-muted);
   border-bottom: 1px solid var(--border-soft);

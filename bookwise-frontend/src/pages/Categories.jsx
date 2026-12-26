@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import CategoryCard from '../components/CategoryCard';
+import { CategorySkeletons } from '../components/Skeleton';
 import BookCover from '../components/BookCover';
 import { categories as categoryMetadata } from '../data/categories';
 import { listBooks, listCategories } from '../services/api';
 import './Categories.css';
 
 export default function Categories() {
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(null); // null while loading
   const [books, setBooks] = useState([]);
   const [error, setError] = useState('');
 
@@ -42,9 +43,10 @@ export default function Categories() {
         <div className="container">
           {error ? <p className="empty-state__text" role="alert">{error}</p> : null}
           <div className="grid grid--categories">
-            {categories.map((category) => {
+            {!categories && !error ? <CategorySkeletons preview /> : null}
+            {(categories ?? []).map((category) => {
               const categoryBooks = books.filter(
-                (book) => book.category === category.name,
+                (book) => book.categories.includes(category.name),
               );
 
               return (

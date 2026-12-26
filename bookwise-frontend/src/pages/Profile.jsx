@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
+import ReadingGoals from '../components/ReadingGoals';
 import { listReadingProgress } from '../services/api';
 import './Profile.css';
 
@@ -115,6 +116,8 @@ export default function Profile() {
       <section className="section section--tight">
         <div className="container profile__grid">
           <div className="profile__main">
+            <ReadingGoals />
+
             <div className="panel">
               <h2 className="panel__title">Account details</h2>
 

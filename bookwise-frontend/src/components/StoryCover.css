@@ -83,3 +83,12 @@
 .story-cover--sm .story-cover__title { font-size: 0.72rem; }
 .story-cover--sm .story-cover__author,
 .story-cover--sm .story-cover__rule { display: none; }
+
+/* A drawn cover (see StoryArt.jsx), bound like the printed ones above. */
+.story-cover-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 6px 10px 10px 6px;
+  box-shadow: 0 14px 26px -14px rgba(16, 12, 40, 0.55);
+}

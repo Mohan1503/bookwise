@@ -8,6 +8,9 @@ from app.models.bookmark import Bookmark
 from app.models.category import Category
 from app.models.highlight import Highlight
 from app.models.publisher import Publisher
+from app.models.reading_activity import BookCompletion, ReadingDay, ReadingGoal
+from app.models.reading_background import ReadingBackground
+from app.models.reading_preference import UserReadingPreference
 from app.models.reading_progress import ReadingProgress
 from app.models.role import Role, UserRole
 from app.models.story_section import StorySection
@@ -20,15 +23,20 @@ __all__ = [
     "Author",
     "Book",
     "BookChunk",
+    "BookCompletion",
     "BookFile",
     "BookIndex",
     "Bookmark",
     "Category",
     "Highlight",
     "Publisher",
+    "ReadingBackground",
+    "ReadingDay",
+    "ReadingGoal",
     "ReadingProgress",
     "Role",
     "User",
+    "UserReadingPreference",
     "StorySection",
     "UserRole",
     "Wishlist",

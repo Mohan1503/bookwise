@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Headphones,
+  Image as ImageIcon,
   List,
   Minus,
   Pause,
@@ -19,9 +20,13 @@ import {
 } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import useApiData from '../hooks/useApiData';
+import { trackStory } from '../reader/activity';
 import { readStoryProgress, saveStoryProgress } from '../reader/storyProgress';
+import { backgroundSrc } from '../reader/scenery';
+import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, speechSupported, splitSentences, useListen, useVoices } from '../reader/useListen';
 import { getStory, getStoryCollection } from '../services/api';
+import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
 import './StoryReader.css';
 
 const THEMES = [
@@ -141,6 +146,7 @@ function StoryReader({ bookId, position }) {
     () => (panel === 'contents' ? getStoryCollection(bookId) : Promise.resolve(null)),
     [bookId, panel === 'contents'],
   );
+  const readingBackground = useReadingBackground(panel === 'background');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -172,6 +178,7 @@ function StoryReader({ bookId, position }) {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         saveStoryProgress(bookId, { finished: position });
+        trackStory({ bookId, position, minutes: data?.reading_minutes });
         setFinished(true);
       }
     });
@@ -331,6 +338,7 @@ function StoryReader({ bookId, position }) {
     if (listen.status !== 'idle' || !reachedEnd.current) return;
     reachedEnd.current = false;
     saveStoryProgress(bookId, { finished: position });
+    trackStory({ bookId, position, minutes: data?.reading_minutes });
     if (keepListening && data?.next) goToStory(data.next.position, { listen: true });
   }, [listen.status, keepListening, data, bookId, position, goToStory]);
 
@@ -347,7 +355,7 @@ function StoryReader({ bookId, position }) {
   const pick = listenOpen ? (index) => listen.startAt(1, index) : null;
 
   // --- Render ---------------------------------------------------------------------------
-  const themeClass = `tale tale--${theme} tale--${font}${listenOpen ? ' tale--listening' : ''}`;
+  const themeClass = `tale tale--${theme} tale--${font}${listenOpen ? ' tale--listening' : ''}${readingBackground.applied ? ' has-background' : ''}`;
   const style = { '--tale-size': `${size}px` };
 
   const storyContent = !data ? (
@@ -433,7 +441,14 @@ function StoryReader({ bookId, position }) {
 
   return (
     <div className={themeClass} style={style}>
-      {theme === 'paper' ? <StoryDoodles /> : null}
+      {readingBackground.applied ? (
+        <div
+          className="tale__backdrop"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${backgroundSrc(readingBackground.applied)}")` }}
+        />
+      ) : null}
+      {theme === 'paper' && !readingBackground.applied ? <StoryDoodles /> : null}
       <div className="tale__progress" aria-hidden="true"><span style={{ transform: `scaleX(${view === 'book' ? bookProgress : progress})` }} /></div>
 
       <header className="tale__bar">
@@ -478,6 +493,16 @@ function StoryReader({ bookId, position }) {
           ) : null}
           <button
             type="button"
+            className={`tale__tool${panel === 'background' ? ' is-active' : ''}`}
+            onClick={() => setPanel(panel === 'background' ? null : 'background')}
+            aria-expanded={panel === 'background'}
+            aria-label="Reading background"
+            title="Reading background"
+          >
+            <ImageIcon size={18} />
+          </button>
+          <button
+            type="button"
             className={`tale__tool${panel === 'text' ? ' is-active' : ''}`}
             onClick={() => setPanel(panel === 'text' ? null : 'text')}
             aria-expanded={panel === 'text'}
@@ -519,6 +544,27 @@ function StoryReader({ bookId, position }) {
               ))}
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {panel === 'background' ? (
+        <div className="tale__panel tale__panel--backgrounds" role="dialog" aria-label="Reading background">
+          <div className="tale__panel-head">
+            <strong>Reading background</strong>
+            <button type="button" className="tale__tool" onClick={() => setPanel(null)} aria-label="Close">
+              <X size={17} />
+            </button>
+          </div>
+          <ReadingBackgroundPicker
+            backgrounds={readingBackground.backgrounds}
+            selectedId={readingBackground.selected?.id ?? null}
+            onSelect={readingBackground.select}
+            onPreview={readingBackground.setPreview}
+            loading={readingBackground.loadingList}
+            error={readingBackground.error}
+            note={readingBackground.note}
+            saving={readingBackground.saving}
+          />
         </div>
       ) : null}
 

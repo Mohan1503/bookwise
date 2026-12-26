@@ -57,5 +57,7 @@ def admin_settings():
         max_upload_size_mb=settings.MAX_UPLOAD_SIZE_MB,
         allowed_cover_extensions=sorted(settings.ALLOWED_COVER_EXTENSIONS),
         allowed_book_extensions=book_extensions,
+        allowed_background_extensions=sorted(settings.ALLOWED_BACKGROUND_EXTENSIONS),
+        max_background_size_mb=settings.MAX_BACKGROUND_SIZE_MB,
         access_token_expire_minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES,
     )

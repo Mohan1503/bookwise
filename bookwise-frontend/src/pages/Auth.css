@@ -75,21 +75,6 @@
   flex-wrap: wrap;
 }
 
-.auth-link {
-  border: none;
-  background: none;
-  padding: 0;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--indigo);
-  transition: color var(--transition);
-}
-
-.auth-link:hover {
-  color: var(--indigo-deep);
-  text-decoration: underline;
-}
-
 .auth-alert {
   display: flex;
   align-items: flex-start;

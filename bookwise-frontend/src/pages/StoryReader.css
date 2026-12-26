@@ -333,6 +333,7 @@
 }
 
 .tale__title {
+  color: var(--tale-ink);
   margin: 0.55em 0 0;
   font-family: var(--font-serif);
   font-size: clamp(1.9rem, 2.2em, 3rem);
@@ -897,4 +898,63 @@
   .tale__doodle--cloud-b,
   .tale__doodle--star-b { display: none; }
   .tale__doodle--sun { top: 74px; }
+}
+
+/* --- Reading background (optional image behind the story) --------------------------- */
+.tale__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* A light wash ties the image to the theme. */
+.tale__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tale-bg);
+  opacity: 0.15;
+}
+
+.tale--night .tale__backdrop::after {
+  opacity: 0.5;
+}
+
+/* Over an image the story always sits on a solid page, in every theme. */
+.has-background .tale__page .tale__story {
+  padding: clamp(1.4rem, 4vw, 3rem);
+  border-radius: 26px;
+  background: var(--tale-surface);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.55);
+}
+
+.tale__panel--backgrounds {
+  --reading-bg-accent: var(--tale-accent);
+  --reading-bg-surface: var(--tale-surface);
+  --reading-bg-line: var(--tale-line);
+  --reading-bg-muted: var(--tale-soft);
+  --reading-bg-soft: var(--tale-bg);
+
+  top: 66px;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 90px);
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.tale__panel--backgrounds .reading-bg {
+  flex: 1;
+  min-height: 0;
+}
+
+.has-background .tale__book-foot {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--tale-bar);
 }

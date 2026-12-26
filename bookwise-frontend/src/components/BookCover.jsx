@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import StoryArt from './StoryArt';
+import { STORY_ART } from './storyArtScenes';
 import './BookCover.css';
 
 const PALETTES = [
@@ -31,6 +33,11 @@ export default function BookCover({ book, className = '', eager = false }) {
   const [hasError, setHasError] = useState(false);
 
   if (!book) return null;
+
+  // Our own story collections have drawn covers; an uploaded cover still wins.
+  if ((hasError || !book.cover) && STORY_ART[book.slug]) {
+    return <StoryArt book={book} className={`book-cover ${className}`} />;
+  }
 
   const palette = PALETTES[hashString(book.id ?? book.title ?? '') % PALETTES.length];
   const initials = (book.title ?? '')

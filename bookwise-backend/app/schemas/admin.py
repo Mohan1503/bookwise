@@ -39,4 +39,6 @@ class AdminSettingsResponse(BaseModel):
     max_upload_size_mb: int
     allowed_cover_extensions: list[str]
     allowed_book_extensions: list[str]
+    allowed_background_extensions: list[str]
+    max_background_size_mb: int
     access_token_expire_minutes: int

@@ -21,6 +21,8 @@ import {
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
 import CategoryCard from '../components/CategoryCard';
+import ContinueReading from '../components/ContinueReading';
+import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { categories as categoryMetadata } from '../data/categories';
 import useApiData from '../hooks/useApiData';
@@ -185,6 +187,11 @@ export default function Home() {
 
           <div className="home-hero__showcase" aria-hidden="true">
             <div className="home-hero__glow" />
+            {!view && !home.error ? [1, 2, 3].map((place) => (
+              <div className={`home-hero__book home-hero__book--${place}`} key={place}>
+                <Skeleton className="home-hero__placeholder" />
+              </div>
+            )) : null}
             {(view?.showcase ?? []).map((book, index) => (
               <div className={`home-hero__book home-hero__book--${index + 1}`} key={book.id}>
                 <BookCover book={book} eager />
@@ -200,12 +207,26 @@ export default function Home() {
         </div>
       </section>
 
+      {user ? <ContinueReading key={user.id} /> : null}
+
       {home.error ? (
         <div className="container section section--tight">
           <div className="empty-state" role="alert">
             <h2 className="empty-state__title">The catalogue is unavailable right now</h2>
             <p className="empty-state__text">{home.error}</p>
           </div>
+        </div>
+      ) : null}
+
+      {/* ------------------------------------------- Placeholders while loading */}
+      {!view && !home.error ? (
+        <div role="status" aria-label="Loading the catalogue">
+          <section className="section home-categories">
+            <div className="container grid grid--categories"><CategorySkeletons /></div>
+          </section>
+          <section className="section">
+            <div className="container grid grid--books"><BookCardSkeletons /></div>
+          </section>
         </div>
       ) : null}
 
@@ -363,11 +384,12 @@ export default function Home() {
         <div className="container">
           <div className="home-ai">
             <div>
-              <span className="eyebrow eyebrow--light">BookWise AI Reader · Preview</span>
+              <span className="eyebrow eyebrow--light">BookWise AI Reader</span>
               <h2 className="home-ai__title">A reading partner for every book in the catalogue.</h2>
               <p className="home-ai__text">
-                Choose a title and ask a question. The preview answers from each book&rsquo;s catalogue
-                details today; it is built so a full AI service can be connected later.
+                Choose a title and ask a question. When BookWise has the book&rsquo;s text, answers come
+                from its own pages, with page references. For other titles, the AI Reader uses the
+                catalogue details and what it knows about the book.
               </p>
               <ul className="home-ai__list">
                 <li><Check size={16} aria-hidden="true" /> Three-point summaries</li>

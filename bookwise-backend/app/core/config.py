@@ -19,9 +19,13 @@ class Settings(BaseSettings):
     BOOKS_DIR: str = "books"
     PDF_DIR: str = "pdf"
     EPUB_DIR: str = "epub"
+    BACKGROUNDS_DIR: str = "backgrounds"
     TEMP_DIR: str = "temporary"
     ALLOWED_COVER_EXTENSIONS: set[str] = {".png", ".jpg", ".jpeg", ".webp"}
     ALLOWED_BOOK_EXTENSIONS: set[str] = {".pdf", ".epub"}
+    # Reading backgrounds are decorative, so they get their own (smaller) limit.
+    ALLOWED_BACKGROUND_EXTENSIONS: set[str] = {".png", ".jpg", ".jpeg", ".webp"}
+    MAX_BACKGROUND_SIZE_MB: int = Field(default=10, gt=0)
     STORAGE_PROVIDER: str = "local"
     FILEBASE_ACCESS_KEY: str = ""
     FILEBASE_SECRET_KEY: str = ""

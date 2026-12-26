@@ -23,6 +23,11 @@ logger = logging.getLogger(__name__)
 # books.cover_image_path values for covers kept in Filebase start with this.
 FILEBASE_PREFIX = "filebase:"
 COVER_MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+IMAGE_MEDIA_TYPES = {**COVER_MEDIA_TYPES, ".avif": "image/avif"}
+
+
+def image_media_type(stored_path: str) -> str:
+    return IMAGE_MEDIA_TYPES.get(Path(stored_path).suffix.lower(), "application/octet-stream")
 
 
 class _BytesLRU:
@@ -75,6 +80,20 @@ def _filebase_cover_key(cover_path: str) -> str | None:
     key = cover_path[len(FILEBASE_PREFIX):]
     if not key.startswith("covers/"):
         raise StorageError("Invalid cover location.")
+    return key
+
+
+def _filebase_background_key(image_path: str) -> str | None:
+    """The bucket key of a Filebase reading background, or None for a local one.
+
+    Only keys under backgrounds/ are accepted, so a stored path can never read
+    another object in the bucket.
+    """
+    if not image_path.startswith(FILEBASE_PREFIX):
+        return None
+    key = image_path[len(FILEBASE_PREFIX):]
+    if not key.startswith("backgrounds/"):
+        raise StorageError("Invalid reading background location.")
     return key
 
 
@@ -172,6 +191,50 @@ class FileService:
         if key is not None:
             return self._get_filebase_storage().download_object(key, label="cover")
         return self.storage.read_file(cover_path)
+
+    def save_background_image(self, upload: UploadFile, background_id: UUID) -> tuple[str, int]:
+        """Store a validated reading-background image and return (stored path, size).
+
+        WebP is accepted (and recommended for these wide images); the file is kept
+        in whichever storage provider the deployment uses.
+        """
+        content = validated_image_content(
+            upload,
+            allowed_extensions=settings.ALLOWED_BACKGROUND_EXTENSIONS,
+            max_size_mb=settings.MAX_BACKGROUND_SIZE_MB,
+            label="Reading background",
+        )
+        if settings.STORAGE_PROVIDER == "filebase":
+            extension = Path((upload.filename or "").replace("\\", "/")).suffix.lower()
+            key = f"backgrounds/{background_id}/{uuid.uuid4().hex}{extension}"
+            self._get_filebase_storage().upload_object(
+                key,
+                content,
+                content_type=IMAGE_MEDIA_TYPES.get(extension, "application/octet-stream"),
+                label="reading background",
+            )
+            return FILEBASE_PREFIX + key, len(content)
+        saved = self.storage.save_upload(upload, kind="background", content=content)
+        return saved["relative_path"], saved["file_size"]
+
+    def read_background_image(self, image_path: str) -> bytes:
+        key = _filebase_background_key(image_path)
+        if key is not None:
+            return self._get_filebase_storage().download_object(key, label="reading background")
+        return self.storage.read_file(image_path)
+
+    def delete_background_image(self, image_path: str | None) -> None:
+        """Best-effort removal of a reading background that is no longer referenced."""
+        if not image_path:
+            return
+        key = _filebase_background_key(image_path)
+        if key is None:
+            self.delete_local_paths([image_path])
+            return
+        try:
+            self._get_filebase_storage().delete_object(key, label="reading background")
+        except StorageError:
+            logger.warning("Could not remove a Filebase reading background during cleanup")
 
     def delete_cover(self, cover_path: str | None) -> None:
         """Best-effort removal of a cover that the book no longer references."""
