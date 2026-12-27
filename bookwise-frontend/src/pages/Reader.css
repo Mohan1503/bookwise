@@ -3,6 +3,19 @@
    ========================================================================== */
 
 .reader {
+  /* The page colour is chosen in the reader, so the site's dark mode must not change
+     these: reset the site colours used in here to fixed light ones. */
+  --navy: #101a33;
+  --muted: #5f6880;
+  --border: #e7e2d8;
+  --indigo: #3d4ed8;
+  --indigo-softer: #f6f7ff;
+  --danger: #b4232b;
+  --success: #1f7a53;
+  --shadow-sm: 0 2px 10px rgba(16, 26, 51, 0.05);
+  --shadow-lg: 0 28px 60px -24px rgba(16, 26, 51, 0.24);
+  color-scheme: light;
+
   --reader-stage: #e9e5dc;
   --reader-bar: rgba(255, 255, 255, 0.96);
   --reader-glass: color-mix(in srgb, var(--reader-bar) 78%, transparent);
@@ -38,6 +51,10 @@
 }
 
 .reader--night {
+  --danger: #ff9198;
+  --success: #5bd6a0;
+  color-scheme: dark;
+
   --reader-stage: #12151c;
   --reader-bar: #1a1e27;
   --reader-text: #e4e7ef;

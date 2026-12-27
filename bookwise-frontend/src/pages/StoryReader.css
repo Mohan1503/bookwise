@@ -9,6 +9,7 @@
   --tale-gold: #d99413;
   --tale-highlight: #fbe3a6;
   --tale-bar: rgba(251, 246, 234, 0.9);
+  color-scheme: light; /* the reader's own theme decides, not the site's */
   --tale-reading-font: 'Literata', 'Iowan Old Style', Georgia, serif;
   min-height: 100vh;
   background: var(--tale-bg);

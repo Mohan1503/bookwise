@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import RouteTitle from './components/RouteTitle';
 import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
@@ -79,6 +80,7 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
+            <ErrorBoundary>
             <Routes>
               {/* Home: project overview */}
               <Route element={<MainLayout />}>
@@ -167,6 +169,7 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Route>
             </Routes>
+            </ErrorBoundary>
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>

@@ -237,6 +237,11 @@ function usePageRenderer(pdf, width, onError) {
   return { get, ensure };
 }
 
+/** Free a PDF's memory. PDF.js closes a document through its loading task. */
+function closePdf(doc) {
+  doc?.loadingTask.destroy().catch(() => {});
+}
+
 /** Is the point (as fractions of the page) inside one of the highlight's areas? */
 function highlightAt(highlights, x, y) {
   return highlights.find((item) => item.rects.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y - 0.004 && y <= r.y + r.h + 0.004));
@@ -417,7 +422,7 @@ function BookReader({ bookId, requestedPage }) {
         doc = await openPdf(data);
         const firstPage = await doc.getPage(1);
         if (!active) {
-          doc.destroy();
+          closePdf(doc);
           return;
         }
         const viewport = firstPage.getViewport({ scale: 1 });
@@ -438,7 +443,7 @@ function BookReader({ bookId, requestedPage }) {
     return () => {
       active = false;
       controller.abort();
-      doc?.destroy();
+      closePdf(doc);
     };
   }, [bookId, requestedPage]);
 
