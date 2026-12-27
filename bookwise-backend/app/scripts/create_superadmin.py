@@ -52,7 +52,7 @@ def main() -> int:
 
         role = db.execute(select(Role).where(Role.name == SUPERADMIN_ROLE)).scalar_one_or_none()
         if role is None:
-            role = Role(name=SUPERADMIN_ROLE, description="BookWise superadministrator")
+            role = Role(name=SUPERADMIN_ROLE, description="Bookoleaf superadministrator")
             db.add(role)
             db.flush()
 

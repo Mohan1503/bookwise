@@ -29,6 +29,7 @@ export const footerColumns = [
       { label: 'Categories', to: '/categories' },
       { label: 'AI Reader', to: '/ai-reader' },
       { label: 'Wishlist', to: '/wishlist' },
+      { label: 'About Bookoleaf', to: '/about' },
     ],
   },
   {

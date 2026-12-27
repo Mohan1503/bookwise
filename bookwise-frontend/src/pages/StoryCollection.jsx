@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, Check, Clock, Play, Sparkles } from 'lucide-react'
 import LoadingSpinner from '../components/LoadingSpinner';
 import StoryCover from '../components/StoryCover';
 import useApiData from '../hooks/useApiData';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { readStoryProgress } from '../reader/storyProgress';
 import { getStoryCollection } from '../services/api';
 import './Stories.css';
@@ -14,6 +15,7 @@ const SHELF_NAMES = { childrens: 'For children', 'folk-tales': 'Folk tales', cla
 export default function StoryCollection() {
   const { bookId } = useParams();
   const { data, error, loading } = useApiData(() => getStoryCollection(bookId), [bookId]);
+  useDocumentTitle(data?.book.title);
   const progress = useMemo(() => readStoryProgress(bookId), [bookId]);
   const finished = new Set(progress.finished);
 

@@ -1,1 +1,1 @@
-"""BookWise backend package."""
+"""Bookoleaf backend package."""

@@ -1,4 +1,4 @@
-/** BookWise prices are stored and shown in Indian rupees (INR). */
+/** Bookoleaf prices are stored and shown in Indian rupees (INR). */
 export const CURRENCY_SYMBOL = '₹';
 
 const wholeRupees = new Intl.NumberFormat('en-IN', {

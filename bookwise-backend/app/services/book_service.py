@@ -44,6 +44,9 @@ class BookService:
     def list_books(self, *, page: int = 1, size: int = 20, search: str | None = None, author: str | None = None, category: str | None = None, language: str | None = None, sort: str = "newest", public_only: bool = True, status: str | None = None, readable: bool = False) -> tuple[list[Book], int]:
         return self.repository.list(page=page, size=size, search=search, author=author, category=category, language=language, sort=sort, public_only=public_only, status=status, readable=readable)
 
+    def related_books(self, book: Book, limit: int) -> list[Book]:
+        return self.repository.related(book, limit)
+
     def update_book(self, book: Book, updates: dict) -> Book:
         """Apply a partial update. Optional fields sent as null are cleared."""
         author_ids = updates.pop("author_ids", None)

@@ -29,7 +29,7 @@ export default function Wishlist() {
           </span>
           <h1 className="empty-state__title">Your wishlist is empty</h1>
           <p className="empty-state__text">
-            Tap the heart on any book to save it to your BookWise account.
+            Tap the heart on any book to save it to your Bookoleaf account.
           </p>
           <Link to="/books" className="btn btn--primary">
             Explore Books

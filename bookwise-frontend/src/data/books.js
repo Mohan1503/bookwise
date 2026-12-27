@@ -1,5 +1,5 @@
 /**
- * Static sample catalogue used across BookWise.
+ * Static sample catalogue used across Bookoleaf.
  *
  * NOTE: This is placeholder content for the frontend-only stage. When the
  * FastAPI + PostgreSQL backend is connected these records will be served by

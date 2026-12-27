@@ -573,67 +573,6 @@
   text-transform: uppercase;
 }
 
-/* About the project ------------------------------------------------------- */
-.home-about__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 56px;
-}
-
-.home-about__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.home-stack {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.home-stack__item {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
-}
-
-.home-stack__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--inverse);
-  color: var(--inverse-text);
-}
-
-.home-stack__item span:last-child {
-  display: grid;
-  gap: 2px;
-}
-
-.home-stack__item strong {
-  color: var(--navy);
-  font-size: 0.98rem;
-}
-
-.home-stack__item small {
-  color: var(--muted);
-  font-size: 0.87rem;
-  line-height: 1.55;
-}
-
 /* CTA --------------------------------------------------------------------- */
 .home-cta__icon {
   margin-bottom: 14px;
@@ -644,8 +583,7 @@
 @media (max-width: 1040px) {
   .home-hero__inner,
   .home-spotlight,
-  .home-ai,
-  .home-about__inner {
+  .home-ai {
     grid-template-columns: 1fr;
     gap: 40px;
   }
@@ -762,5 +700,33 @@
 
   .cta {
     padding: 44px 22px;
+  }
+}
+
+/* Phones: card grids become rows that scroll sideways, so Home stays short. */
+@media (max-width: 640px) {
+  .home .home-row {
+    display: flex;
+    gap: 14px;
+    margin-inline: -18px;
+    padding: 6px 18px 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: 18px;
+    scroll-snap-type: x proximity;
+  }
+
+  .home .home-row.container {
+    width: auto;
+    margin-inline: 0;
+  }
+
+  .home .home-row > * {
+    flex: 0 0 min(74%, 280px);
+    scroll-snap-align: start;
+  }
+
+  .home .grid--books.home-row > * {
+    flex-basis: min(56%, 230px);
   }
 }

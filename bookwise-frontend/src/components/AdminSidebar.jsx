@@ -42,7 +42,7 @@ export default function AdminSidebar({ onNavigate }) {
     <aside className="admin-sidebar" aria-label="Admin navigation">
       <NavLink to="/admin" end className="admin-sidebar__brand" onClick={onNavigate}>
         <span className="admin-sidebar__logo" aria-hidden="true"><Library size={18} /></span>
-        BookWise Admin
+        Bookoleaf Admin
       </NavLink>
 
       <nav className="admin-sidebar__nav">

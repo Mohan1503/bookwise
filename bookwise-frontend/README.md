@@ -1,4 +1,4 @@
-# BookWise frontend
+# Bookoleaf frontend
 
 React + Vite storefront. Public catalogue, account, profile, wishlist, and
 reading-progress data are loaded from the FastAPI backend. The cart and checkout

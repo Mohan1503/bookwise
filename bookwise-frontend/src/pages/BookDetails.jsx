@@ -15,6 +15,7 @@ import BookCover from '../components/BookCover';
 import ReadButton from '../components/ReadButton';
 import ReadingTime from '../components/ReadingTime';
 import { BookDetailsSkeleton } from '../components/Skeleton';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { getBook, getRelatedBooks, readableFile } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -44,6 +45,7 @@ export default function BookDetails() {
 
   const currentRequest = requestState.id === id ? requestState : null;
   const book = currentRequest?.book ?? null;
+  useDocumentTitle(book?.title);
   const related = currentRequest?.related ?? [];
   const loading = currentRequest === null;
   const error = currentRequest?.error ?? '';

@@ -35,7 +35,7 @@ export default function AdminDashboard() {
   return (
     <div className="admin-page">
       <div className="admin-page__intro">
-        <p className="admin-page__lead">Overview of your BookWise catalogue.</p>
+        <p className="admin-page__lead">Overview of your Bookoleaf catalogue.</p>
         <div className="admin-page__actions">
           <Link to="/admin/categories" className="btn btn--secondary btn--sm"><Tag size={15} aria-hidden="true" /> Add category</Link>
           <Link to="/admin/books/new" className="btn btn--primary btn--sm"><Plus size={15} aria-hidden="true" /> Add book</Link>

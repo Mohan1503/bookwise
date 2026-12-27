@@ -1,6 +1,6 @@
-# BookWise backend
+# Bookoleaf backend
 
-FastAPI backend for the BookWise catalogue, using PostgreSQL, SQLAlchemy, and Alembic.
+FastAPI backend for the Bookoleaf catalogue, using PostgreSQL, SQLAlchemy, and Alembic.
 
 ## Requirements
 

@@ -28,11 +28,17 @@ class ReadingBackgroundUpdate(BaseModel):
     is_active: bool | None = None
     display_order: int | None = Field(default=None, ge=0, le=100_000)
 
+    @field_validator("name", "category", "is_active", "display_order")
+    @classmethod
+    def reject_null(cls, value):
+        # Leave a field out to keep it; only the description can be cleared.
+        if value is None:
+            raise ValueError("This field must not be null")
+        return value
+
     @field_validator("name", "category")
     @classmethod
-    def strip_required_text(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
+    def strip_required_text(cls, value: str) -> str:
         value = " ".join(value.split())
         if not value:
             raise ValueError("This field must not be empty")

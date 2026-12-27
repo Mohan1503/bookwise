@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import './SearchBar.css';
 
@@ -16,6 +16,16 @@ export default function SearchBar({
   resultCount = null,
 }) {
   const inputId = useId();
+  const filtersRef = useRef(null);
+
+  // On phones the categories are one scrolling row: keep the chosen one in view.
+  useEffect(() => {
+    const row = filtersRef.current;
+    const chosen = row?.querySelector('[aria-pressed="true"]');
+    if (!chosen || row.scrollWidth <= row.clientWidth) return;
+    const offset = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollLeft += offset - (row.clientWidth - chosen.offsetWidth) / 2;
+  }, [selectedCategory, categories.length]);
 
   return (
     <div className="search-bar">
@@ -45,7 +55,7 @@ export default function SearchBar({
       </div>
 
       {categories.length > 0 ? (
-        <div className="search-bar__filters" role="group" aria-label="Filter by category">
+        <div className="search-bar__filters" ref={filtersRef} role="group" aria-label="Filter by category">
           {categories.map((category) => (
             <button
               key={category}

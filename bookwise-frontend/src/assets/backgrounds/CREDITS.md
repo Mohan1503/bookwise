@@ -15,4 +15,4 @@ All from Wikimedia Commons, resized and compressed. Free to use; credit is not r
 | aurora-sky | Colorful aurora borealis (Unsplash).jpg | Alan Labisch | CC0 |
 | milky-way | Milky Way Lake Mountains (Unsplash).jpg | Andrew Coelho | CC0 |
 
-The other backgrounds are illustrations made for BookWise.
+The other backgrounds are illustrations made for Bookoleaf.

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import RouteTitle from './components/RouteTitle';
 import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
@@ -29,6 +30,7 @@ const Reader = lazy(loaders.reader);
 const Stories = lazy(loaders.stories);
 const StoryCollection = lazy(() => import('./pages/StoryCollection'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
+const About = lazy(() => import('./pages/About'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Profile = lazy(() => import('./pages/Profile'));
@@ -73,6 +75,7 @@ function LegacyCatalogueRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteTitle />
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
@@ -119,6 +122,7 @@ export default function App() {
                 <Route path="/home" element={<LegacyCatalogueRedirect />} />
                 <Route path="/books/:id" element={page(BookDetails)} />
                 <Route path="/categories" element={page(Categories)} />
+                <Route path="/about" element={page(About)} />
                 <Route path="/ai-reader" element={page(AIReader)} />
                 <Route path="/stories" element={page(Stories)} />
                 <Route path="/stories/:bookId" element={page(StoryCollection)} />

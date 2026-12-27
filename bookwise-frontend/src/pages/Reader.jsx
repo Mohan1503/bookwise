@@ -426,7 +426,7 @@ function BookReader({ bookId, requestedPage }) {
   useEffect(() => {
     if (!book) return undefined;
     const previous = document.title;
-    document.title = `${book.title} · BookWise Reader`;
+    document.title = `${book.title} · Bookoleaf Reader`;
     return () => {
       document.title = previous;
     };

@@ -6,7 +6,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.author import Author
-from app.models.book import Book
+from app.models.book import Book, BookCategory
 from app.models.book_file import BookFile
 from app.models.category import Category
 
@@ -97,6 +97,26 @@ class BookRepository:
         stmt = stmt.offset((page - 1) * size).limit(size)
         items = self.db.execute(stmt).scalars().all()
         return items, total
+
+    def related(self, book: Book, limit: int) -> list[Book]:
+        """Other published books, those sharing the most categories first, then the best rated."""
+        shared = (
+            select(func.count(BookCategory.category_id))
+            .where(
+                BookCategory.book_id == Book.id,
+                BookCategory.category_id.in_([category.id for category in book.categories]),
+            )
+            .correlate(Book)
+            .scalar_subquery()
+        )
+        stmt = (
+            select(Book)
+            .options(selectinload(Book.authors), selectinload(Book.categories), selectinload(Book.book_files))
+            .where(Book.id != book.id, Book.visibility == "PUBLIC", Book.status == "PUBLISHED")
+            .order_by(shared.desc(), Book.rating.desc(), Book.created_at.desc())
+            .limit(limit)
+        )
+        return list(self.db.execute(stmt).scalars().all())
 
     def update(self, book: Book) -> Book:
         self.db.add(book)

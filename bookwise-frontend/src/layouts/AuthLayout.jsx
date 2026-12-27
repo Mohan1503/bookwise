@@ -12,7 +12,7 @@ export default function AuthLayout() {
             <span className="auth-layout__mark" aria-hidden="true">
               <Sparkles size={18} />
             </span>
-            Book<strong>Wise</strong>
+            Book<strong>oleaf</strong>
           </Link>
 
           <h1 className="auth-layout__headline">
@@ -34,7 +34,7 @@ export default function AuthLayout() {
           </ul>
 
           <p className="auth-layout__note">
-            Your account is stored securely on the BookWise server. Use a
+            Your account is stored securely on the Bookoleaf server. Use a
             strong, unique password you don’t use anywhere else.
           </p>
         </div>
@@ -44,7 +44,7 @@ export default function AuthLayout() {
         <div className="auth-layout__panel-inner">
           <Link to="/" className="auth-layout__back">
             <ArrowLeft size={15} aria-hidden="true" />
-            Back to BookWise
+            Back to Bookoleaf
           </Link>
           <Outlet />
         </div>

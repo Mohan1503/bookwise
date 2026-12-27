@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.session import get_db
@@ -22,6 +23,20 @@ def _with_book(statement):
         selectinload(ReadingProgress.book).selectinload(Book.categories),
         selectinload(ReadingProgress.book).selectinload(Book.book_files),
     )
+
+
+def _find_progress(db: Session, user_id: UUID, book_id: UUID) -> ReadingProgress | None:
+    return db.execute(
+        select(ReadingProgress)
+        .where(ReadingProgress.user_id == user_id, ReadingProgress.book_id == book_id)
+        .order_by(ReadingProgress.updated_at.desc())
+    ).scalars().first()
+
+
+def _apply(progress: ReadingProgress, payload: ReadingProgressCreate) -> None:
+    progress.progress_percent = payload.progress_percent
+    progress.current_page = payload.current_page
+    progress.last_position = payload.last_position
 
 
 @router.get("/progress", response_model=list[ReadingProgressResponse])
@@ -67,20 +82,25 @@ def save_reading_progress(
     if book is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
 
-    progress = db.execute(
-        select(ReadingProgress).where(
-            ReadingProgress.user_id == user.id,
-            ReadingProgress.book_id == payload.book_id,
-        )
-    ).scalar_one_or_none()
+    user_id = user.id
+    progress = _find_progress(db, user_id, payload.book_id)
     if progress is None:
-        progress = ReadingProgress(user_id=user.id, book_id=payload.book_id)
+        progress = ReadingProgress(user_id=user_id, book_id=payload.book_id)
+        _apply(progress, payload)
         db.add(progress)
-
-    progress.progress_percent = payload.progress_percent
-    progress.current_page = payload.current_page
-    progress.last_position = payload.last_position
-    db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            # Another save for this book got in first: update its row instead.
+            db.rollback()
+            progress = _find_progress(db, user_id, payload.book_id)
+            if progress is None:
+                raise
+            _apply(progress, payload)
+            db.commit()
+    else:
+        _apply(progress, payload)
+        db.commit()
     db.refresh(progress)
     progress.book = book
     return ReadingProgressResponse.model_validate(progress)

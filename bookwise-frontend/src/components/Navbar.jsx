@@ -66,7 +66,7 @@ export default function Navbar() {
             </svg>
           </span>
           <span className="navbar__brand-text">
-            Book<strong>Wise</strong>
+            Book<strong>oleaf</strong>
           </span>
         </Link>
 

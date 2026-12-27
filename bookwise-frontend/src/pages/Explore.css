@@ -99,6 +99,10 @@
 }
 
 .explore__clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-size: 0.88rem;
 }
 

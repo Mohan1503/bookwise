@@ -1,4 +1,4 @@
-// Cover drawings for BookWise's own story collections, keyed by book slug.
+// Cover drawings for Bookoleaf's own story collections, keyed by book slug.
 // Each scene is drawn inside the window of StoryArt.jsx: about x 46-254, y 160-392.
 
 const stars = (points, fill = '#ffe9b8') => points.map(([x, y, r = 1.4]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={fill} />);

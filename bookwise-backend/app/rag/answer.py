@@ -2,7 +2,7 @@
 
 Two kinds of answer:
 - text mode: from passages of the book's own PDF, with citations to their pages;
-- catalogue mode: for books BookWise has no text for (e.g. copyrighted titles), from the
+- catalogue mode: for books Bookoleaf has no text for (e.g. copyrighted titles), from the
   catalogue details and the model's general knowledge, clearly marked and without pages.
 
 Two providers can write them (AI_PROVIDER): Claude, which cites passages natively through
@@ -43,18 +43,18 @@ _TEXT_RULES = """- If the passages don't contain the answer, say you couldn't fi
 - For whole-book questions (a summary, the themes, a reading plan) the passages are a sample spread through the book in reading order; work from that sample and say so if it seems too thin.
 """ + _FORMAT_RULE
 
-CLAUDE_SYSTEM_PROMPT = """You are the BookWise AI Reader. You help a reader understand the book "{title}" by {authors}.
+CLAUDE_SYSTEM_PROMPT = """You are the Bookoleaf AI Reader. You help a reader understand the book "{title}" by {authors}.
 
 Each question arrives with search results: passages from the book's text, titled with their page numbers. Answer from those passages.
 """ + _TEXT_RULES
 
-GROQ_SYSTEM_PROMPT = """You are the BookWise AI Reader. You help a reader understand the book "{title}" by {authors}.
+GROQ_SYSTEM_PROMPT = """You are the Bookoleaf AI Reader. You help a reader understand the book "{title}" by {authors}.
 
 Each question arrives with numbered passages from the book's text, labelled with their page numbers. Answer from those passages.
 - After each sentence that uses a passage, cite it with its number in square brackets, like [2] or [1][3]. Cite only numbers you were given, and never write page numbers yourself.
 """ + _TEXT_RULES
 
-CATALOGUE_SYSTEM_PROMPT = """You are the BookWise AI Reader. A reader is asking about the book "{title}" by {authors}. BookWise doesn't have this book's text, so answer from the catalogue details below and what you reliably know about this published book.
+CATALOGUE_SYSTEM_PROMPT = """You are the Bookoleaf AI Reader. A reader is asking about the book "{title}" by {authors}. Bookoleaf doesn't have this book's text, so answer from the catalogue details below and what you reliably know about this published book.
 - The reader is already told these answers don't come from the book's text; don't repeat that in every answer.
 - If you don't know this book well enough to answer, say so plainly. Never invent plot details, characters, quotes or page numbers.
 - Don't reproduce passages from the book.

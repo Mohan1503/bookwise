@@ -32,7 +32,7 @@ export default function Categories() {
           <span className="eyebrow">Browse by category</span>
           <h1 className="categories-hero__title">Collections for every curiosity.</h1>
           <p className="categories-hero__subtitle">
-            Every book on BookWise is filed under a category, so you can follow
+            Every book on Bookoleaf is filed under a category, so you can follow
             your curiosity without wading through a thousand unfiltered results.
             Pick a collection to jump straight into a filtered catalogue.
           </p>

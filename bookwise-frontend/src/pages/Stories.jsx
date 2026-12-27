@@ -26,7 +26,7 @@ export default function Stories() {
       <section className="stories-hero">
         <div className="stories-hero__sky" aria-hidden="true" />
         <div className="container stories-hero__inner">
-          <p className="stories-hero__eyebrow"><Sparkles size={15} aria-hidden="true" /> BookWise Stories</p>
+          <p className="stories-hero__eyebrow"><Sparkles size={15} aria-hidden="true" /> Bookoleaf Stories</p>
           <h1 className="stories-hero__title">Stories from India</h1>
           <p className="stories-hero__lead">
             Fables, folk tales and short stories told for hundreds of years — clever monkeys, brave princesses,

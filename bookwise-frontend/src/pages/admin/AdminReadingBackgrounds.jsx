@@ -35,7 +35,8 @@ function sortBackgrounds(items) {
 }
 
 /** A background's image, fetched with the admin token so drafts can be previewed too. */
-function BackgroundThumb({ backgroundId }) {
+/** `version` changes when the background does, so a replaced image is fetched again. */
+function BackgroundThumb({ backgroundId, version }) {
   const [url, setUrl] = useState('');
 
   useEffect(() => {
@@ -52,7 +53,7 @@ function BackgroundThumb({ backgroundId }) {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [backgroundId]);
+  }, [backgroundId, version]);
 
   return url
     ? <img src={url} alt="" loading="lazy" decoding="async" />
@@ -231,7 +232,7 @@ export default function AdminReadingBackgrounds() {
             <div className="admin-bg-grid" aria-busy={backgrounds.loading}>
               {items.map((item, index) => (
                 <article key={item.id} className="admin-bg-card">
-                  <div className="admin-bg-card__image"><BackgroundThumb backgroundId={item.id} /></div>
+                  <div className="admin-bg-card__image"><BackgroundThumb backgroundId={item.id} version={item.image_url} /></div>
                   <div className="admin-bg-card__body">
                     <div className="admin-bg-card__title">
                       <strong>{item.name}</strong>

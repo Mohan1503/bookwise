@@ -154,7 +154,7 @@ function StoryReader({ bookId, position }) {
   }, [bookId, position]);
 
   useEffect(() => {
-    if (data) document.title = `${data.title} · ${data.book_title} · BookWise Stories`;
+    if (data) document.title = `${data.title} · ${data.book_title} · Bookoleaf Stories`;
   }, [data]);
 
   // Reading progress through the story, and "finished" once its end comes into view.

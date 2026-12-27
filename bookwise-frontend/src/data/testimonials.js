@@ -23,7 +23,7 @@ export const testimonials = [
     name: 'Marta Kowalczyk',
     role: 'PhD Candidate, Warsaw',
     rating: 4,
-    text: 'I use BookWise for the classics I keep meaning to finish. The wishlist and the reading stats keep me honest, and the mobile experience is seamless.',
+    text: 'I use Bookoleaf for the classics I keep meaning to finish. The wishlist and the reading stats keep me honest, and the mobile experience is seamless.',
   },
   {
     id: 't4',

@@ -4,16 +4,11 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Cloud,
   Compass,
-  Database,
   Heart,
   LayoutDashboard,
-  Library,
   MessageSquare,
   Search,
-  Server,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
@@ -69,14 +64,6 @@ const STEPS = [
   { title: 'Find a book', text: 'Browse a category or search the catalogue for a title or author you love.' },
   { title: 'Save it', text: 'Create a free account, then heart the books you want and build your reading list.' },
   { title: 'Read and reflect', text: 'Open it in the online reader, which saves your page, and ask the AI Reader for summaries.' },
-];
-
-const STACK = [
-  { icon: Library, title: 'React frontend', text: 'React 19 and Vite, with React Router for every page of the store and admin.' },
-  { icon: Server, title: 'FastAPI backend', text: 'A versioned REST API (/api/v1) with SQLAlchemy models and Alembic migrations.' },
-  { icon: Database, title: 'PostgreSQL', text: 'Books, authors, categories, users, wishlists and reading progress live in Postgres.' },
-  { icon: Cloud, title: 'File storage', text: 'Covers and book PDFs are stored locally or in a private Filebase (S3) bucket.' },
-  { icon: ShieldCheck, title: 'Secure accounts', text: 'Hashed passwords, signed access tokens and a superadmin role for catalogue changes.' },
 ];
 
 function loadHome() {
@@ -149,7 +136,7 @@ export default function Home() {
               Find, save and understand <em>great books.</em>
             </h1>
             <p className="home-hero__text">
-              BookWise is a digital library and bookstore for curious readers. Explore a hand-picked
+              Bookoleaf is a digital library and bookstore for curious readers. Explore a hand-picked
               catalogue, from Indian literature and timeless classics to fantasy, thrillers and
               self-development. Save favourites, track your reading and ask the AI Reader for help.
             </p>
@@ -222,10 +209,10 @@ export default function Home() {
       {!view && !home.error ? (
         <div role="status" aria-label="Loading the catalogue">
           <section className="section home-categories">
-            <div className="container grid grid--categories"><CategorySkeletons /></div>
+            <div className="container grid grid--categories home-row"><CategorySkeletons /></div>
           </section>
           <section className="section">
-            <div className="container grid grid--books"><BookCardSkeletons /></div>
+            <div className="container grid grid--books home-row"><BookCardSkeletons /></div>
           </section>
         </div>
       ) : null}
@@ -246,7 +233,7 @@ export default function Home() {
                 All categories <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid--categories">
+            <div className="grid grid--categories home-row">
               {view.categories.slice(0, 8).map((category) => (
                 <CategoryCard
                   key={category.id}
@@ -274,7 +261,7 @@ export default function Home() {
                 Explore all books <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid--books">
+            <div className="grid grid--books home-row">
               {view.featured.map((book) => <BookCard key={book.id} book={book} />)}
             </div>
           </div>
@@ -326,7 +313,7 @@ export default function Home() {
                 See the rankings <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid--books">
+            <div className="grid grid--books home-row">
               {view.topRated.map((book) => <BookCard key={book.id} book={book} />)}
             </div>
           </div>
@@ -339,11 +326,11 @@ export default function Home() {
           <div className="section-head section-head--center">
             <div className="section-head__text">
               <span className="eyebrow">What you can do</span>
-              <h2 className="section-title">Everything in BookWise</h2>
+              <h2 className="section-title">Everything in Bookoleaf</h2>
               <p className="section-subtitle">The features available today, and which ones are still previews.</p>
             </div>
           </div>
-          <div className="home-features__grid">
+          <div className="home-features__grid home-row">
             {FEATURES.map(({ icon: Icon, title, text, badge }) => (
               <article className="home-feature" key={title}>
                 <span className="home-feature__icon" aria-hidden="true"><Icon size={22} /></span>
@@ -384,10 +371,10 @@ export default function Home() {
         <div className="container">
           <div className="home-ai">
             <div>
-              <span className="eyebrow eyebrow--light">BookWise AI Reader</span>
+              <span className="eyebrow eyebrow--light">Bookoleaf AI Reader</span>
               <h2 className="home-ai__title">A reading partner for every book in the catalogue.</h2>
               <p className="home-ai__text">
-                Choose a title and ask a question. When BookWise has the book&rsquo;s text, answers come
+                Choose a title and ask a question. When Bookoleaf has the book&rsquo;s text, answers come
                 from its own pages, with page references. For other titles, the AI Reader uses the
                 catalogue details and what it knows about the book.
               </p>
@@ -411,36 +398,6 @@ export default function Home() {
               <div className="home-ai__bubble home-ai__bubble--user">Who should read it?</div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------- About the project */}
-      <section className="section home-about">
-        <div className="container home-about__inner">
-          <div className="home-about__intro">
-            <span className="eyebrow">About the project</span>
-            <h2 className="section-title">How BookWise is built</h2>
-            <p className="section-subtitle">
-              BookWise is a full-stack web application: a React storefront and admin portal talking to a
-              FastAPI service backed by PostgreSQL. Readers browse and save books; editors manage the
-              catalogue, covers and book files behind a role-protected admin area.
-            </p>
-            <div className="home-about__links">
-              <Link to="/books" className="btn btn--primary">Explore books</Link>
-              <Link to="/categories" className="btn btn--secondary">Browse categories</Link>
-            </div>
-          </div>
-          <ul className="home-stack">
-            {STACK.map(({ icon: Icon, title, text }) => (
-              <li className="home-stack__item" key={title}>
-                <span className="home-stack__icon" aria-hidden="true"><Icon size={19} /></span>
-                <span>
-                  <strong>{title}</strong>
-                  <small>{text}</small>
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 

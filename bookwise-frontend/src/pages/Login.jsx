@@ -71,7 +71,7 @@ export default function Login({ adminOnly = false }) {
         <h1 className="auth-card__title">{adminOnly ? 'Superadmin sign in' : 'Welcome back'}</h1>
         <p className="auth-card__subtitle">
           {adminOnly
-            ? 'Sign in with your BookWise superadmin account to manage the catalogue.'
+            ? 'Sign in with your Bookoleaf superadmin account to manage the catalogue.'
             : 'Sign in to reach your wishlist, cart and AI Reader session.'}
         </p>
       </header>
@@ -177,7 +177,7 @@ export default function Login({ adminOnly = false }) {
 
       {adminOnly ? null : (
         <p className="auth-card__switch">
-          New to BookWise? <Link to="/signup">Create an account</Link>
+          New to Bookoleaf? <Link to="/signup">Create an account</Link>
         </p>
       )}
     </div>

@@ -11,7 +11,7 @@ function authorLines(author = '') {
   return split < 0 ? [author] : [author.slice(0, split + 1), author.slice(split + 2)];
 }
 
-/** The drawn cover of one of BookWise's own story collections (see storyArtScenes.jsx). */
+/** The drawn cover of one of Bookoleaf's own story collections (see storyArtScenes.jsx). */
 export default function StoryArt({ book, className = '' }) {
   const id = useId();
   const art = STORY_ART[book.slug];

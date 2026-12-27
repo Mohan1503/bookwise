@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Compass, Home, Search } from 'lucide-react';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import './NotFound.css';
 
 export default function NotFound() {
+  useDocumentTitle('Page not found');
   return (
     <div className="container section not-found">
       <span className="not-found__code" aria-hidden="true">

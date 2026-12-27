@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "BookWise API"
+    APP_NAME: str = "Bookoleaf API"
     ENVIRONMENT: str = "development"
     DATABASE_URL: str = Field(..., min_length=1)
     AUTH_SECRET_KEY: str = "development-only-change-me-32-characters"

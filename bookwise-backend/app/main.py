@@ -93,4 +93,4 @@ def database_health() -> dict[str, str]:
 
 @app.get("/")
 def root() -> dict[str, str]:
-    return {"message": "Welcome to BookWise API", "status": "running"}
+    return {"message": "Welcome to Bookoleaf API", "status": "running"}

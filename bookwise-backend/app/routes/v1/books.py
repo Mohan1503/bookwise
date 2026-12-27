@@ -67,9 +67,7 @@ def related_books(book_id: UUID, limit: int = Query(4, ge=1, le=20), db: Session
     if not book:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     service.ensure_public_read_access(book)
-    category_names = [category.name for category in book.categories]
-    related, _ = service.list_books(page=1, size=limit, category=category_names[0] if category_names else None)
-    return [BookResponse.model_validate(item) for item in related if item.id != book_id][:limit]
+    return [BookResponse.model_validate(item) for item in service.related_books(book, limit)]
 
 
 @router.get("/{book_id}", response_model=BookResponse)

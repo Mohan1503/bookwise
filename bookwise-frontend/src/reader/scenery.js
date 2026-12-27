@@ -10,7 +10,7 @@ const scene = (id, name, category) => ({
   thumb: FILES[`../assets/backgrounds/${id}-small.webp`],
 });
 
-/** Nature photos (sources in assets/backgrounds/CREDITS.md) and illustrations that come with BookWise; admins' uploads are listed after them. */
+/** Nature photos (sources in assets/backgrounds/CREDITS.md) and illustrations that come with Bookoleaf; admins' uploads are listed after them. */
 export const SCENERY = [
   scene('mirror-lake', 'Mirror lake', 'Photo'),
   scene('mountain-mist', 'Mountain mist', 'Photo'),

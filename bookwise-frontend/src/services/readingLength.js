@@ -6,7 +6,7 @@ const WORDS_PER_MINUTE = 200;
 
 /**
  * About how long a book takes to read: { bookId, minutes, pages }, or null when
- * BookWise doesn't have its text. Never fails: it is only a nice-to-know.
+ * Bookoleaf doesn't have its text. Never fails: it is only a nice-to-know.
  */
 export async function getReadingLength(book) {
   try {

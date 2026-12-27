@@ -58,7 +58,7 @@ function renderAt(path) {
 
 const expectations = [
   ['/', 'Find, save and understand'],
-  ['/', 'How BookWise is built'],
+  ['/', 'How Bookoleaf is built'],
   ['/login', 'Welcome back'],
   ['/login', 'Demo credentials'],
   ['/signup', 'Create your account'],

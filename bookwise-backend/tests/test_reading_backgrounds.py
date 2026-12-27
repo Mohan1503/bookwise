@@ -137,3 +137,12 @@ def test_readers_cannot_pick_drafts_or_see_others_preferences(admin, local_uploa
     # Choosing the default clears the preference.
     cleared = client.put(f"{API}/reader/background", headers=reader, json={"background_id": None})
     assert cleared.json() == {"background_id": None, "background": None}
+
+
+def test_required_fields_cannot_be_set_to_null(admin, local_uploads):
+    client, _, headers, _ = admin
+    item = _upload(client, headers).json()
+    url = f"{API}/admin/reading-backgrounds/{item['id']}"
+    for field in ("name", "category", "is_active", "display_order"):
+        assert client.put(url, headers=headers, json={field: None}).status_code == 422
+    assert client.put(url, headers=headers, json={"description": None}).status_code == 200

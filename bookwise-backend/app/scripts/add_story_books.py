@@ -61,7 +61,7 @@ def fetch_text(number: int) -> bytes:
     if cached.is_file():
         return cached.read_bytes()
     for url in _mirror_urls(number):
-        request = urllib.request.Request(url, headers={"User-Agent": "BookWise-stories/1.0"})
+        request = urllib.request.Request(url, headers={"User-Agent": "Bookoleaf-stories/1.0"})
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 data = response.read()

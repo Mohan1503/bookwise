@@ -216,7 +216,7 @@ export default function AIReader() {
       <section className="ai-reader__head">
         <div className="container ai-reader__head-inner">
           <div>
-            <span className="eyebrow">BookWise AI Reader</span>
+            <span className="eyebrow">Bookoleaf AI Reader</span>
             <h1 className="ai-reader__title">Ask your books anything.</h1>
             <p className="ai-reader__subtitle">
               Pick a title, then ask about its characters, ideas or plot. For
@@ -300,7 +300,7 @@ export default function AIReader() {
 
             {selectedBook?.aiMode === 'catalogue' ? (
               <p className="ai-reader__note ai-reader__note--catalogue">
-                BookWise doesn&rsquo;t have this book&rsquo;s text. Answers come
+                Bookoleaf doesn&rsquo;t have this book&rsquo;s text. Answers come
                 from its catalogue details and the AI&rsquo;s general knowledge,
                 without page links, so they are less reliable than answers for
                 books with full text.

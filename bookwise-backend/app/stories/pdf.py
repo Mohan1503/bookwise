@@ -1,5 +1,5 @@
 """Typeset a story collection as a book-sized PDF (the same page size as the other
-BookWise reading editions), so the page reader and the AI Reader can use it too."""
+Bookoleaf reading editions), so the page reader and the AI Reader can use it too."""
 from __future__ import annotations
 
 import os
@@ -77,7 +77,7 @@ def build_story_pdf(title: str, author: str, stories: list[Story]) -> tuple[byte
     pdf.set_auto_page_break(True, margin=MARGIN_BOTTOM)
     pdf.set_title(title)
     pdf.set_author(author)
-    pdf.set_creator("BookWise")
+    pdf.set_creator("Bookoleaf")
     pdf.set_subject("Public-domain text")
 
     # Title page.
@@ -90,7 +90,7 @@ def build_story_pdf(title: str, author: str, stories: list[Story]) -> tuple[byte
     pdf.multi_cell(0, 16, pdf.safe(author), align="C")
     pdf.ln(60)
     pdf.set_font("Body", "I", 9)
-    pdf.multi_cell(0, 13, "Public-domain text\nA BookWise reading edition", align="C")
+    pdf.multi_cell(0, 13, "Public-domain text\nA Bookoleaf reading edition", align="C")
 
     starts: list[int] = []
     for story in stories:

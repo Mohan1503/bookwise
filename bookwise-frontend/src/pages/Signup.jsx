@@ -94,7 +94,7 @@ export default function Signup() {
       <header className="auth-card__header">
         <h1 className="auth-card__title">Create your account</h1>
         <p className="auth-card__subtitle">
-          It takes a minute.           Your account is securely stored with BookWise.
+          It takes a minute.           Your account is securely stored with Bookoleaf.
         </p>
       </header>
 
@@ -253,7 +253,7 @@ export default function Signup() {
               aria-describedby={errors.terms ? 'signup-terms-error' : undefined}
             />
             <span>
-              I agree to the BookWise terms of service and privacy policy.
+              I agree to the Bookoleaf terms of service and privacy policy.
             </span>
           </label>
           {errors.terms ? (

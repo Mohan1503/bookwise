@@ -89,7 +89,7 @@ export default function Profile() {
           </span>
 
           <div className="profile-hero__meta">
-            <span className="pill pill--warning">BookWise member</span>
+            <span className="pill pill--warning">Bookoleaf member</span>
             <h1 className="profile-hero__name">{user?.name}</h1>
             <p className="profile-hero__email">{user?.email}</p>
             <p className="profile-hero__joined">
@@ -194,13 +194,13 @@ export default function Profile() {
                   </div>
                   <div>
                     <dt>Session</dt>
-                    <dd>Connected to BookWise</dd>
+                    <dd>Connected to Bookoleaf</dd>
                   </div>
                 </dl>
               )}
 
               <p className="profile__disclaimer">
-                Your account details and reading progress are synced with BookWise.
+                Your account details and reading progress are synced with Bookoleaf.
               </p>
             </div>
 
