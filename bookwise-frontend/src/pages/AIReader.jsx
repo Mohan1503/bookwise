@@ -1,16 +1,20 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, LogIn, RotateCcw, Send, Sparkles, Square, User } from 'lucide-react';
+import { BookOpen, GraduationCap, LogIn, RotateCcw, Send, Sparkles, Square, User } from 'lucide-react';
 import BookCover from '../components/BookCover';
 import LoadingSpinner from '../components/LoadingSpinner';
+import QuizCard from '../components/QuizCard';
 import { useAuth } from '../context/AuthContext';
 import { searchBooks } from '../services/api';
 import {
   askQuestion,
   listAiBookModes,
+  messageText,
+  studyBook,
   suggestedQuestions,
   toHistory,
 } from '../services/aiReaderService';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { formatPrice } from '../utils/currency';
 import './AIReader.css';
 
@@ -103,6 +107,7 @@ export default function AIReader() {
   // Opening /ai-reader?book=<id> (from a story page or a link) starts on that book.
   const [selectedId, setSelectedId] = useState(() => requestedBook || readSession(BOOK_KEY, ''));
   const [chats, setChats] = useState(loadChats);
+  const [language, setLanguage] = useLocalStorage('bookwise.ai.language', 'en');
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const chatEndRef = useRef(null);
@@ -135,6 +140,14 @@ export default function AIReader() {
 
   useEffect(() => {
     if (!messages.length) return; // don't jump past the page header on load
+    const last = messages[messages.length - 1];
+    if (last.task === 'quiz' && last.status === 'done') {
+      // A finished quiz is long: start at its first question, not its last.
+      const list = chatEndRef.current?.parentElement;
+      const quiz = chatEndRef.current?.previousElementSibling;
+      if (list && quiz) list.scrollTop += quiz.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+      return;
+    }
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages]);
 
@@ -147,7 +160,7 @@ export default function AIReader() {
     }));
   }
 
-  async function sendMessage(text) {
+  async function sendMessage(text, task = 'ask') {
     const question = text.trim();
     if (!question || isStreaming || !selectedBook || !isAuthenticated) return;
 
@@ -164,7 +177,7 @@ export default function AIReader() {
       [bookId]: [
         ...(current[bookId] ?? []),
         { id: `user-${stamp}`, role: 'user', content: question },
-        { id: assistantId, role: 'assistant', bookId, status: 'streaming', segments: [], sources: [] },
+        { id: assistantId, role: 'assistant', task, bookId, status: 'streaming', segments: [], sources: [] },
       ],
     }));
     setInput('');
@@ -173,13 +186,14 @@ export default function AIReader() {
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      await askQuestion({
+      const request = {
         bookId,
-        question,
-        history: toHistory(earlier),
+        language,
         signal: controller.signal,
         onEvent: (event) => updateMessage(bookId, assistantId, (message) => applyEvent(message, event)),
-      });
+      };
+      if (task === 'quiz') await studyBook({ ...request, task });
+      else await askQuestion({ ...request, question, history: toHistory(earlier) });
       updateMessage(bookId, assistantId, (message) =>
         message.status === 'streaming' ? { ...message, status: 'done' } : message,
       );
@@ -364,6 +378,22 @@ export default function AIReader() {
             </div>
 
             {isAuthenticated ? (
+              <div className="chat__tools">
+                <div className="chat__language" role="group" aria-label="Answer language">
+                  {[['en', 'English'], ['te', 'తెలుగు']].map(([value, label]) => (
+                    <button key={value} type="button" lang={value} aria-pressed={language === value} onClick={() => setLanguage(value)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {selectedBook?.aiMode === 'text' ? (
+                  <button type="button" className="chat__suggestion" onClick={() => sendMessage('Quiz me on this book', 'quiz')} disabled={isStreaming}>
+                    <GraduationCap size={15} aria-hidden="true" /> Quiz me
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {isAuthenticated ? (
               <form className="chat__composer" onSubmit={handleSubmit}>
                 <label className="sr-only" htmlFor="ai-input">
                   Ask a question about the selected book
@@ -438,7 +468,9 @@ function AssistantMessage({ message }) {
   const cited = [...new Set(message.segments.flatMap((segment) => segment.sources))]
     .map((id) => sourceById.get(id))
     .filter(Boolean);
-  const waiting = message.status === 'streaming' && message.segments.length === 0;
+  const isQuiz = message.task === 'quiz';
+  // A quiz appears when it's complete, so the answers aren't shown as it is written.
+  const waiting = message.status === 'streaming' && (isQuiz || message.segments.length === 0);
 
   return (
     <div className="chat__row chat__row--assistant">
@@ -451,9 +483,10 @@ function AssistantMessage({ message }) {
           {message.mode === 'catalogue' ? <span className="chat__mode"> · not from the book&rsquo;s text</span> : null}
         </span>
         {waiting ? (
-          <LoadingSpinner label={message.mode === 'catalogue' ? 'Thinking…' : 'Reading the book…'} inline size="sm" />
+          <LoadingSpinner label={isQuiz ? 'Writing your quiz…' : message.mode === 'catalogue' ? 'Thinking…' : 'Reading the book…'} inline size="sm" />
         ) : null}
-        {message.segments.length ? (
+        {isQuiz && message.status === 'done' ? <QuizCard text={messageText(message)} /> : null}
+        {!isQuiz && message.segments.length ? (
           <p>
             {segments.map((segment, index) => (
               <Fragment key={index}>

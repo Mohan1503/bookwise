@@ -27,6 +27,7 @@ import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, speechSupported, splitSentences, useListen, useVoices } from '../reader/useListen';
 import { getStory, getStoryCollection } from '../services/api';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
+import VoiceSelect from '../components/VoiceSelect';
 import './StoryReader.css';
 
 const THEMES = [
@@ -277,7 +278,7 @@ function StoryReader({ bookId, position }) {
   const [listenRate, setListenRate] = useLocalStorage('bookwise.reader.listenRate', 1);
   const [voiceURI, setVoiceURI] = useLocalStorage('bookwise.reader.voice', '');
   const [keepListening, setKeepListening] = useLocalStorage('bookwise.stories.keepListening', true);
-  const voices = useVoices();
+  const voices = useVoices(listenOpen);
   const loadSentences = useCallback(
     () => Promise.resolve(layout.sentences.map((text) => ({ text, items: [0, 0] }))),
     [layout],
@@ -670,17 +671,10 @@ function StoryReader({ bookId, position }) {
               {LISTEN_RATES.map((value) => <option key={value} value={value}>{value}×</option>)}
             </select>
           </label>
-          {voices.length ? (
-            <label className="tale__listen-field tale__listen-voice">
-              <span>Voice</span>
-              <select value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)}>
-                <option value="">Default</option>
-                {[...voices]
-                  .sort((a, b) => Number(b.lang.startsWith('en')) - Number(a.lang.startsWith('en')) || a.name.localeCompare(b.name))
-                  .map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
-              </select>
-            </label>
-          ) : null}
+          <label className="tale__listen-field tale__listen-voice">
+            <span>Voice</span>
+            <VoiceSelect voices={voices} value={voiceURI} onChange={setVoiceURI} />
+          </label>
           <label className="tale__listen-check">
             <input type="checkbox" checked={keepListening} onChange={(event) => setKeepListening(event.target.checked)} />
             <span>Go on to the next story</span>

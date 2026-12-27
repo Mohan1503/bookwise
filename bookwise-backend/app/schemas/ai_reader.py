@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class ChatTurn(BaseModel):
@@ -16,6 +16,7 @@ class AskRequest(BaseModel):
     book_id: UUID
     question: str = Field(min_length=1, max_length=2000)
     history: list[ChatTurn] = Field(default_factory=list, max_length=20)
+    language: Literal["en", "te"] = "en"
 
     @field_validator("question")
     @classmethod
@@ -24,6 +25,29 @@ class AskRequest(BaseModel):
         if not value:
             raise ValueError("Question must not be empty")
         return value
+
+
+class StudyRequest(BaseModel):
+    """Explain or translate selected `text`, or summarise or make a quiz from some pages."""
+
+    book_id: UUID
+    task: Literal["explain", "translate", "summary", "quiz"]
+    language: Literal["en", "te"] = "en"
+    text: str | None = Field(default=None, max_length=2000)
+    page_from: int | None = Field(default=None, ge=1)
+    page_to: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def check_task_input(self) -> "StudyRequest":
+        if self.task in ("explain", "translate"):
+            self.text = (self.text or "").strip()
+            if not self.text:
+                raise ValueError("Select some text first")
+        else:
+            self.text = None
+        if self.page_from and self.page_to and self.page_from > self.page_to:
+            raise ValueError("page_from must not be after page_to")
+        return self
 
 
 class AiIndexStatus(BaseModel):

@@ -13,6 +13,7 @@ import {
 import useApiData from '../../hooks/useApiData';
 import { getAdminSettings, getAdminStats } from '../../services/api';
 import AdminCover from '../../components/admin/AdminCover';
+import UsageAnalytics from '../../components/admin/UsageAnalytics';
 import StatusPill from '../../components/admin/StatusPill';
 import { formatDate, formatPrice } from '../../utils/admin';
 
@@ -66,6 +67,8 @@ export default function AdminDashboard() {
           );
         })}
       </section>
+
+      <UsageAnalytics />
 
       <section className="panel admin-card">
         <div className="admin-card__head">

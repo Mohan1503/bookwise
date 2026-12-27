@@ -10,6 +10,8 @@ import {
   Columns2,
   File,
   Headphones,
+  Languages,
+  Lightbulb,
   Pause,
   Play,
   Square,
@@ -24,6 +26,7 @@ import {
   Minus,
   Moon,
   Plus,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -47,6 +50,8 @@ import { backgroundSrc } from '../reader/scenery';
 import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, pageSentences, speechSupported, useListen, useVoices } from '../reader/useListen';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
+import VoiceSelect from '../components/VoiceSelect';
+import StudyPanel from '../components/StudyPanel';
 import './Reader.css';
 
 const THEMES = [
@@ -67,6 +72,19 @@ const HIGHLIGHT_COLORS = [
   { value: 'pink', label: 'Pink' },
 ];
 const NONE = [];
+
+/** The part of the book to study: the chapter being read, or else the last few pages. */
+function studyPart(outline, page, totalPages) {
+  const index = outline.findLastIndex((item) => item.pageNumber <= page);
+  const chapter = outline[index];
+  if (chapter) {
+    const next = outline.slice(index + 1).find((item) => item.pageNumber > chapter.pageNumber);
+    const to = next ? next.pageNumber - 1 : totalPages;
+    return { from: chapter.pageNumber, to, label: `${chapter.title} (pages ${chapter.pageNumber}–${to})` };
+  }
+  const from = Math.max(1, page - 9);
+  return { from, to: page, label: from === page ? `Page ${page}` : `Pages ${from}–${page}` };
+}
 
 /**
  * The selected text inside one page: its page number, text, and the selected areas as
@@ -337,6 +355,7 @@ function BookReader({ bookId, requestedPage }) {
   const [annotations, setAnnotations] = useState({ bookmarks: [], highlights: [] });
   const [notesOpen, setNotesOpen] = useState(false);
   const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const [study, setStudy] = useState(null); // the AI study panel: { id, job } while open
   const [selectionMenu, setSelectionMenu] = useState(null); // text selected, choosing a colour
   const [highlightMenu, setHighlightMenu] = useState(null); // an existing highlight, opened
   const [noteDraft, setNoteDraft] = useState('');
@@ -344,7 +363,7 @@ function BookReader({ bookId, requestedPage }) {
   const [listenOpen, setListenOpen] = useState(false);
   const [listenRate, setListenRate] = useLocalStorage('bookwise.reader.listenRate', 1);
   const [voiceURI, setVoiceURI] = useLocalStorage('bookwise.reader.voice', '');
-  const voices = useVoices();
+  const voices = useVoices(listenOpen);
   const readingBackground = useReadingBackground(backgroundOpen);
 
   const totalPages = pdf?.numPages ?? 0;
@@ -647,6 +666,14 @@ function BookReader({ bookId, requestedPage }) {
     }
   }
 
+  /** Open the AI study panel on the selected text. */
+  function studySelection(task) {
+    const { text } = selectionMenu;
+    setSelectionMenu(null);
+    window.getSelection()?.removeAllRanges();
+    togglePanel('study', { task, text });
+  }
+
   function openHighlight(highlight, event) {
     setSelectionMenu(null);
     setNoteDraft(highlight.note ?? '');
@@ -683,11 +710,12 @@ function BookReader({ bookId, requestedPage }) {
     }
   }
 
-  function togglePanel(panel) {
+  function togglePanel(panel, job = null) {
     readingBackground.setPreview(undefined);
     setContentsOpen((open) => (panel === 'contents' ? !open : false));
     setNotesOpen((open) => (panel === 'notes' ? !open : false));
     setBackgroundOpen((open) => (panel === 'background' ? !open : false));
+    setStudy((open) => (panel === 'study' && (job || !open) ? { id: Date.now(), job } : null));
   }
 
   useEffect(() => {
@@ -833,6 +861,13 @@ function BookReader({ bookId, requestedPage }) {
 
   return (
     <div className={`reader reader--${activeTheme.value}${readingBackground.applied ? ' has-background' : ''}`} ref={rootRef}>
+      {readingBackground.applied ? (
+        <div
+          className="reader__backdrop"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${backgroundSrc(readingBackground.applied)}")` }}
+        />
+      ) : null}
       <header className="reader__bar reader__bar--top">
         <Link to={backTo} className="reader__icon-btn" aria-label="Back to book details">
           <ArrowLeft size={19} />
@@ -854,6 +889,16 @@ function BookReader({ bookId, requestedPage }) {
               <Headphones size={19} />
             </button>
           ) : null}
+          <button
+            type="button"
+            className={`reader__icon-btn${study ? ' is-active' : ''}`}
+            onClick={() => togglePanel('study')}
+            aria-label="AI study help"
+            aria-expanded={Boolean(study)}
+            title="AI study help: summary, quiz, Telugu"
+          >
+            <Sparkles size={19} />
+          </button>
           <button
             type="button"
             className={`reader__icon-btn reader__bookmark-btn${currentBookmark ? ' is-active' : ''}`}
@@ -954,11 +999,13 @@ function BookReader({ bookId, requestedPage }) {
       ) : null}
 
       <div className="reader__body">
-        {readingBackground.applied ? (
-          <div
-            className="reader__backdrop"
-            aria-hidden="true"
-            style={{ backgroundImage: `url("${backgroundSrc(readingBackground.applied)}")` }}
+        {study ? (
+          <StudyPanel
+            key={study.id}
+            bookId={bookId}
+            job={study.job}
+            part={studyPart(outline, lastVisible, totalPages)}
+            onClose={() => setStudy(null)}
           />
         ) : null}
         {backgroundOpen ? (
@@ -1123,17 +1170,10 @@ function BookReader({ bookId, requestedPage }) {
               {LISTEN_RATES.map((value) => <option key={value} value={value}>{value}×</option>)}
             </select>
           </label>
-          {voices.length ? (
-            <label className="reader__listen-field reader__listen-voice">
-              <span>Voice</span>
-              <select value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)}>
-                <option value="">Default</option>
-                {[...voices]
-                  .sort((a, b) => Number(b.lang.startsWith('en')) - Number(a.lang.startsWith('en')) || a.name.localeCompare(b.name))
-                  .map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</option>)}
-              </select>
-            </label>
-          ) : null}
+          <label className="reader__listen-field reader__listen-voice">
+            <span>Voice</span>
+            <VoiceSelect voices={voices} value={voiceURI} onChange={setVoiceURI} />
+          </label>
         </div>
       ) : null}
 
@@ -1172,7 +1212,7 @@ function BookReader({ bookId, requestedPage }) {
       </footer>
 
       {pendingSelection ? (
-        <Popover x={pendingSelection.x} y={pendingSelection.y} onClose={() => setSelectionMenu(null)} label="Highlight the selected text">
+        <Popover x={pendingSelection.x} y={pendingSelection.y} onClose={() => setSelectionMenu(null)} label="Highlight or study the selected text">
           <div className="reader__swatches" onMouseDown={(event) => event.preventDefault()}>
             {HIGHLIGHT_COLORS.map((color) => (
               <button
@@ -1184,6 +1224,10 @@ function BookReader({ bookId, requestedPage }) {
                 title={color.label}
               />
             ))}
+          </div>
+          <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
+            <button type="button" onClick={() => studySelection('explain')}><Lightbulb size={14} aria-hidden="true" /> Explain</button>
+            <button type="button" onClick={() => studySelection('translate')}><Languages size={14} aria-hidden="true" /> Telugu</button>
           </div>
         </Popover>
       ) : null}

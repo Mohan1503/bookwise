@@ -5,6 +5,7 @@
 .reader {
   --reader-stage: #e9e5dc;
   --reader-bar: rgba(255, 255, 255, 0.96);
+  --reader-glass: color-mix(in srgb, var(--reader-bar) 78%, transparent);
   --reader-text: var(--navy);
   --reader-muted: var(--muted);
   --reader-line: var(--border);
@@ -61,13 +62,58 @@
   backdrop-filter: blur(8px);
 }
 
+/* See-through like the bottom bar, with the title and tools on their own backing. */
 .reader__bar--top {
-  border-bottom: 1px solid var(--reader-line);
+  background: transparent;
+  backdrop-filter: none;
 }
 
+.reader__bar--top > .reader__icon-btn,
+.reader__bar--top > .reader__title,
+.reader__bar--top > .reader__tools {
+  border-radius: 14px;
+  background: var(--reader-glass);
+  backdrop-filter: blur(10px);
+}
+
+.reader__bar--top > .reader__icon-btn:hover {
+  background: var(--reader-hover);
+}
+
+.reader__bar--top .reader__title {
+  flex: 0 1 auto;
+  padding: 4px 16px;
+}
+
+.reader__bar--top .reader__tools {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 6px;
+}
+
+/* Grey text is too faint once a photo shows through. */
+.reader__bar--top,
+.reader__bar--bottom,
+.reader__listen {
+  --reader-muted: var(--reader-text);
+}
+
+/* The bottom bar is see-through; each control has its own backing so it reads on any photo. */
 .reader__bar--bottom {
-  border-top: 1px solid var(--reader-line);
   justify-content: space-between;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.reader__bar--bottom .reader__nav-btn,
+.reader__bar--bottom .reader__progress {
+  background: var(--reader-glass);
+  backdrop-filter: blur(10px);
+}
+
+.reader__bar--bottom .reader__progress {
+  padding: 5px 18px;
+  border-radius: var(--radius-pill);
 }
 
 .reader__title {
@@ -215,6 +261,8 @@
 
 .reader__stage.is-zoomed {
   overflow: auto;
+  /* The page fades out at the bars instead of being cut off. */
+  mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 22px), transparent);
 }
 
 .reader__desk {
@@ -585,7 +633,7 @@
   min-width: 60px;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--reader-accent) var(--fill), var(--reader-line) var(--fill));
+  background: linear-gradient(90deg, var(--reader-accent) var(--fill), color-mix(in srgb, var(--reader-text) 24%, transparent) var(--fill));
   appearance: none;
   cursor: pointer;
 }
@@ -990,9 +1038,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
+  margin: 8px 16px 0;
   padding: 8px 16px;
-  border-top: 1px solid var(--reader-line);
-  background: var(--reader-hover);
+  border-radius: 16px;
+  background: var(--reader-glass);
+  backdrop-filter: blur(10px);
   color: var(--reader-text);
   font-size: 0.86rem;
 }
@@ -1047,11 +1097,16 @@
 
 @media (max-width: 760px) {
   .reader__listen {
+    margin: 6px 8px 0;
     padding: 8px 10px;
   }
 
-  .reader__listen-voice {
-    display: none;
+  .reader__listen-voice select {
+    max-width: 150px;
+  }
+
+  .reader__bar--bottom .reader__progress {
+    padding: 4px 12px;
   }
 }
 
@@ -1062,7 +1117,7 @@
 .reader__backdrop {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1; /* behind the whole reader, so it shows through the bottom bar */
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -1102,4 +1157,42 @@
 .reader__backgrounds .reading-bg {
   flex: 1;
   min-height: 0;
+}
+
+.reader__study-actions {
+  display: flex;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader__study-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--reader-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.reader__study-actions button:hover {
+  background: var(--reader-hover);
+  color: var(--reader-accent);
+}
+
+/* On phones the tools need the whole bar; the title is still in the browser tab. */
+@media (max-width: 560px) {
+  .reader__bar--top .reader__title {
+    display: none;
+  }
+
+  .reader__bar--top .reader__tools {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+  }
 }

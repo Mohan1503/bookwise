@@ -198,14 +198,32 @@ export function useListen({ pageCount, loadSentences, visiblePages, showPage, ra
   return { status, position, play, pause, stop, restartSentence, jumpTo, startAt, readingPage };
 }
 
-/** The browser's voices, preferring the page's language; they load asynchronously. */
-export function useVoices() {
+/**
+ * The browser's voices. They load in the background, and Chrome's one `voiceschanged` event
+ * can come before anyone is listening, so also look again for the first few seconds and
+ * whenever `refreshKey` changes (e.g. when listening starts).
+ */
+export function useVoices(refreshKey) {
   const [voices, setVoices] = useState(() => (speechSupported() ? window.speechSynthesis.getVoices() : []));
   useEffect(() => {
     if (!speechSupported()) return undefined;
-    const update = () => setVoices(window.speechSynthesis.getVoices());
+    let tries = 0;
+    let timer = 0;
+    const update = () => {
+      const found = window.speechSynthesis.getVoices();
+      if (found.length) setVoices(found);
+      return found.length > 0;
+    };
+    const look = () => {
+      tries += 1;
+      if (!update() && tries < 20) timer = window.setTimeout(look, 500);
+    };
+    timer = window.setTimeout(look, 0);
     window.speechSynthesis.addEventListener('voiceschanged', update);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', update);
-  }, []);
+    return () => {
+      window.clearTimeout(timer);
+      window.speechSynthesis.removeEventListener('voiceschanged', update);
+    };
+  }, [refreshKey]);
   return voices;
 }

@@ -9,6 +9,8 @@ from app.models.author import Author
 from app.models.book import Book, BookCategory
 from app.models.book_file import BookFile
 from app.models.category import Category
+from app.models.reading_progress import ReadingProgress
+from app.models.wishlist import Wishlist
 
 
 class BookRepository:
@@ -88,6 +90,13 @@ class BookRepository:
             stmt = stmt.order_by(Book.title.asc())
         elif sort == "rating":
             stmt = stmt.order_by(Book.rating.desc(), Book.created_at.desc())
+        elif sort == "popular":
+            # Readers who opened the book or saved it to their wishlist.
+            interest = sum(
+                select(func.count(model.id)).where(model.book_id == Book.id).correlate(Book).scalar_subquery()
+                for model in (ReadingProgress, Wishlist)
+            )
+            stmt = stmt.order_by(interest.desc(), Book.rating.desc(), Book.created_at.desc())
         elif sort == "oldest":
             stmt = stmt.order_by(Book.created_at.asc())
         else:

@@ -64,6 +64,13 @@ Catalogue details:
 {details}"""
 
 
+# Added when the reader picks a language; English answers follow the reader's own wording.
+_LANGUAGE_RULES = {
+    "en": "",
+    "te": "\n- Write the whole answer in natural, modern Telugu that an ordinary reader understands.",
+}
+
+
 # --- shared ------------------------------------------------------------------------
 
 def is_configured() -> bool:
@@ -146,6 +153,7 @@ def stream_answer(
     question: str,
     history: Sequence[dict[str, str]],
     passages: Sequence[Passage],
+    language: str = "en",
     client: Any | None = None,
 ) -> Iterator[str]:
     """Text mode. SSE events: sources, text deltas, citations after cited text, then done or error."""
@@ -154,14 +162,14 @@ def stream_answer(
     if settings.AI_PROVIDER == "groq":
         numbered = "\n\n".join(f"[{p.number}] ({page_label(p)})\n{p.text}" for p in passages)
         messages = (
-            [{"role": "system", "content": GROQ_SYSTEM_PROMPT.format(title=title, authors=authors)}]
+            [{"role": "system", "content": GROQ_SYSTEM_PROMPT.format(title=title, authors=authors) + _LANGUAGE_RULES[language]}]
             + _history(history)
             + [{"role": "user", "content": f"Passages from the book:\n\n{numbered}\n\nQuestion: {question}"}]
         )
-        yield from _stream_groq(messages, source_count=len(passages), client=client)
+        yield from _stream_groq(messages, source_count=len(passages), client=client, **_groq_language(language))
     else:
         yield from _stream_claude(
-            system=CLAUDE_SYSTEM_PROMPT.format(title=title, authors=authors),
+            system=CLAUDE_SYSTEM_PROMPT.format(title=title, authors=authors) + _LANGUAGE_RULES[language],
             messages=build_messages(question, history, passages, book_id),
             client=client,
         )
@@ -174,14 +182,16 @@ def stream_catalogue_answer(
     details: str,
     question: str,
     history: Sequence[dict[str, str]],
+    language: str = "en",
     client: Any | None = None,
 ) -> Iterator[str]:
     """Catalogue mode (no book text): same events, with no sources and no citations."""
     yield sse({"type": "sources", "mode": "catalogue", "sources": []})
     system = CATALOGUE_SYSTEM_PROMPT.format(title=title, authors=authors or "an unknown author", details=details)
+    system += _LANGUAGE_RULES[language]
     messages = _history(history) + [{"role": "user", "content": question}]
     if settings.AI_PROVIDER == "groq":
-        yield from _stream_groq([{"role": "system", "content": system}, *messages], source_count=0, client=client)
+        yield from _stream_groq([{"role": "system", "content": system}, *messages], source_count=0, client=client, **_groq_language(language))
     else:
         yield from _stream_claude(system=system, messages=messages, client=client)
 
@@ -273,10 +283,22 @@ def get_groq_client() -> groq.Groq:
     return _groq
 
 
-def groq_models(primary: str) -> list[str]:
-    """`primary`, then the fallback models: each has its own free-tier allowance."""
+def groq_models(primary: str, language: str = "en") -> list[str]:
+    """`primary`, then the fallback models: each has its own free-tier allowance.
+
+    Qwen is skipped for Telugu: in tests its Telugu was often wrong or unreadable.
+    """
     fallbacks = [model.strip() for model in settings.GROQ_FALLBACK_MODELS.split(",") if model.strip()]
+    if language != "en":
+        fallbacks = [model for model in fallbacks if "qwen" not in model]
     return list(dict.fromkeys([primary, *fallbacks]))
+
+
+def _groq_language(language: str) -> dict[str, Any]:
+    """Telugu needs more tokens than English, and more thought: low effort mistranslated words."""
+    if language == "en":
+        return {}
+    return {"language": language, "effort": "medium", "max_tokens": max(3000, settings.GROQ_MAX_OUTPUT_TOKENS)}
 
 
 def groq_options(model: str, effort: str) -> dict[str, Any]:
@@ -343,15 +365,19 @@ class CitationMarkers:
         return [{"type": "text", "text": rest}] if rest else []
 
 
-def _stream_groq(messages: list[dict[str, str]], *, source_count: int, client: Any | None) -> Iterator[str]:
+def _stream_groq(
+    messages: list[dict[str, str]], *, source_count: int, client: Any | None, max_tokens: int | None = None,
+    language: str = "en", effort: str | None = None,
+) -> Iterator[str]:
     markers = CitationMarkers(source_count)
     finish_reason = None
     try:
         stream, model = open_groq(
             client or get_groq_client(),
-            groq_models(settings.GROQ_MODEL),
+            groq_models(settings.GROQ_MODEL, language),
+            effort=effort,
             messages=messages,
-            max_completion_tokens=settings.GROQ_MAX_OUTPUT_TOKENS,
+            max_completion_tokens=max_tokens or settings.GROQ_MAX_OUTPUT_TOKENS,
             stream=True,
         )
         usage = None

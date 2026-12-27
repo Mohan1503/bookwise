@@ -15,6 +15,8 @@ questions that are answered **from the book's own text, with page references**.
   mode, light, sepia and night themes, and nature backgrounds. It reopens at your page.
 - **Ask the AI Reader:** summaries, key ideas and questions about a book. Answers cite
   the pages they came from.
+- **Study help in the reader:** explain or translate a selected sentence into Telugu,
+  summarise a chapter, or take a quiz on it.
 - **Stories from India:** 10 collections with 255 public-domain stories to read or listen to.
 - **Reading habit:** a daily streak, an activity calendar and a yearly goal.
 - **Catalogue:** search, categories, ratings and a wishlist.

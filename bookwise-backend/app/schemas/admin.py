@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from datetime import date
+from uuid import UUID
+
 from pydantic import BaseModel, Field
 
 from app.schemas.authors import AuthorResponse
@@ -30,6 +33,29 @@ class AdminStatsResponse(BaseModel):
     publishers: int
     users: int
     recent_books: list[BookResponse] = Field(default_factory=list)
+
+
+class BookCount(BaseModel):
+    book_id: UUID
+    title: str
+    count: int
+
+
+class DayCount(BaseModel):
+    day: date
+    count: int
+
+
+class AdminAnalyticsResponse(BaseModel):
+    active_readers: int  # last 30 days, like the AI figures
+    books_started: int
+    books_finished: int
+    ai_questions: int
+    ai_readers: int
+    ai_by_day: list[DayCount]
+    most_read: list[BookCount]
+    most_asked: list[BookCount]
+    most_wished: list[BookCount]
 
 
 class AdminSettingsResponse(BaseModel):

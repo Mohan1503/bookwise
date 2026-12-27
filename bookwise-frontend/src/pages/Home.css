@@ -730,3 +730,31 @@
     flex-basis: min(56%, 230px);
   }
 }
+
+/* Popular / recently added / highest rated */
+.home-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.home-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--navy-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.home-tab:hover {
+  border-color: var(--indigo);
+}
+
+.home-tab[aria-pressed='true'] {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: #fff;
+}

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
+import BookPicks from '../components/BookPicks';
 import CategoryCard from '../components/CategoryCard';
 import ContinueReading from '../components/ContinueReading';
 import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Skeleton';
@@ -45,7 +46,7 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: 'Ask the AI Reader',
-    text: 'Pick a book and ask for a summary, key ideas or a reading plan. Answers are grounded in the book’s own text, with page references.',
+    text: 'Pick a book and ask for a summary, key ideas or a reading plan. Answers are grounded in the book’s own text, with page references. In the reader it can also explain a passage, translate it into Telugu, or quiz you.',
   },
   {
     icon: ShoppingBag,
@@ -94,7 +95,6 @@ export default function Home() {
       .filter((category) => category.count > 0)
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     const featured = data.featured.slice(0, 4);
-    const featuredIds = new Set(featured.map((book) => book.id));
     const averageRating = books.length
       ? books.reduce((total, book) => total + book.rating, 0) / books.length
       : 0;
@@ -104,7 +104,6 @@ export default function Home() {
       categories,
       featured,
       showcase: (featured.length >= 3 ? featured : books).slice(0, 3),
-      topRated: books.filter((book) => !featuredIds.has(book.id)).slice(0, 4),
       spotlight: books.filter((book) => book.categories.includes(SPOTLIGHT_CATEGORY)).slice(0, 6),
       averageRating,
     };
@@ -300,25 +299,8 @@ export default function Home() {
         </section>
       ) : null}
 
-      {/* --------------------------------------------------------- Top rated */}
-      {view?.topRated.length ? (
-        <section className="section">
-          <div className="container">
-            <div className="section-head">
-              <div className="section-head__text">
-                <span className="eyebrow">Reader favourites</span>
-                <h2 className="section-title">Highest rated</h2>
-              </div>
-              <Link to="/books?sort=rating" className="btn btn--secondary">
-                See the rankings <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="grid grid--books home-row">
-              {view.topRated.map((book) => <BookCard key={book.id} book={book} />)}
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {/* ------------------------------------- Popular, new, highest rated */}
+      {view?.total ? <BookPicks /> : null}
 
       {/* ---------------------------------------------------------- Features */}
       <section className="section home-features">

@@ -39,23 +39,36 @@ export function messageText(message) {
  * `onEvent` receives each event: {type: 'sources'|'text'|'citations'|'done'|'error', ...}.
  * Throws ApiError when the request is refused (not signed in, rate limited, ...).
  */
-export async function askQuestion({ bookId, question, history = [], signal, onEvent }) {
+export function askQuestion({ bookId, question, history = [], language = 'en', signal, onEvent }) {
+  return streamEvents('/ai/ask', { book_id: bookId, question, history, language }, { signal, onEvent });
+}
+
+/**
+ * Study help, streamed as the same events: `explain` or `translate` the given `text`, or a
+ * `summary` or `quiz` of pages `pageFrom` to `pageTo` (the whole book when left out).
+ */
+export function studyBook({ bookId, task, language = 'en', text, pageFrom, pageTo, signal, onEvent }) {
+  const body = { book_id: bookId, task, language, text, page_from: pageFrom, page_to: pageTo };
+  return streamEvents('/ai/study', body, { signal, onEvent });
+}
+
+async function streamEvents(path, body, { signal, onEvent }) {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'text/event-stream' });
   const token = getAuthToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(`${API_BASE_URL}/ai/ask`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ book_id: bookId, question, history }),
+    body: JSON.stringify(body),
     signal,
   });
 
   if (!response.ok) {
     let message = `Request failed (${response.status}).`;
     try {
-      const body = await response.json();
-      if (typeof body?.detail === 'string') message = body.detail;
+      const problem = await response.json();
+      if (typeof problem?.detail === 'string') message = problem.detail;
     } catch {
       // Not a JSON error body; keep the generic message.
     }

@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.routes.v1.admin.ai_index import router as admin_ai_index_router
+from app.routes.v1.admin.analytics import router as admin_analytics_router
 from app.routes.v1.admin.authors import router as admin_authors_router
 from app.routes.v1.admin.books import router as admin_books_router
 from app.routes.v1.admin.categories import router as admin_categories_router
@@ -28,6 +29,7 @@ api_router.include_router(categories_router)
 api_router.include_router(authors_router)
 api_router.include_router(publishers_router)
 api_router.include_router(admin_overview_router)
+api_router.include_router(admin_analytics_router)
 api_router.include_router(admin_books_router)
 api_router.include_router(admin_ai_index_router)
 api_router.include_router(admin_authors_router)

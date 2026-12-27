@@ -14,9 +14,9 @@ from app.dependencies.auth import get_current_user, is_superadmin
 from app.models.book import Book
 from app.models.book_chunk import BookIndex
 from app.models.user import User
-from app.rag import answer, retrieval, rewrite
+from app.rag import answer, retrieval, rewrite, study
 from app.rag.rate_limit import record_question
-from app.schemas.ai_reader import AiBookStatus, AskRequest
+from app.schemas.ai_reader import AiBookStatus, AskRequest, StudyRequest
 from app.services.book_service import BookService
 
 logger = logging.getLogger(__name__)
@@ -66,24 +66,12 @@ def ask_about_book(
     numbered passages used), `text` (answer deltas), `citations` (source numbers backing
     the preceding text), then `done` or `error`.
     """
-    book = BookService(db).get_book_by_id(payload.book_id)
-    is_public = book is not None and book.status == "PUBLISHED" and book.visibility == "PUBLIC"
-    # Superadmins can preview the answer for drafts and private books from the admin editor.
-    if book is None or (not is_public and not is_superadmin(db, user)):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
-    if not answer.is_configured():
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="The AI Reader is not available yet: no AI service key is configured.",
-        )
-
+    book = _open_book(db, user, payload.book_id)
     book_id = book.id
     title = book.title
     authors = ", ".join(author.name for author in book.authors)
     history = [turn.model_dump() for turn in payload.history]
-    has_text = db.execute(
-        select(BookIndex.book_file_id).where(BookIndex.book_id == book_id, BookIndex.status == "indexed")
-    ).first() is not None
+    has_text = _has_text(db, book_id)
     details = None if has_text else answer.catalogue_details(
         title=title,
         authors=authors,
@@ -94,17 +82,12 @@ def ask_about_book(
         description=book.description,
     )
 
-    retry_after = record_question(db, user.id, book_id, settings.AI_REQUESTS_PER_HOUR)
-    if retry_after is not None:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="You've asked a lot of questions in the last hour. Please try again later.",
-            headers={"Retry-After": str(retry_after)},
-        )
+    _count_question(db, user, book_id)
 
     if not has_text:
         events = answer.stream_catalogue_answer(
-            title=title, authors=authors, details=details, question=payload.question, history=history
+            title=title, authors=authors, details=details, question=payload.question, history=history,
+            language=payload.language,
         )
         return StreamingResponse(events, media_type="text/event-stream", headers=_STREAM_HEADERS)
 
@@ -126,8 +109,78 @@ def ask_about_book(
         question=payload.question,
         history=history,
         passages=passages,
+        language=payload.language,
     )
     return StreamingResponse(events, media_type="text/event-stream", headers=_STREAM_HEADERS)
+
+
+@router.post(
+    "/study",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/event-stream": {}}, "description": "Server-sent events"}},
+)
+def study_book(
+    payload: StudyRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Explain or translate selected text, or summarise or quiz on some pages.
+
+    Streams the same events as /ai/ask, without citations. Counts towards the same hourly limit.
+    """
+    book = _open_book(db, user, payload.book_id)
+    book_id, title = book.id, book.title
+    authors = ", ".join(author.name for author in book.authors)
+    passages = []
+    if payload.text is None:
+        if not _has_text(db, book_id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Summaries and quizzes need the book's text, which isn't available for this book.",
+            )
+        passages = study.passages_between(db, book_id, payload.page_from, payload.page_to)
+        if not passages:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="There isn't any readable text on those pages.",
+            )
+    _count_question(db, user, book_id)
+    events = study.stream_study(
+        task=payload.task, language=payload.language, title=title, authors=authors,
+        text=payload.text, passages=passages,
+    )
+    return StreamingResponse(events, media_type="text/event-stream", headers=_STREAM_HEADERS)
+
+
+def _open_book(db: Session, user: User, book_id) -> Book:
+    book = BookService(db).get_book_by_id(book_id)
+    is_public = book is not None and book.status == "PUBLISHED" and book.visibility == "PUBLIC"
+    # Superadmins can preview the answer for drafts and private books from the admin editor.
+    if book is None or (not is_public and not is_superadmin(db, user)):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    if not answer.is_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The AI Reader is not available yet: no AI service key is configured.",
+        )
+    return book
+
+
+def _has_text(db: Session, book_id) -> bool:
+    return db.execute(
+        select(BookIndex.book_file_id).where(BookIndex.book_id == book_id, BookIndex.status == "indexed")
+    ).first() is not None
+
+
+def _count_question(db: Session, user: User, book_id) -> None:
+    """Record one AI request, or refuse it when the reader is over the hourly limit."""
+    retry_after = record_question(db, user.id, book_id, settings.AI_REQUESTS_PER_HOUR)
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="You've asked a lot of questions in the last hour. Please try again later.",
+            headers={"Retry-After": str(retry_after)},
+        )
 
 
 def _retrieve(db: Session, book_id, question: str, extra_queries: list[str]):

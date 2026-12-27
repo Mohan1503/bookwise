@@ -432,6 +432,10 @@ export function getAdminStats() {
   }));
 }
 
+export function getAdminAnalytics() {
+  return apiRequest('/admin/analytics');
+}
+
 export function getAdminSettings() {
   return apiRequest('/admin/settings');
 }

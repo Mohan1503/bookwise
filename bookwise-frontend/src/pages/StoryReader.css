@@ -615,7 +615,7 @@
   .tale__next { grid-template-columns: 1fr; }
   .tale__nav--next { text-align: left; }
   .tale__nav--next .tale__nav-label { justify-content: flex-start; }
-  .tale__listen-voice { display: none; }
+  .tale__listen-voice select { max-width: 9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

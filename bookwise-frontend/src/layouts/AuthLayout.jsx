@@ -12,7 +12,7 @@ export default function AuthLayout() {
             <span className="auth-layout__mark" aria-hidden="true">
               <Sparkles size={18} />
             </span>
-            Book<strong>oleaf</strong>
+            <span>Book<strong>oleaf</strong></span>
           </Link>
 
           <h1 className="auth-layout__headline">

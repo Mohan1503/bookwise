@@ -401,3 +401,40 @@
   letter-spacing: 0.04em;
   color: var(--muted);
 }
+
+.chat__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 18px 0;
+}
+
+.chat__tools .chat__suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat__language {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.chat__language button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chat__language button[aria-pressed='true'] {
+  background: var(--indigo-soft);
+  color: var(--indigo);
+}

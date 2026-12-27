@@ -11,6 +11,7 @@ import './Explore.css';
 const PAGE_SIZE = 24;
 const SORTS = [
   { value: 'newest', label: 'Newest' },
+  { value: 'popular', label: 'Most popular' },
   { value: 'rating', label: 'Highest rated' },
   { value: 'title', label: 'Title A–Z' },
 ];
