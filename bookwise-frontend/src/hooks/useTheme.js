@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'bookwise.theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-const THEME_COLORS = { light: '#faf7f1', dark: '#0d1220' };
+const THEME_COLORS = { light: '#f5f8f0', dark: '#0f1a14' };
 const VALID_THEMES = new Set(['light', 'dark', 'system']);
 
 function getStoredTheme() {

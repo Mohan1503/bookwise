@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import BrandMark from '../components/BrandMark';
 import './AuthLayout.css';
 
 /** Split-screen shell used by the login and signup pages. */
@@ -10,15 +11,15 @@ export default function AuthLayout() {
         <div className="auth-layout__aside-inner">
           <Link to="/" className="auth-layout__logo">
             <span className="auth-layout__mark" aria-hidden="true">
-              <Sparkles size={18} />
+              <BrandMark />
             </span>
             <span>Book<strong>oleaf</strong></span>
           </Link>
 
           <h1 className="auth-layout__headline">
-            Read smarter.
+            Every page
             <br />
-            Discover more.
+            is a leaf.
           </h1>
 
           <p className="auth-layout__copy">

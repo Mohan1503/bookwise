@@ -648,6 +648,7 @@
 
 /* --- Book view: the story as pages you turn ----------------------------------------- */
 .tale__book-wrap {
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 1rem;
@@ -658,39 +659,39 @@
   position: relative;
   width: min(1040px, 100%);
   padding: clamp(16px, 2.6vw, 32px) clamp(18px, 3.4vw, 44px);
-  border: 1px solid var(--tale-line);
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--tale-surface);
-  box-shadow:
-    0 1px 0 var(--tale-line),
-    0 2px 0 var(--tale-surface),
-    0 3px 0 var(--tale-line),
-    0 4px 0 var(--tale-surface),
-    0 34px 60px -34px rgba(72, 46, 8, 0.5);
+  box-shadow: 0 34px 60px -30px rgba(72, 46, 8, 0.55);
 }
 
+/* The edges of all the other pages, under the open one. */
+.tale__book-shell::before {
+  content: '';
+  position: absolute;
+  inset: 5px -8px -8px;
+  z-index: -1;
+  border: 1px solid var(--tale-line);
+  border-radius: 12px;
+  background: repeating-linear-gradient(90deg, var(--tale-line) 0 1px, var(--tale-surface) 1px 3px);
+}
+
+/* The fold at the spine */
 .tale__book-shell.is-spread::after {
   content: '';
   position: absolute;
-  top: 16px;
-  bottom: 16px;
+  top: 0;
+  bottom: 0;
   left: 50%;
-  width: 54px;
+  width: 120px;
   transform: translateX(-50%);
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(90, 62, 20, 0.07) 42%,
-    rgba(90, 62, 20, 0.14) 50%,
-    rgba(90, 62, 20, 0.07) 58%,
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(90, 62, 20, 0.07) 35%, rgba(90, 62, 20, 0.2) 50%, rgba(90, 62, 20, 0.07) 65%, transparent);
 }
 
 .tale__book {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 8px;
   height: clamp(360px, calc(100dvh - 320px), 660px);
 }
 
@@ -699,8 +700,6 @@
 .tale__book-flow {
   position: relative;
   column-fill: auto;
-  transition: transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
 }
 
 .tale__book-flow .tale__story {
@@ -754,56 +753,76 @@
 @media (max-width: 640px) {
   .tale__book-wrap { padding: 1.4rem 0.75rem 7.5rem; }
   .tale__book { height: clamp(340px, calc(100dvh - 300px), 560px); }
-  .tale__book-shell { border-radius: 18px; }
   .tale--paper .tale__page .tale__story { border-radius: 20px; }
 }
 
-/* --- Page-turn animation ------------------------------------------------------------ */
-.tale__leaf {
+/* --- Page turn (reader/pageTurn.js draws the sheet) ------------------------------------ */
+.tale__stage {
   position: absolute;
-  top: clamp(16px, 2.6vw, 32px);
-  bottom: clamp(16px, 2.6vw, 32px);
-  width: 50%;
-  border-radius: 10px;
+  inset: 0;
+  z-index: 2;
+  perspective: 2200px;
   pointer-events: none;
-  background:
-    linear-gradient(100deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06) 55%, rgba(96, 66, 20, 0.16)),
-    var(--tale-surface);
-  box-shadow: -24px 10px 44px -26px rgba(64, 42, 8, 0.55);
-  will-change: transform, opacity;
 }
 
-.tale__book-shell:not(.is-spread) .tale__leaf { width: 100%; }
+.tale__under,
+.tale__sheet { position: absolute; top: 0; bottom: 0; width: 50%; }
 
-.tale__leaf--next {
-  right: clamp(18px, 3.4vw, 44px);
-  transform-origin: left center;
-  animation: tale-leaf-next 520ms cubic-bezier(0.3, 0.1, 0.32, 1) forwards;
+.tale__sheet { transform-style: preserve-3d; will-change: transform; }
+.tale__under.tale__face--left,
+.tale__sheet--left { left: 0; transform-origin: right center; }
+.tale__under.tale__face--right,
+.tale__sheet--right { left: 50%; transform-origin: left center; }
+.tale__under.tale__face--full,
+.tale__sheet--full { left: 0; width: 100%; transform-origin: left center; }
+
+.tale__face {
+  overflow: hidden;
+  background: var(--tale-surface);
 }
 
-.tale__leaf--prev {
-  left: clamp(18px, 3.4vw, 44px);
-  transform-origin: right center;
-  animation: tale-leaf-prev 520ms cubic-bezier(0.3, 0.1, 0.32, 1) forwards;
+.tale__front,
+.tale__reverse {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  box-shadow: 0 0 34px -6px rgba(60, 40, 10, 0.45);
 }
 
-@keyframes tale-leaf-next {
-  from { transform: perspective(1800px) rotateY(0deg); opacity: 0.95; }
-  60% { opacity: 0.8; }
-  to { transform: perspective(1800px) rotateY(-125deg); opacity: 0; }
+.tale__reverse { transform: rotateY(180deg); }
+
+/* Rounded at the outer edge only, with the same fold at the spine as the open book. */
+.tale__face--left { border-radius: 14px 0 0 14px; }
+.tale__face--right { border-radius: 0 14px 14px 0; }
+.tale__face--full { border-radius: 14px; }
+
+.tale__face--left::after,
+.tale__face--right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
 }
 
-@keyframes tale-leaf-prev {
-  from { transform: perspective(1800px) rotateY(0deg); opacity: 0.95; }
-  60% { opacity: 0.8; }
-  to { transform: perspective(1800px) rotateY(125deg); opacity: 0; }
+.tale__face--left::after { right: 0; background: linear-gradient(270deg, rgba(90, 62, 20, 0.2), rgba(90, 62, 20, 0.07) 30%, transparent); }
+.tale__face--right::after { left: 0; background: linear-gradient(90deg, rgba(90, 62, 20, 0.2), rgba(90, 62, 20, 0.07) 30%, transparent); }
+
+.tale__face-view {
+  position: absolute;
+  overflow: clip;
+  overflow-clip-margin: 8px;
 }
 
-.tale__book-shell.is-turning { animation: tale-book-settle 520ms ease; }
-
-@keyframes tale-book-settle {
-  40% { transform: translateY(-2px) rotate(0.15deg); }
+/* Paper darkens as it stands up and turns away from the light. */
+.tale__face-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(50, 32, 6, 0.1), rgba(50, 32, 6, 0.32));
 }
+
+.tale__reverse .tale__face-shade { background: linear-gradient(270deg, rgba(50, 32, 6, 0.06), rgba(50, 32, 6, 0.24)); }
 
 /* --- Playful doodles around the story (paper theme) ---------------------------------- */
 .tale__doodles {
@@ -902,7 +921,7 @@
 }
 
 /* --- Reading background (optional image behind the story) --------------------------- */
-.tale__backdrop {
+.tale__reversedrop {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -912,7 +931,7 @@
 }
 
 /* A light wash ties the image to the theme. */
-.tale__backdrop::after {
+.tale__reversedrop::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -920,7 +939,7 @@
   opacity: 0.15;
 }
 
-.tale--night .tale__backdrop::after {
+.tale--night .tale__reversedrop::after {
   opacity: 0.5;
 }
 

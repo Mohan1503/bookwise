@@ -1,50 +1,50 @@
 /* ==========================================================================
    Bookoleaf — global design system
-   Premium light theme: ivory canvas, white cards, deep navy text, indigo accent
+   A page of a book is also called a leaf: leaf greens on pale paper, forest-green text
    ========================================================================== */
 
 :root {
   /* Surfaces */
-  --ivory: #faf7f1;
-  --ivory-deep: #f3eee4;
+  --paper: #f5f8f0;
+  --paper-deep: #e9f0e0;
   --surface: #ffffff;
-  --surface-muted: #fbf9f5;
+  --surface-muted: #fafcf7;
 
   /* Brand */
-  --indigo: #3d4ed8;
-  --indigo-deep: #2a37a8;
-  --indigo-soft: #eef0fd;
-  --indigo-softer: #f6f7ff;
+  --leaf: #1f6b45;
+  --leaf-deep: #124a2e;
+  --leaf-soft: #e4f1e3;
+  --leaf-softer: #f3f9f1;
 
   /* Text */
-  --navy: #101a33;
-  --navy-soft: #3a4560;
-  --muted: #6f7891;
-  --muted-light: #9aa2b5;
+  --ink: #14291d;
+  --ink-soft: #3b5244;
+  --muted: #5f7265;
+  --muted-light: #78897c;
 
   /* Lines & shadows */
-  --border: #e7e2d8;
-  --border-soft: #efece4;
-  --border-strong: #d9d3c6;
-  --shadow-xs: 0 1px 2px rgba(16, 26, 51, 0.04);
-  --shadow-sm: 0 2px 10px rgba(16, 26, 51, 0.05);
-  --shadow-md: 0 12px 30px -12px rgba(16, 26, 51, 0.16);
-  --shadow-lg: 0 28px 60px -24px rgba(16, 26, 51, 0.24);
+  --border: #dce5d5;
+  --border-soft: #e7eee1;
+  --border-strong: #c5d2be;
+  --shadow-xs: 0 1px 2px rgba(18, 42, 28, 0.04);
+  --shadow-sm: 0 2px 10px rgba(18, 42, 28, 0.05);
+  --shadow-md: 0 12px 30px -12px rgba(18, 42, 28, 0.16);
+  --shadow-lg: 0 28px 60px -24px rgba(18, 42, 28, 0.24);
 
   /* Surfaces that sit on top of a page/gradient */
-  --page-top: #fdfbf7;
+  --page-top: #fbfdf8;
   --surface-glass: rgba(255, 255, 255, 0.94);
   --surface-glass-soft: rgba(255, 255, 255, 0.7);
-  --nav-glass: rgba(250, 247, 241, 0.9);
-  --dot-grid: rgba(16, 26, 51, 0.07);
+  --nav-glass: rgba(245, 248, 240, 0.9);
+  --dot-grid: rgba(18, 42, 28, 0.07);
 
   /* Solid brand fills keep white text in both themes */
-  --indigo-solid: #3d4ed8;
-  --indigo-solid-hover: #2a37a8;
-  --on-indigo: #ffffff;
-  --inverse: #101a33;
+  --leaf-solid: #1f6b45;
+  --leaf-solid-hover: #124a2e;
+  --on-leaf: #ffffff;
+  --inverse: #12301f;
   --inverse-text: #ffffff;
-  --focus-ring: rgba(61, 78, 216, 0.14);
+  --focus-ring: rgba(31, 107, 69, 0.14);
 
   /* Feedback */
   --success: #1f7a53;
@@ -60,7 +60,7 @@
   /* Typography */
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Playfair Display', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Literata', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
 
   /* Shape & motion */
   --radius-sm: 8px;
@@ -68,6 +68,9 @@
   --radius-lg: 18px;
   --radius-xl: 26px;
   --radius-pill: 999px;
+  /* Two rounded corners and two pointed ones, like a leaf */
+  --radius-leaf: 16px 4px 16px 4px;
+  --radius-leaf-lg: 56px 10px 56px 10px;
   --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
 
   --container: 1200px;
@@ -77,8 +80,8 @@
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
-  color: var(--navy);
-  background-color: var(--ivory);
+  color: var(--ink);
+  background-color: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -91,39 +94,39 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --ivory: #0d1220;
-  --ivory-deep: #171f31;
-  --surface: #141b2b;
-  --surface-muted: #101726;
+  --paper: #0f1a14;
+  --paper-deep: #1b2a21;
+  --surface: #16231b;
+  --surface-muted: #121e17;
 
-  --indigo: #8f9eff;
-  --indigo-deep: #bcc5ff;
-  --indigo-soft: rgba(143, 158, 255, 0.16);
-  --indigo-softer: rgba(143, 158, 255, 0.08);
+  --leaf: #86cf9b;
+  --leaf-deep: #b5e3c0;
+  --leaf-soft: rgba(134, 207, 155, 0.16);
+  --leaf-softer: rgba(134, 207, 155, 0.08);
 
-  --navy: #edf1fb;
-  --navy-soft: #c3cbdc;
-  --muted: #96a0b6;
-  --muted-light: #727d94;
+  --ink: #eaf3ea;
+  --ink-soft: #c4d3c6;
+  --muted: #9aac9e;
+  --muted-light: #7b8d7f;
 
-  --border: #2b3447;
-  --border-soft: #232b3c;
-  --border-strong: #3b4660;
+  --border: #2c3d32;
+  --border-soft: #24332a;
+  --border-strong: #3d5145;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
   --shadow-lg: 0 28px 60px -24px rgba(0, 0, 0, 0.75);
 
-  --page-top: #101726;
-  --surface-glass: rgba(20, 27, 43, 0.94);
-  --surface-glass-soft: rgba(20, 27, 43, 0.72);
-  --nav-glass: rgba(13, 18, 32, 0.88);
+  --page-top: #132019;
+  --surface-glass: rgba(22, 35, 27, 0.94);
+  --surface-glass-soft: rgba(22, 35, 27, 0.72);
+  --nav-glass: rgba(15, 26, 20, 0.88);
   --dot-grid: rgba(255, 255, 255, 0.06);
 
-  --indigo-solid: #4f5fe0;
-  --indigo-solid-hover: #6072f0;
-  --inverse: #080d18;
-  --focus-ring: rgba(143, 158, 255, 0.25);
+  --leaf-solid: #2b8054;
+  --leaf-solid-hover: #236c46;
+  --inverse: #0a130e;
+  --focus-ring: rgba(134, 207, 155, 0.25);
 
   --success: #5bd6a0;
   --success-soft: rgba(91, 214, 160, 0.14);
@@ -154,8 +157,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--ivory);
-  color: var(--navy);
+  background-color: var(--paper);
+  color: var(--ink);
   overflow-x: hidden;
   transition:
     background-color 240ms ease,
@@ -202,7 +205,7 @@ h2,
 h3,
 h4 {
   line-height: 1.18;
-  color: var(--navy);
+  color: var(--ink);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -220,14 +223,14 @@ p {
 
 /* Focus states ---------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid var(--indigo);
+  outline: 2px solid var(--leaf);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 ::selection {
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
 }
 
 /* Layout helpers ------------------------------------------------------- */
@@ -266,25 +269,23 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--indigo);
-  margin-bottom: 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--leaf);
+  margin-bottom: 12px;
 }
 
 .eyebrow::before {
   content: '';
-  width: 26px;
-  height: 2px;
-  background: var(--indigo);
-  border-radius: 2px;
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  border-radius: 0 100% 0 100%;
 }
 
 .section-title {
   font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .section-subtitle {
@@ -300,13 +301,13 @@ p {
 }
 
 .text-link {
-  color: var(--indigo);
+  color: var(--leaf);
   font-weight: 600;
   transition: color var(--transition);
 }
 
 .text-link:hover {
-  color: var(--indigo-deep);
+  color: var(--leaf-deep);
 }
 
 .muted {
@@ -349,37 +350,37 @@ p {
 }
 
 .btn--primary {
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
-  box-shadow: 0 10px 22px -12px rgba(61, 78, 216, 0.9);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
+  box-shadow: 0 10px 22px -12px rgba(31, 107, 69, 0.9);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: var(--indigo-solid-hover);
+  background: var(--leaf-solid-hover);
 }
 
 .btn--secondary {
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
   border-color: var(--border);
 }
 
 .btn--secondary:hover:not(:disabled) {
-  border-color: var(--indigo);
-  color: var(--indigo);
-  background: var(--indigo-softer);
+  border-color: var(--leaf);
+  color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .btn--ghost {
   background: transparent;
-  color: var(--navy);
+  color: var(--ink);
   border-color: transparent;
   padding-inline: 12px;
 }
 
 .btn--ghost:hover:not(:disabled) {
-  color: var(--indigo);
-  background: var(--indigo-softer);
+  color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .btn--block {
@@ -406,7 +407,7 @@ p {
 .field__label {
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
 }
 
 .field__hint {
@@ -428,7 +429,7 @@ p {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  color: var(--navy);
+  color: var(--ink);
   transition:
     border-color var(--transition),
     box-shadow var(--transition);
@@ -444,7 +445,7 @@ p {
 
 .input:focus {
   outline: none;
-  border-color: var(--indigo);
+  border-color: var(--leaf);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
@@ -462,14 +463,14 @@ p {
   gap: 10px;
   cursor: pointer;
   font-size: 0.88rem;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
 }
 
 .checkbox input {
   width: 17px;
   height: 17px;
   margin-top: 2px;
-  accent-color: var(--indigo);
+  accent-color: var(--leaf);
   cursor: pointer;
   flex: none;
 }
@@ -497,15 +498,15 @@ p {
   gap: 7px;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-size: 0.76rem;
   font-weight: 600;
 }
 
 .pill--neutral {
-  background: var(--ivory-deep);
-  color: var(--navy-soft);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
 }
 
 .pill--success {
@@ -554,8 +555,8 @@ p {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 3px solid var(--indigo-soft);
-  border-top-color: var(--indigo);
+  border: 3px solid var(--leaf-soft);
+  border-top-color: var(--leaf);
   animation: spin 720ms linear infinite;
 }
 
@@ -598,16 +599,16 @@ p {
   justify-content: center;
   width: 62px;
   height: 62px;
-  border-radius: 50%;
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  border-radius: 24px 5px 24px 5px;
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .empty-state__title {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .empty-state__text {
@@ -660,8 +661,8 @@ p {
 .cta {
   padding: 64px 32px;
   text-align: center;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(140deg, var(--indigo-solid) 0%, var(--indigo-solid-hover) 100%);
+  border-radius: var(--radius-leaf-lg);
+  background: linear-gradient(140deg, var(--leaf-solid) 0%, var(--leaf-solid-hover) 100%);
   color: #fff;
   box-shadow: var(--shadow-lg);
 }

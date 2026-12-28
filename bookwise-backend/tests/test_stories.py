@@ -132,6 +132,7 @@ def test_reading_a_story_needs_sign_in(stories):
 
     story = client.get(f"{API}/stories/{book_id}/2", headers=headers).json()
     assert story["title"] == "Two"
+    assert story["book_slug"] and story["shelf"] in {"childrens", "folk-tales", "classics"}
     assert story["blocks"] == [{"type": "p", "text": "Story Two."}]
     assert story["previous"] == {"position": 1, "title": "One"}
     assert story["next"] == {"position": 3, "title": "Three"}

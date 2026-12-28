@@ -63,8 +63,8 @@
 }
 
 .auth-input__toggle:hover {
-  color: var(--indigo);
-  background: var(--indigo-softer);
+  color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .auth-row {
@@ -97,9 +97,9 @@
 }
 
 .auth-alert--info {
-  background: var(--indigo-softer);
-  color: var(--indigo-deep);
-  border: 1px solid rgba(61, 78, 216, 0.16);
+  background: var(--leaf-softer);
+  color: var(--leaf-deep);
+  border: 1px solid rgba(31, 107, 69, 0.16);
 }
 
 .auth-demo {
@@ -121,15 +121,15 @@
 .auth-demo__text {
   margin-top: 8px;
   font-size: 0.88rem;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   line-height: 1.8;
 }
 
 .auth-demo code {
   padding: 2px 7px;
   border-radius: 5px;
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.84rem;
 }
@@ -154,7 +154,7 @@
 }
 
 .auth-card__switch a {
-  color: var(--indigo);
+  color: var(--leaf);
   font-weight: 600;
 }
 
@@ -177,7 +177,7 @@
 }
 
 .strength__bar--on {
-  background: var(--indigo-solid);
+  background: var(--leaf-solid);
 }
 
 @media (max-width: 560px) {

@@ -139,6 +139,8 @@ def read_story(
     return {
         "book_id": book.id,
         "book_title": book.title,
+        "book_slug": book.slug,
+        "shelf": _shelf(book),
         "position": story.position,
         "title": story.title,
         "reading_minutes": story.reading_minutes,

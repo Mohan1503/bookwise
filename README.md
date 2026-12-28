@@ -17,7 +17,8 @@ questions that are answered **from the book's own text, with page references**.
   the pages they came from.
 - **Study help in the reader:** explain or translate a selected sentence into Telugu,
   summarise a chapter, or take a quiz on it.
-- **Stories from India:** 10 collections with 255 public-domain stories to read or listen to.
+- **Stories from India:** 10 collections with 255 public-domain stories to read or listen to, with pages that turn like paper.
+- **Kids mode:** stories as picture cards with large text, reading aloud and a star at the end.
 - **Reading habit:** a daily streak, an activity calendar and a yearly goal.
 - **Catalogue:** search, categories, ratings and a wishlist.
 - **Admin portal:** a protected area to manage books, covers, PDFs, authors,
@@ -30,6 +31,10 @@ The cart and checkout are a demo: no payment is taken.
 | ![Two-page reader with a lake background](docs/screenshots/reader.webp) | ![Illustrated story covers](docs/screenshots/stories.webp) |
 | **Streak and goal** | **Dark mode** |
 | ![Profile with streak and activity calendar](docs/screenshots/profile.webp) | ![Catalogue in dark mode](docs/screenshots/explore-dark.webp) |
+
+**Kids mode**
+
+![A story card in Kids mode: a monkey and a crocodile by a river](docs/screenshots/kids-mode.webp)
 
 ## How it is built
 

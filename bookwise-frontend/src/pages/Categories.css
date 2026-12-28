@@ -1,8 +1,8 @@
 .categories-hero {
   padding-block: 56px 40px;
   background:
-    radial-gradient(circle at 84% 10%, rgba(61, 78, 216, 0.1), transparent 48%),
-    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
+    radial-gradient(circle at 84% 10%, rgba(31, 107, 69, 0.1), transparent 48%),
+    linear-gradient(180deg, var(--page-top) 0%, var(--paper) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -76,7 +76,7 @@
   margin-top: auto;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--indigo);
+  color: var(--leaf);
   transition: gap var(--transition);
 }
 
@@ -104,12 +104,12 @@
   height: 52px;
   flex: none;
   border-radius: var(--radius-md);
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .cta__title--small {
-  color: var(--navy);
+  color: var(--ink);
   font-size: 1.5rem;
 }
 

@@ -5,13 +5,13 @@ import {
   ExternalLink,
   Image as ImageIcon,
   LayoutDashboard,
-  Library,
   LogOut,
   Settings,
   Tag,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import BrandMark from './BrandMark';
 import './AdminSidebar.css';
 
 const groups = [
@@ -41,7 +41,7 @@ export default function AdminSidebar({ onNavigate }) {
   return (
     <aside className="admin-sidebar" aria-label="Admin navigation">
       <NavLink to="/admin" end className="admin-sidebar__brand" onClick={onNavigate}>
-        <span className="admin-sidebar__logo" aria-hidden="true"><Library size={18} /></span>
+        <span className="admin-sidebar__logo" aria-hidden="true"><BrandMark /></span>
         Bookoleaf Admin
       </NavLink>
 

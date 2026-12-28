@@ -34,16 +34,16 @@
   height: 28px;
   border: none;
   border-radius: 50%;
-  background: var(--ivory-deep);
-  color: var(--navy-soft);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
   transition:
     background-color var(--transition),
     color var(--transition);
 }
 
 .search-bar__clear:hover {
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .search-bar__filters {
@@ -57,7 +57,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   font-size: 0.84rem;
   font-weight: 600;
   transition:
@@ -67,18 +67,18 @@
 }
 
 .filter-chip:hover {
-  border-color: var(--indigo);
-  color: var(--indigo);
+  border-color: var(--leaf);
+  color: var(--leaf);
 }
 
 .filter-chip--active {
-  background: var(--indigo-solid);
-  border-color: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  border-color: var(--leaf-solid);
+  color: var(--on-leaf);
 }
 
 .filter-chip--active:hover {
-  color: var(--on-indigo);
+  color: var(--on-leaf);
 }
 
 .search-bar__count {

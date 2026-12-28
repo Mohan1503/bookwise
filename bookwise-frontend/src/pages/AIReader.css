@@ -1,8 +1,8 @@
 .ai-reader__head {
   padding-block: 48px 30px;
   background:
-    radial-gradient(circle at 84% 8%, rgba(61, 78, 216, 0.12), transparent 46%),
-    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
+    radial-gradient(circle at 84% 8%, rgba(31, 107, 69, 0.12), transparent 46%),
+    linear-gradient(180deg, var(--page-top) 0%, var(--paper) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -31,8 +31,8 @@
   gap: 8px;
   padding: 9px 16px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -133,8 +133,8 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .chat__empty-title {
@@ -165,7 +165,7 @@
   background: var(--surface);
   font-size: 0.84rem;
   font-weight: 500;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   transition:
     border-color var(--transition),
     color var(--transition),
@@ -173,9 +173,9 @@
 }
 
 .chat__suggestion:hover {
-  border-color: var(--indigo);
-  color: var(--indigo);
-  background: var(--indigo-softer);
+  border-color: var(--leaf);
+  color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .chat__row {
@@ -198,8 +198,8 @@
   height: 32px;
   flex: none;
   border-radius: 50%;
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .chat__row--user .chat__avatar {
@@ -214,15 +214,15 @@
   border: 1px solid var(--border-soft);
   font-size: 0.92rem;
   line-height: 1.7;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   white-space: pre-line;
 }
 
 .chat__row--user .chat__bubble {
   border-radius: 16px 16px 4px 16px;
-  background: var(--indigo-solid);
-  border-color: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  border-color: var(--leaf-solid);
+  color: var(--on-leaf);
 }
 
 .chat__bubble--loading {
@@ -271,8 +271,8 @@
   margin-left: 2px;
   padding: 1px 5px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
@@ -282,8 +282,8 @@
 
 .chat__cite:hover,
 .chat__cite:focus-visible {
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
 }
 
 .chat__sources {
@@ -310,7 +310,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: var(--indigo-deep);
+  color: var(--leaf-deep);
 }
 
 .chat__source-number {
@@ -320,7 +320,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--indigo-soft);
+  background: var(--leaf-soft);
   font-size: 0.68rem;
 }
 
@@ -353,7 +353,7 @@
 }
 
 .ai-reader__clear:hover:not(:disabled) {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .chat__suggestion:disabled {
@@ -392,8 +392,8 @@
 /* Books without full text */
 .ai-reader__note--catalogue {
   border-color: var(--border);
-  background: var(--indigo-softer, var(--surface-muted));
-  color: var(--navy-soft);
+  background: var(--leaf-softer, var(--surface-muted));
+  color: var(--ink-soft);
 }
 
 .chat__mode {
@@ -435,6 +435,6 @@
 }
 
 .chat__language button[aria-pressed='true'] {
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }

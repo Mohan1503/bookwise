@@ -46,7 +46,7 @@
 }
 
 .cart-item__title a:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .cart-item__author {
@@ -71,7 +71,7 @@
   text-align: right;
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .quantity {
@@ -91,15 +91,15 @@
   height: 32px;
   border: none;
   background: transparent;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   transition:
     background-color var(--transition),
     color var(--transition);
 }
 
 .quantity__btn:hover {
-  background: var(--indigo-softer);
-  color: var(--indigo);
+  background: var(--leaf-softer);
+  color: var(--leaf);
 }
 
 .quantity__value {
@@ -144,7 +144,7 @@
 .cart__summary-rows dd {
   margin: 0;
   font-weight: 600;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
 }
 
 .cart__summary-total {
@@ -154,14 +154,14 @@
 
 .cart__summary-total dt {
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .cart__summary-total dd {
   font-family: var(--font-serif);
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .cart__demo-note {
@@ -170,11 +170,11 @@
   gap: 9px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: var(--indigo-softer);
-  border: 1px solid rgba(61, 78, 216, 0.16);
+  background: var(--leaf-softer);
+  border: 1px solid rgba(31, 107, 69, 0.16);
   font-size: 0.8rem;
   line-height: 1.55;
-  color: var(--indigo-deep);
+  color: var(--leaf-deep);
 }
 
 .cart__demo-note svg {

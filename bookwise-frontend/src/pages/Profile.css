@@ -1,8 +1,8 @@
 .profile-hero {
   padding-block: 48px 36px;
   background:
-    radial-gradient(circle at 86% 6%, rgba(61, 78, 216, 0.12), transparent 48%),
-    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
+    radial-gradient(circle at 86% 6%, rgba(31, 107, 69, 0.12), transparent 48%),
+    linear-gradient(180deg, var(--page-top) 0%, var(--paper) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -21,8 +21,8 @@
   height: 84px;
   flex: none;
   border-radius: 50%;
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
   font-family: var(--font-serif);
   font-size: 2.1rem;
   font-weight: 600;
@@ -132,7 +132,7 @@
   margin: 6px 0 0;
   font-size: 0.98rem;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .profile__disclaimer {
@@ -167,8 +167,8 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .stat__value {
@@ -176,7 +176,7 @@
   font-family: var(--font-serif);
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
   display: flex;
   align-items: baseline;
   gap: 5px;
@@ -192,7 +192,7 @@
 .stat__label {
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
 }
 
 .stat__hint {
@@ -219,7 +219,7 @@
 }
 
 .profile__library strong a {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .profile__library strong a:hover {
@@ -254,11 +254,11 @@
 
 .profile__reading-list a {
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .profile__reading-list a:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .profile__reading-list span {

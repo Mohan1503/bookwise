@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Blocks,
   BookOpen,
   Check,
   ChevronLeft,
@@ -21,11 +22,14 @@ import {
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import useApiData from '../hooks/useApiData';
 import { trackStory } from '../reader/activity';
+import { turnSheet } from '../reader/pageTurn';
 import { readStoryProgress, saveStoryProgress } from '../reader/storyProgress';
+import { cardOf, kidsCards } from '../reader/kidsStory';
 import { backgroundSrc } from '../reader/scenery';
 import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, speechSupported, splitSentences, useListen, useVoices } from '../reader/useListen';
 import { getStory, getStoryCollection } from '../services/api';
+import KidsStory from '../components/KidsStory';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
 import VoiceSelect from '../components/VoiceSelect';
 import './StoryReader.css';
@@ -88,6 +92,28 @@ function joinParts(parts, current, onPick) {
   ));
 }
 
+/** The story's text. Long ones have hundreds of sentences, so page turns must not redraw it. */
+const StoryText = memo(function StoryText({ blocks, current, onPick }) {
+  return (
+    <div className="tale__text">
+      {blocks.map((block, index) => {
+        if (block.type === 'break') return <p key={index} className="tale__break" aria-hidden="true">✻ ✻ ✻</p>;
+        if (block.type === 'h') return <h2 key={index} className="tale__subhead">{joinParts(block.parts, current, onPick)}</h2>;
+        if (block.type === 'verse') {
+          return (
+            <p key={index} className="tale__verse">
+              {block.lines.map((line, lineIndex) => (
+                <span key={lineIndex} className="tale__verse-line">{joinParts(line, current, onPick)}</span>
+              ))}
+            </p>
+          );
+        }
+        return <p key={index}>{joinParts(block.parts, current, onPick)}</p>;
+      })}
+    </div>
+  );
+});
+
 /** Playful animated illustrations around the story (paper theme only). */
 function StoryDoodles() {
   return (
@@ -138,6 +164,10 @@ function StoryReader({ bookId, position }) {
   const [theme, setTheme] = useLocalStorage('bookwise.stories.theme', 'paper');
   const [font, setFont] = useLocalStorage('bookwise.stories.font', 'serif');
   const [size, setSize] = useLocalStorage('bookwise.stories.size', 19);
+  // Kids mode: on for children's books until the reader chooses for themselves.
+  const [kidsChoice, setKidsChoice] = useLocalStorage('bookwise.stories.kids', null);
+  const kids = Boolean(data) && (kidsChoice ?? data.shelf === 'childrens');
+  const [card, setCard] = useState(0);
   const [panel, setPanel] = useState(null); // null | 'contents' | 'text'
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(() => readStoryProgress(bookId).finished.includes(position));
@@ -173,19 +203,21 @@ function StoryReader({ bookId, position }) {
     };
   }, [data, size, font]);
 
+  const markFinished = useCallback(() => {
+    saveStoryProgress(bookId, { finished: position });
+    trackStory({ bookId, position, minutes: data?.reading_minutes });
+    setFinished(true);
+  }, [bookId, position, data]);
+
   useEffect(() => {
     const end = endRef.current;
     if (!end || finished) return undefined;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        saveStoryProgress(bookId, { finished: position });
-        trackStory({ bookId, position, minutes: data?.reading_minutes });
-        setFinished(true);
-      }
+      if (entry.isIntersecting) markFinished();
     });
     observer.observe(end);
     return () => observer.disconnect();
-  }, [bookId, position, data, finished]);
+  }, [markFinished, finished, kids]);
 
   // --- Book view ---------------------------------------------------------------------
   // Like a picture book: the story is laid out in fixed-height columns, each column is
@@ -197,8 +229,10 @@ function StoryReader({ bookId, position }) {
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const bookRef = useRef(null);
   const flowRef = useRef(null);
-  const [turn, setTurn] = useState(null); // { id, direction } while a page turn animates
-  const turnTimer = useRef(null);
+  const shellRef = useRef(null);
+  const stageRef = useRef(null); // the turning sheet is drawn here
+  const endTurn = useRef(null);
+  const touchStart = useRef(null);
 
   const turnStep = spread ? 2 : 1;
   const lastBookPage = Math.max(0, Math.floor((pageCount - 1) / turnStep) * turnStep);
@@ -223,7 +257,7 @@ function StoryReader({ bookId, position }) {
     observer.observe(element);
     document.fonts?.ready.then(measure).catch(() => {});
     return () => observer.disconnect();
-  }, [view]);
+  }, [view, kids]);
 
   // Count the columns (= pages) once the text is laid out at the current size.
   useEffect(() => {
@@ -234,17 +268,43 @@ function StoryReader({ bookId, position }) {
     setPageIndex((index) => Math.min(index, Math.max(0, Math.floor((total - 1) / turnStep) * turnStep)));
   }, [view, pageSize, data, size, font, turnStep]);
 
-  const turnPage = useCallback((direction) => {
-    const next = Math.min(Math.max(0, pageIndex + direction * turnStep), lastBookPage);
+  const showBookPage = useCallback((next) => {
     if (next === pageIndex) return;
+    endTurn.current?.();
+    endTurn.current = null;
+    if (stageRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      endTurn.current = turnSheet({
+        stage: stageRef.current,
+        book: bookRef.current,
+        flow: flowRef.current,
+        shell: shellRef.current,
+        from: pageIndex,
+        to: next,
+        step: pageSize.width + BOOK_GAP,
+        spread,
+      });
+    }
     setPageIndex(next);
-    // A translucent leaf sweeps over the page while the text slides to its new place.
-    setTurn({ id: Date.now(), direction });
-    clearTimeout(turnTimer.current);
-    turnTimer.current = setTimeout(() => setTurn(null), 560);
-  }, [pageIndex, lastBookPage, turnStep]);
+  }, [pageIndex, pageSize.width, spread]);
 
-  useEffect(() => () => clearTimeout(turnTimer.current), []);
+  const turnPage = useCallback((direction) => {
+    showBookPage(Math.min(Math.max(0, pageIndex + direction * turnStep), lastBookPage));
+  }, [showBookPage, pageIndex, lastBookPage, turnStep]);
+
+  // A new page size means the sheet no longer fits: drop it.
+  useEffect(() => () => {
+    endTurn.current?.();
+    endTurn.current = null;
+  }, [pageSize, view, kids]);
+
+  function handleBookTouchEnd(event) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || listenOpen) return;
+    const x = event.changedTouches[0].clientX - start.x;
+    const y = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) turnPage(x < 0 ? 1 : -1);
+  }
 
   const goToStory = useCallback((number, state) => navigate(`/stories/${bookId}/${number}`, { state }), [bookId, navigate]);
 
@@ -252,6 +312,7 @@ function StoryReader({ bookId, position }) {
     const onKey = (event) => {
       if (event.target.closest?.('input, textarea, select') || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') setPanel(null);
+      if (kids) return; // Kids mode turns its own cards
       if (view === 'book') {
         if (event.key === 'ArrowRight') {
           if (!atBookEnd) turnPage(1);
@@ -268,7 +329,7 @@ function StoryReader({ bookId, position }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [data, goToStory, view, atBookEnd, pageIndex, turnPage]);
+  }, [data, goToStory, view, atBookEnd, pageIndex, turnPage, kids]);
 
   // --- Listen mode -------------------------------------------------------------------
   const layout = useMemo(() => (data ? layoutStory(data) : null), [data]);
@@ -293,7 +354,31 @@ function StoryReader({ bookId, position }) {
   });
   const listening = listen.status === 'playing' || listen.status === 'loading';
   const current = listen.position?.sentence ?? -1;
-  const { restartSentence, play: listenPlay } = listen;
+  const { restartSentence, play: listenPlay, stop: listenStop, startAt: listenFrom } = listen;
+
+  const cards = useMemo(() => (layout ? kidsCards(layout) : []), [layout]);
+  const turnCard = useCallback((direction) => {
+    const next = Math.min(Math.max(0, card + direction), cards.length - 1);
+    if (next === card) return;
+    setCard(next);
+    if (next === cards.length - 1) {
+      listenStop();
+      markFinished();
+    } else if (listening) {
+      listenFrom(1, cards[next].first);
+    }
+  }, [card, cards, listening, listenStop, listenFrom, markFinished]);
+
+  useEffect(() => {
+    if (!kids) return undefined;
+    const onKey = (event) => {
+      if (event.target.closest?.('input, textarea, select') || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight') turnCard(1);
+      if (event.key === 'ArrowLeft') turnCard(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [kids, turnCard]);
 
   const autoStarted = useRef(false);
   useEffect(() => {
@@ -313,6 +398,10 @@ function StoryReader({ bookId, position }) {
   // Keep the sentence being read on screen (or on page, in the book view).
   useEffect(() => {
     if (current < 0) return;
+    if (kids) {
+      const frame = requestAnimationFrame(() => setCard(cardOf(cards, current)));
+      return () => cancelAnimationFrame(frame);
+    }
     const element = document.querySelector(`.tale__story [data-s="${current}"]`);
     if (!element) return;
     if (view === 'book') {
@@ -321,13 +410,13 @@ function StoryReader({ bookId, position }) {
       // The page is measured after layout, so turn it on the next frame.
       const page = Math.floor((element.offsetLeft + 1) / step);
       const frame = requestAnimationFrame(() => {
-        setPageIndex(Math.max(0, Math.floor(page / turnStep) * turnStep));
+        showBookPage(Math.max(0, Math.floor(page / turnStep) * turnStep));
       });
       return () => cancelAnimationFrame(frame);
     }
     const rect = element.getBoundingClientRect();
     if (rect.top < 90 || rect.bottom > window.innerHeight - 120) element.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [current, view, pageSize.width, turnStep]);
+  }, [current, view, pageSize.width, turnStep, kids, cards, showBookPage]);
 
   // At the end of the story, go on to the next one (if the reader wants that).
   const lastSentence = layout ? layout.sentences.length - 1 : -1;
@@ -338,10 +427,18 @@ function StoryReader({ bookId, position }) {
   useEffect(() => {
     if (listen.status !== 'idle' || !reachedEnd.current) return;
     reachedEnd.current = false;
+    if (kids) {
+      // Stop for the star instead of running on to the next story.
+      const frame = requestAnimationFrame(() => {
+        markFinished();
+        setCard(cards.length - 1);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
     saveStoryProgress(bookId, { finished: position });
     trackStory({ bookId, position, minutes: data?.reading_minutes });
     if (keepListening && data?.next) goToStory(data.next.position, { listen: true });
-  }, [listen.status, keepListening, data, bookId, position, goToStory]);
+  }, [listen.status, keepListening, data, bookId, position, goToStory, kids, cards, markFinished]);
 
   function toggleListen() {
     if (listenOpen) {
@@ -353,10 +450,27 @@ function StoryReader({ bookId, position }) {
     }
   }
 
-  const pick = listenOpen ? (index) => listen.startAt(1, index) : null;
+  /** Kids mode's one big button: read this card aloud, pause, or carry on. */
+  function toggleReadToMe() {
+    setListenOpen(true);
+    if (listening) listen.pause();
+    else if (listen.status === 'paused' && cardOf(cards, current) === card) listen.play(1);
+    else listenFrom(1, cards[card].first);
+  }
+
+  function toggleKids() {
+    listen.stop();
+    setListenOpen(false);
+    setPanel(null);
+    setCard(0);
+    setKidsChoice(!kids);
+  }
+
+  const pickSentence = useCallback((index) => listenFrom(1, index), [listenFrom]);
+  const pick = listenOpen ? pickSentence : null;
 
   // --- Render ---------------------------------------------------------------------------
-  const themeClass = `tale tale--${theme} tale--${font}${listenOpen ? ' tale--listening' : ''}${readingBackground.applied ? ' has-background' : ''}`;
+  const themeClass = kids ? 'tale tale--kids' : `tale tale--${theme} tale--${font}${listenOpen ? ' tale--listening' : ''}${readingBackground.applied ? ' has-background' : ''}`;
   const style = { '--tale-size': `${size}px` };
 
   const storyContent = !data ? (
@@ -378,22 +492,7 @@ function StoryReader({ bookId, position }) {
         <div className="tale__ornament" aria-hidden="true"><span>❦</span></div>
       </header>
 
-      <div className="tale__text">
-        {layout.blocks.map((block, index) => {
-          if (block.type === 'break') return <p key={index} className="tale__break" aria-hidden="true">✻ ✻ ✻</p>;
-          if (block.type === 'h') return <h2 key={index} className="tale__subhead">{joinParts(block.parts, current, pick)}</h2>;
-          if (block.type === 'verse') {
-            return (
-              <p key={index} className="tale__verse">
-                {block.lines.map((line, lineIndex) => (
-                  <span key={lineIndex} className="tale__verse-line">{joinParts(line, current, pick)}</span>
-                ))}
-              </p>
-            );
-          }
-          return <p key={index}>{joinParts(block.parts, current, pick)}</p>;
-        })}
-      </div>
+      <StoryText blocks={layout.blocks} current={current} onPick={pick} />
 
       <div className="tale__end" ref={endRef}>
         <span aria-hidden="true">✦</span> The End <span aria-hidden="true">✦</span>
@@ -442,15 +541,15 @@ function StoryReader({ bookId, position }) {
 
   return (
     <div className={themeClass} style={style}>
-      {readingBackground.applied ? (
+      {readingBackground.applied && !kids ? (
         <div
           className="tale__backdrop"
           aria-hidden="true"
           style={{ backgroundImage: `url("${backgroundSrc(readingBackground.applied)}")` }}
         />
       ) : null}
-      {theme === 'paper' && !readingBackground.applied ? <StoryDoodles /> : null}
-      <div className="tale__progress" aria-hidden="true"><span style={{ transform: `scaleX(${view === 'book' ? bookProgress : progress})` }} /></div>
+      {theme === 'paper' && !readingBackground.applied && !kids ? <StoryDoodles /> : null}
+      {kids ? null : <div className="tale__progress" aria-hidden="true"><span style={{ transform: `scaleX(${view === 'book' ? bookProgress : progress})` }} /></div>}
 
       <header className="tale__bar">
         <Link to={`/stories/${bookId}`} className="tale__back" aria-label="Back to the collection">
@@ -458,10 +557,15 @@ function StoryReader({ bookId, position }) {
           <span>{data?.book_title ?? 'Stories'}</span>
         </Link>
         {data ? <span className="tale__count">Story {data.position} of {data.story_count}</span> : null}
-        <div className="tale__tools">
+        <div className={`tale__tools${kids ? ' tale__tools--kids' : ''}`}>
+          {data ? (
+            <button type="button" className="tale__kids" onClick={toggleKids} aria-pressed={kids}>
+              {kids ? 'Exit Kids mode' : <><Blocks size={16} aria-hidden="true" /> Kids mode</>}
+            </button>
+          ) : null}
           <button
             type="button"
-            className={`tale__tool${view === 'book' ? ' is-active' : ''}`}
+            className={`tale__tool tale__tool--reading${view === 'book' ? ' is-active' : ''}`}
             onClick={() => setView(view === 'book' ? 'scroll' : 'book')}
             aria-pressed={view === 'book'}
             aria-label={view === 'book' ? 'Switch to scrolling view' : 'Switch to book view'}
@@ -482,7 +586,7 @@ function StoryReader({ bookId, position }) {
           {speechSupported() ? (
             <button
               type="button"
-              className={`tale__tool${listenOpen ? ' is-active' : ''}`}
+              className={`tale__tool tale__tool--reading${listenOpen ? ' is-active' : ''}`}
               onClick={toggleListen}
               aria-pressed={listenOpen}
               aria-label={listenOpen ? 'Stop listening' : 'Listen to this story'}
@@ -494,7 +598,7 @@ function StoryReader({ bookId, position }) {
           ) : null}
           <button
             type="button"
-            className={`tale__tool${panel === 'background' ? ' is-active' : ''}`}
+            className={`tale__tool tale__tool--reading${panel === 'background' ? ' is-active' : ''}`}
             onClick={() => setPanel(panel === 'background' ? null : 'background')}
             aria-expanded={panel === 'background'}
             aria-label="Reading background"
@@ -504,7 +608,7 @@ function StoryReader({ bookId, position }) {
           </button>
           <button
             type="button"
-            className={`tale__tool${panel === 'text' ? ' is-active' : ''}`}
+            className={`tale__tool tale__tool--reading${panel === 'text' ? ' is-active' : ''}`}
             onClick={() => setPanel(panel === 'text' ? null : 'text')}
             aria-expanded={panel === 'text'}
             aria-label="Text settings"
@@ -602,9 +706,36 @@ function StoryReader({ bookId, position }) {
         </>
       ) : null}
 
-      {view === 'book' ? (
+      {kids && cards.length ? (
+        <KidsStory
+          story={data}
+          cards={cards}
+          index={Math.min(card, cards.length - 1)}
+          onTurn={turnCard}
+          current={current}
+          stars={Math.max(1, readStoryProgress(bookId).finished.length)}
+          bookId={bookId}
+          listen={{
+            supported: speechSupported(),
+            open: listenOpen,
+            playing: listening,
+            toggle: toggleReadToMe,
+            pick,
+            rate: listenRate,
+            setRate: setListenRate,
+            voices,
+            voiceURI,
+            setVoice: setVoiceURI,
+          }}
+        />
+      ) : view === 'book' ? (
         <main className="tale__book-wrap">
-          <div className={`tale__book-shell${spread ? ' is-spread' : ''}${turn ? ` is-turning is-turning--${turn.direction > 0 ? 'next' : 'prev'}` : ''}`}>
+          <div
+            className={`tale__book-shell${spread ? ' is-spread' : ''}`}
+            ref={shellRef}
+            onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+            onTouchEnd={handleBookTouchEnd}
+          >
             <div className="tale__book" ref={bookRef}>
               <div
                 className="tale__book-flow"
@@ -619,7 +750,7 @@ function StoryReader({ bookId, position }) {
                 {storyContent}
               </div>
             </div>
-            {turn ? <span key={turn.id} className={`tale__leaf tale__leaf--${turn.direction > 0 ? 'next' : 'prev'}`} aria-hidden="true" /> : null}
+            <div className="tale__stage" ref={stageRef} aria-hidden="true" inert />
           </div>
           <div className="tale__book-foot" aria-live="polite">
             {spread && pageIndex + 1 < pageCount
@@ -651,7 +782,7 @@ function StoryReader({ bookId, position }) {
         <main className="tale__page">{storyContent}</main>
       )}
 
-      {listenOpen ? (
+      {listenOpen && !kids ? (
         <div className="tale__listen" role="region" aria-label="Listen mode">
           <button type="button" className="tale__listen-play" onClick={() => (listening ? listen.pause() : listen.play(1))} aria-label={listening ? 'Pause' : 'Play'}>
             {listening ? <Pause size={18} /> : <Play size={18} />}

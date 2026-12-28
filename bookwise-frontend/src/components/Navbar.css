@@ -22,14 +22,14 @@
   font-family: var(--font-serif);
   font-size: 1.32rem;
   font-weight: 500;
-  color: var(--navy);
+  color: var(--ink);
   letter-spacing: -0.01em;
   flex: none;
 }
 
 .navbar__brand strong {
   font-weight: 700;
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .navbar__mark {
@@ -38,9 +38,9 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: var(--inverse);
-  color: var(--inverse-text);
+  border-radius: 12px 3px 12px 3px;
+  background: #1f6b45;
+  color: #fff;
 }
 
 .navbar__links {
@@ -56,19 +56,19 @@
   border-radius: var(--radius-pill);
   font-size: 0.92rem;
   font-weight: 500;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   transition:
     color var(--transition),
     background-color var(--transition);
 }
 
 .navbar__link:hover {
-  color: var(--indigo);
-  background: var(--indigo-softer);
+  color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .navbar__link--active {
-  color: var(--indigo);
+  color: var(--leaf);
   font-weight: 600;
 }
 
@@ -80,7 +80,7 @@
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: var(--indigo);
+  background: var(--leaf);
   transform: translateX(-50%);
 }
 
@@ -102,7 +102,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   cursor: pointer;
   transition:
     background-color var(--transition),
@@ -110,8 +110,8 @@
 }
 
 .navbar__icon-btn:hover {
-  background: var(--indigo-softer);
-  color: var(--indigo);
+  background: var(--leaf-softer);
+  color: var(--leaf);
 }
 
 .navbar__badge {
@@ -122,8 +122,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 18px;
@@ -151,8 +151,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-weight: 700;
   transition:
     background-color var(--transition),
@@ -160,8 +160,8 @@
 }
 
 .navbar__avatar:hover {
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
 }
 
 .navbar__burger {
@@ -173,7 +173,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .navbar__drawer {
@@ -203,7 +203,7 @@
   text-align: left;
   font-size: 1rem;
   font-weight: 500;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   border-radius: var(--radius-sm);
   transition:
     color var(--transition),
@@ -211,26 +211,26 @@
 }
 
 .navbar__drawer-link:hover {
-  background: var(--indigo-softer);
-  color: var(--indigo);
+  background: var(--leaf-softer);
+  color: var(--leaf);
 }
 
 .navbar__drawer-link--active {
-  color: var(--indigo);
+  color: var(--leaf);
   font-weight: 600;
 }
 
 .navbar__drawer-link--primary {
   margin-top: 6px;
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
   text-align: center;
   font-weight: 600;
 }
 
 .navbar__drawer-link--primary:hover {
-  background: var(--indigo-solid-hover);
-  color: var(--on-indigo);
+  background: var(--leaf-solid-hover);
+  color: var(--on-leaf);
 }
 
 .navbar__drawer-divider {

@@ -8,7 +8,7 @@
   height: 100vh;
   padding: 20px 16px;
   overflow-y: auto;
-  background: var(--admin-navy, #17213e);
+  background: var(--admin-navy, #12301f);
   color: #fff;
 }
 
@@ -30,7 +30,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--admin-accent, #4f46e5);
+  background: var(--admin-accent, #2a7d50);
 }
 
 .admin-sidebar__nav {
@@ -43,7 +43,7 @@
 
 .admin-sidebar__label {
   margin: 0 12px 6px;
-  color: #94a3b8;
+  color: #93ab9a;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -59,7 +59,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #cbd5e1;
+  color: #d2e0d5;
   font-size: 0.95rem;
   text-align: left;
   text-decoration: none;
@@ -72,12 +72,12 @@
 }
 
 .admin-sidebar__link:focus-visible {
-  outline: 2px solid #a5b4fc;
+  outline: 2px solid #9ad1a6;
   outline-offset: 2px;
 }
 
 .admin-sidebar__link.active {
-  background: var(--admin-accent, #4f46e5);
+  background: var(--admin-accent, #2a7d50);
   color: #fff;
 }
 

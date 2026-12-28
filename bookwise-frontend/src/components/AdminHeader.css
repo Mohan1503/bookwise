@@ -21,7 +21,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .admin-header__title {
@@ -49,7 +49,7 @@
 }
 
 .admin-header__search:focus-within {
-  border-color: var(--indigo);
+  border-color: var(--leaf);
   background: var(--surface);
 }
 
@@ -59,7 +59,7 @@
   padding: 10px 0;
   border: 0;
   background: transparent;
-  color: var(--navy);
+  color: var(--ink);
   outline: none;
 }
 
@@ -73,13 +73,13 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
   transition: border-color var(--transition), color var(--transition);
 }
 
 .admin-header__theme:hover {
-  border-color: var(--indigo);
-  color: var(--indigo);
+  border-color: var(--leaf);
+  color: var(--leaf);
 }
 
 .admin-header__profile {
@@ -95,8 +95,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-weight: 700;
 }
 

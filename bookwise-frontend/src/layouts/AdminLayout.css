@@ -1,13 +1,13 @@
 .admin-layout {
   --admin-sidebar-width: 264px;
-  --admin-navy: #17213e;
-  --admin-navy-soft: #22305a;
-  --admin-accent: #4f46e5;
+  --admin-navy: #12301f;
+  --admin-navy-soft: #1d4a33;
+  --admin-accent: #2a7d50;
 
   display: flex;
   width: 100%;
   min-height: 100vh;
-  background: var(--ivory);
+  background: var(--paper);
 }
 
 .admin-layout__main {

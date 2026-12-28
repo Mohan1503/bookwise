@@ -18,6 +18,7 @@ import BookCover from '../components/BookCover';
 import BookPicks from '../components/BookPicks';
 import CategoryCard from '../components/CategoryCard';
 import ContinueReading from '../components/ContinueReading';
+import HeroSprig from '../components/HeroSprig';
 import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { categories as categoryMetadata } from '../data/categories';
@@ -128,16 +129,12 @@ export default function Home() {
       <section className="home-hero">
         <div className="container home-hero__inner">
           <div className="home-hero__copy">
-            <span className="eyebrow">
-              {user ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your digital library'}
-            </span>
-            <h1 className="home-hero__title">
-              Find, save and understand <em>great books.</em>
-            </h1>
+            {user ? <span className="eyebrow">Welcome back, {user.name.split(' ')[0]}</span> : null}
+            <h1 className="home-hero__title">Turn over a new leaf.</h1>
             <p className="home-hero__text">
-              Bookoleaf is a digital library and bookstore for curious readers. Explore a hand-picked
-              catalogue, from Indian literature and timeless classics to fantasy, thrillers and
-              self-development. Save favourites, track your reading and ask the AI Reader for help.
+              Read classics and Indian stories in your browser, with a quiet nature scene behind the
+              page. Bookoleaf keeps your place, counts your reading days and answers questions about
+              the book you&rsquo;re in.
             </p>
 
             <form className="home-search" role="search" onSubmit={handleSearch}>
@@ -173,6 +170,7 @@ export default function Home() {
 
           <div className="home-hero__showcase" aria-hidden="true">
             <div className="home-hero__glow" />
+            <HeroSprig />
             {!view && !home.error ? [1, 2, 3].map((place) => (
               <div className={`home-hero__book home-hero__book--${place}`} key={place}>
                 <Skeleton className="home-hero__placeholder" />

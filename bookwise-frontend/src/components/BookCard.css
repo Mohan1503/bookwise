@@ -22,7 +22,7 @@
   position: relative;
   display: block;
   aspect-ratio: 3 / 4;
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
   overflow: hidden;
 }
 
@@ -41,7 +41,7 @@
   padding: 4px 11px;
   border-radius: var(--radius-pill);
   background: var(--surface-glass);
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -86,7 +86,7 @@
   font-size: 1.12rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .book-card__title a {
@@ -94,7 +94,7 @@
 }
 
 .book-card__title a:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .book-card__footer {
@@ -109,7 +109,7 @@
 .book-card__price {
   font-size: 1.06rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .book-card__actions {
@@ -127,7 +127,7 @@
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   transition:
     color var(--transition),
     border-color var(--transition),
@@ -135,15 +135,15 @@
 }
 
 .icon-btn:hover {
-  color: var(--indigo);
-  border-color: var(--indigo);
-  background: var(--indigo-softer);
+  color: var(--leaf);
+  border-color: var(--leaf);
+  background: var(--leaf-softer);
 }
 
 .icon-btn[aria-pressed='true'] {
-  color: var(--indigo);
-  border-color: var(--indigo);
-  background: var(--indigo-soft);
+  color: var(--leaf);
+  border-color: var(--leaf);
+  background: var(--leaf-soft);
 }
 
 @media (max-width: 640px) {
@@ -170,9 +170,9 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-solid);
-  color: var(--on-indigo);
+  background: var(--leaf-solid);
+  color: var(--on-leaf);
   font-size: 0.72rem;
   font-weight: 700;
-  box-shadow: 0 6px 14px -6px rgba(61, 78, 216, 0.8);
+  box-shadow: 0 6px 14px -6px rgba(31, 107, 69, 0.8);
 }

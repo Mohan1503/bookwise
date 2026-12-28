@@ -5,25 +5,25 @@
 .reader {
   /* The page colour is chosen in the reader, so the site's dark mode must not change
      these: reset the site colours used in here to fixed light ones. */
-  --navy: #101a33;
-  --muted: #5f6880;
-  --border: #e7e2d8;
-  --indigo: #3d4ed8;
-  --indigo-softer: #f6f7ff;
+  --ink: #14291d;
+  --muted: #5a6b5f;
+  --border: #dfe6d8;
+  --leaf: #1f6b45;
+  --leaf-softer: #f3f9f1;
   --danger: #b4232b;
   --success: #1f7a53;
-  --shadow-sm: 0 2px 10px rgba(16, 26, 51, 0.05);
-  --shadow-lg: 0 28px 60px -24px rgba(16, 26, 51, 0.24);
+  --shadow-sm: 0 2px 10px rgba(18, 42, 28, 0.05);
+  --shadow-lg: 0 28px 60px -24px rgba(18, 42, 28, 0.24);
   color-scheme: light;
 
-  --reader-stage: #e9e5dc;
+  --reader-stage: #e3e9dc;
   --reader-bar: rgba(255, 255, 255, 0.96);
   --reader-glass: color-mix(in srgb, var(--reader-bar) 78%, transparent);
-  --reader-text: var(--navy);
+  --reader-text: var(--ink);
   --reader-muted: var(--muted);
   --reader-line: var(--border);
-  --reader-hover: var(--indigo-softer);
-  --reader-accent: var(--indigo);
+  --reader-hover: var(--leaf-softer);
+  --reader-accent: var(--leaf);
   --reader-filter: none;
   --reader-paper: #fffdf8;
   --reader-paper-edge: #d9d1c1;
@@ -55,13 +55,13 @@
   --success: #5bd6a0;
   color-scheme: dark;
 
-  --reader-stage: #12151c;
-  --reader-bar: #1a1e27;
-  --reader-text: #e4e7ef;
-  --reader-muted: #9aa2b5;
-  --reader-line: #2a303c;
-  --reader-hover: #252b37;
-  --reader-accent: #a5b4fc;
+  --reader-stage: #111814;
+  --reader-bar: #18211b;
+  --reader-text: #e6ede6;
+  --reader-muted: #9fb1a4;
+  --reader-line: #2b382f;
+  --reader-hover: #243029;
+  --reader-accent: #9ad1a6;
   --reader-filter: invert(0.88) hue-rotate(180deg) contrast(0.92);
   --reader-paper: #26282d;
   --reader-paper-edge: #3a3d44;
@@ -837,7 +837,7 @@
 }
 
 .reader__text.textLayer ::selection {
-  background: rgba(61, 78, 216, 0.28);
+  background: rgba(31, 107, 69, 0.28);
   color: transparent;
 }
 
@@ -1104,8 +1104,8 @@
 /* The sentence being read aloud */
 .reader__text.textLayer span.is-speaking {
   border-radius: 2px;
-  background: rgba(61, 78, 216, 0.16);
-  box-shadow: 0 0 0 1px rgba(61, 78, 216, 0.12);
+  background: rgba(31, 107, 69, 0.16);
+  box-shadow: 0 0 0 1px rgba(31, 107, 69, 0.12);
 }
 
 .reader--night .reader__text.textLayer span.is-speaking {

@@ -14,13 +14,13 @@
 }
 
 .reading-bg__hint {
-  color: var(--reading-bg-muted, #6f7891);
+  color: var(--reading-bg-muted, #5f7265);
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
 .reading-bg__saving {
-  color: var(--reading-bg-accent, #3d4ed8);
+  color: var(--reading-bg-accent, #1f6b45);
   font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
@@ -60,7 +60,7 @@
 }
 
 .reading-bg__card.is-selected {
-  border-color: var(--reading-bg-accent, #3d4ed8);
+  border-color: var(--reading-bg-accent, #1f6b45);
 }
 
 .reading-bg__image,
@@ -75,7 +75,7 @@
 .reading-bg__none {
   display: grid;
   place-items: center;
-  color: var(--reading-bg-muted, #6f7891);
+  color: var(--reading-bg-muted, #5f7265);
 }
 
 .reading-bg__meta {
@@ -93,7 +93,7 @@
 }
 
 .reading-bg__meta small {
-  color: var(--reading-bg-muted, #6f7891);
+  color: var(--reading-bg-muted, #5f7265);
   font-size: 0.68rem;
 }
 
@@ -103,6 +103,6 @@
   right: 6px;
   padding: 3px;
   border-radius: 50%;
-  background: var(--reading-bg-accent, #3d4ed8);
+  background: var(--reading-bg-accent, #1f6b45);
   color: #fff;
 }

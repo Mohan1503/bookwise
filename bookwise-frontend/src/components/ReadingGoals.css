@@ -27,7 +27,7 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
   color: var(--muted-light);
 }
 
@@ -66,10 +66,10 @@
   stroke-width: 10;
 }
 
-.goals__ring-track { stroke: var(--indigo-soft); }
+.goals__ring-track { stroke: var(--leaf-soft); }
 
 .goals__ring-fill {
-  stroke: var(--indigo-solid);
+  stroke: var(--leaf-solid);
   stroke-linecap: round;
 }
 
@@ -79,7 +79,7 @@
   font-family: var(--font-serif);
   font-size: 30px;
   font-weight: 700;
-  fill: var(--navy);
+  fill: var(--ink);
 }
 
 .goals__ring-label {
@@ -119,13 +119,13 @@
 .goals__day {
   aspect-ratio: 1;
   border-radius: 4px;
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
 }
 
-.goals__day--1 { background: color-mix(in srgb, var(--indigo-solid) 28%, var(--surface)); }
-.goals__day--2 { background: color-mix(in srgb, var(--indigo-solid) 52%, var(--surface)); }
-.goals__day--3 { background: color-mix(in srgb, var(--indigo-solid) 76%, var(--surface)); }
-.goals__day--4 { background: var(--indigo-solid); }
+.goals__day--1 { background: color-mix(in srgb, var(--leaf-solid) 28%, var(--surface)); }
+.goals__day--2 { background: color-mix(in srgb, var(--leaf-solid) 52%, var(--surface)); }
+.goals__day--3 { background: color-mix(in srgb, var(--leaf-solid) 76%, var(--surface)); }
+.goals__day--4 { background: var(--leaf-solid); }
 .goals__day.is-future { visibility: hidden; }
 
 .goals__legend {

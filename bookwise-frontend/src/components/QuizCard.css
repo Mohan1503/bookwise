@@ -2,7 +2,7 @@
 .quiz {
   --quiz-line: var(--reader-line, var(--border));
   --quiz-muted: var(--reader-muted, var(--muted));
-  --quiz-accent: var(--reader-accent, var(--indigo));
+  --quiz-accent: var(--reader-accent, var(--leaf));
 }
 
 .quiz__list {

@@ -34,7 +34,7 @@
   width: 46px;
   height: 46px;
   flex: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-leaf);
   background: var(--tone-soft);
   color: var(--tone-text);
 }
@@ -50,7 +50,7 @@
   font-family: var(--font-serif);
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .category-card:hover .category-card__name {

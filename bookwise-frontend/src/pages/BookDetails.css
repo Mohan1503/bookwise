@@ -40,7 +40,7 @@
 }
 
 .details__back:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .details__layout {
@@ -92,7 +92,7 @@
   margin-top: 26px;
   font-size: 1.04rem;
   line-height: 1.85;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
 }
 
 .details__facts {
@@ -121,7 +121,7 @@
   margin: 6px 0 0;
   font-size: 0.94rem;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .details__buy {
@@ -134,7 +134,7 @@
   font-family: var(--font-serif);
   font-size: 2rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .details__actions {

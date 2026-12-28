@@ -58,6 +58,8 @@ class StoryCollectionDetail(BaseModel):
 class StoryContent(BaseModel):
     book_id: UUID
     book_title: str
+    book_slug: str
+    shelf: str
     position: int
     title: str
     reading_minutes: int

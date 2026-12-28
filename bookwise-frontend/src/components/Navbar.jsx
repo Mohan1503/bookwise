@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import useTheme from '../hooks/useTheme';
+import BrandMark from './BrandMark';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -53,17 +54,7 @@ export default function Navbar() {
       <div className="navbar__inner container">
         <Link to="/" className="navbar__brand" onClick={() => setIsMenuOpen(false)}>
           <span className="navbar__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
-              <path
-                d="M6 6.5h7.5c2.2 0 3.5 1.3 3.5 3.2V25c0-1.6-1.3-2.6-3.5-2.6H6V6.5Z"
-                fill="currentColor"
-                opacity="0.85"
-              />
-              <path
-                d="M26 6.5h-7.5c-2.2 0-3.5 1.3-3.5 3.2V25c0-1.6 1.3-2.6 3.5-2.6H26V6.5Z"
-                fill="currentColor"
-              />
-            </svg>
+            <BrandMark />
           </span>
           <span className="navbar__brand-text">
             Book<strong>oleaf</strong>

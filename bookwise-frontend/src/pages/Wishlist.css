@@ -1,8 +1,8 @@
 .page-head {
   padding-block: 48px 28px;
   background:
-    radial-gradient(circle at 82% 8%, rgba(61, 78, 216, 0.09), transparent 46%),
-    linear-gradient(180deg, var(--page-top) 0%, var(--ivory) 100%);
+    radial-gradient(circle at 82% 8%, rgba(31, 107, 69, 0.09), transparent 46%),
+    linear-gradient(180deg, var(--page-top) 0%, var(--paper) 100%);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .wishlist-item__title a:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .wishlist-item__author {
@@ -83,7 +83,7 @@
 .wishlist-item__price {
   font-size: 1.02rem;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .wishlist-item__actions {

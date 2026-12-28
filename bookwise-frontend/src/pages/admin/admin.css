@@ -47,14 +47,14 @@
 }
 
 .admin-back:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .admin-layout code {
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--ivory-deep);
-  color: var(--navy-soft);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
   font-size: 0.82em;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .admin-stat--link:hover {
-  border-color: var(--indigo);
+  border-color: var(--leaf);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -125,8 +125,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: var(--indigo-soft);
-  color: var(--indigo);
+  background: var(--leaf-soft);
+  color: var(--leaf);
 }
 
 .admin-stat__value {
@@ -196,7 +196,7 @@
 }
 
 .admin-empty h3 {
-  color: var(--navy);
+  color: var(--ink);
   font-size: 1.05rem;
 }
 
@@ -240,7 +240,7 @@
 
 .admin-table tbody tr:hover,
 .admin-table tbody tr.is-selected {
-  background: var(--indigo-softer);
+  background: var(--leaf-softer);
 }
 
 .admin-table td small {
@@ -270,7 +270,7 @@
 }
 
 .admin-book-cell:hover strong {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .admin-thumb {
@@ -308,8 +308,8 @@
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--ivory-deep);
-  color: var(--navy-soft);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
@@ -357,8 +357,8 @@
 }
 
 .admin-search:focus-within {
-  border-color: var(--indigo);
-  box-shadow: 0 0 0 3px rgba(61, 78, 216, 0.14);
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px rgba(31, 107, 69, 0.14);
 }
 
 .admin-search input {
@@ -367,7 +367,7 @@
   padding: 7px 0;
   border: 0;
   background: transparent;
-  color: var(--navy);
+  color: var(--ink);
   outline: none;
 }
 
@@ -382,7 +382,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-md);
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
 }
 
 .admin-tab {
@@ -390,18 +390,18 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--navy-soft);
+  color: var(--ink-soft);
   font-size: 0.86rem;
   font-weight: 600;
 }
 
 .admin-tab:hover {
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .admin-tab.is-active {
   background: var(--surface);
-  color: var(--indigo-deep);
+  color: var(--leaf-deep);
   box-shadow: var(--shadow-xs);
 }
 
@@ -452,7 +452,7 @@
   float: left;
   width: 100%;
   margin-bottom: 4px;
-  color: var(--navy);
+  color: var(--ink);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -533,14 +533,14 @@ select.input {
   padding: 10px 6px 10px 12px;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-md);
-  color: var(--indigo);
+  color: var(--leaf);
 }
 
 .admin-file__meta {
   display: grid;
   flex: 1;
   min-width: 0;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .admin-file__meta strong {
@@ -570,8 +570,8 @@ select.input {
   gap: 4px;
   padding: 4px 6px 4px 12px;
   border-radius: var(--radius-pill);
-  background: var(--indigo-soft);
-  color: var(--indigo-deep);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -586,7 +586,7 @@ select.input {
 }
 
 .picker__chip button:hover {
-  background: var(--indigo-soft);
+  background: var(--leaf-soft);
 }
 
 .picker__box {
@@ -597,7 +597,7 @@ select.input {
 }
 
 .picker__box:focus-within {
-  border-color: var(--indigo);
+  border-color: var(--leaf);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
@@ -616,7 +616,7 @@ select.input {
   padding: 10px 0;
   border: 0;
   background: transparent;
-  color: var(--navy);
+  color: var(--ink);
   outline: none;
 }
 
@@ -636,14 +636,14 @@ select.input {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--navy);
+  color: var(--ink);
   font-size: 0.9rem;
   text-align: left;
 }
 
 .picker__option:hover,
 .picker__option:focus-visible {
-  background: var(--indigo-softer);
+  background: var(--leaf-softer);
   outline: none;
 }
 
@@ -660,8 +660,8 @@ select.input {
 }
 
 .picker__option.is-selected .picker__check {
-  border-color: var(--indigo-solid);
-  background: var(--indigo-solid);
+  border-color: var(--leaf-solid);
+  background: var(--leaf-solid);
 }
 
 .picker__empty {
@@ -678,15 +678,15 @@ select.input {
   padding: 10px 12px;
   border: 0;
   border-top: 1px solid var(--border-soft);
-  background: var(--indigo-softer);
-  color: var(--indigo-deep);
+  background: var(--leaf-softer);
+  color: var(--leaf-deep);
   font-size: 0.88rem;
   font-weight: 600;
   text-align: left;
 }
 
 .picker__create:hover:not(:disabled) {
-  background: var(--indigo-soft);
+  background: var(--leaf-soft);
 }
 
 /* Entity manager --------------------------------------------------------- */
@@ -803,7 +803,7 @@ select.input {
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: var(--indigo-deep);
+  color: var(--leaf-deep);
 }
 
 /* Chat preview panel in the book editor */
@@ -825,7 +825,7 @@ select.input {
 
 .admin-ai-preview__question {
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .admin-ai-preview__answer {
@@ -871,7 +871,7 @@ select.input {
 
 .admin-bg-card__image {
   aspect-ratio: 16 / 9;
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
 }
 
 .admin-bg-card__image img,
@@ -937,7 +937,7 @@ select.input {
   overflow: hidden;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-md);
-  background: var(--ivory-deep);
+  background: var(--paper-deep);
 }
 
 .admin-bg-preview .admin-bg-card__placeholder {
@@ -1006,7 +1006,7 @@ select.input {
   max-width: 34px;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: var(--indigo);
+  background: var(--leaf);
 }
 
 .usage__count,
