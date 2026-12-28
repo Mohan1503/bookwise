@@ -189,3 +189,94 @@
     margin-left: 0;
   }
 }
+
+.explore__group {
+  margin-bottom: 20px;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.grid + .explore__group {
+  margin-top: 56px;
+  margin-bottom: 6px;
+}
+
+.explore__group-note {
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+
+/* Kinds of book: novels, stories, self motivation... */
+.explore__types {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.explore__type {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.explore__type:hover {
+  border-color: var(--leaf);
+}
+
+.explore__type[aria-pressed='true'] {
+  border-color: var(--leaf);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
+}
+
+.explore__type-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.explore__shelf + .explore__shelf {
+  margin-top: 64px;
+}
+
+.explore__shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.explore__shelf-head .explore__group {
+  margin-bottom: 4px;
+}
+
+.explore__shelf-head .explore__group-note {
+  margin-bottom: 0;
+}
+
+.explore__shelf-head .btn {
+  flex: none;
+}
+
+@media (max-width: 900px) {
+  /* One row that scrolls sideways, to the edge of the screen. */
+  .explore__types {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

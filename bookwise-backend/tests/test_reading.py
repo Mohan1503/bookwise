@@ -101,3 +101,24 @@ def test_catalogue_can_be_filtered_to_readable_books(admin, local_uploads):
     assert readable["total"] == 1
     assert readable["items"][0]["slug"] == "with-a-pdf"
     assert readable["items"][0]["files"][0]["format"] == "pdf"
+
+
+def test_books_that_can_be_read_come_first(admin, local_uploads):
+    client, _, headers, _ = admin
+    category = create_admin_item(client, headers, "categories", name="Classics", slug="classics")["id"]
+    readable_id, _ = _publish_with_pdf(client, headers, "can-read")
+    changes = {"category_ids": [category], "rating": 1, "featured": True}
+    assert client.put(f"{API}/admin/books/{readable_id}", headers=headers, json=changes).status_code == 200
+    ids = []
+    for slug in ("a-better-rated", "b-better-rated"):
+        ids.append(create_admin_item(
+            client, headers, "books", title=slug, slug=slug, category_ids=[category], rating=5, featured=True
+        )["id"])
+        client.post(f"{API}/admin/books/{ids[-1]}/publish", headers=headers)
+
+    for sort in ("newest", "oldest", "title", "rating", "popular"):
+        assert client.get(f"{API}/books?sort={sort}").json()["items"][0]["slug"] == "can-read", sort
+    assert client.get(f"{API}/books/featured").json()[0]["slug"] == "can-read"
+    assert client.get(f"{API}/books/{ids[0]}/related").json()[0]["slug"] == "can-read"
+    # The admin list keeps the plain order.
+    assert client.get(f"{API}/admin/books?sort=rating", headers=headers).json()["items"][-1]["slug"] == "can-read"

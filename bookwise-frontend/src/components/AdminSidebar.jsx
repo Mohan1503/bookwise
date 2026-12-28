@@ -66,7 +66,7 @@ export default function AdminSidebar({ onNavigate }) {
 
       <div className="admin-sidebar__footer">
         <a href="/" className="admin-sidebar__link" target="_blank" rel="noreferrer">
-          <ExternalLink size={18} aria-hidden="true" /> View store
+          <ExternalLink size={18} aria-hidden="true" /> View library
         </a>
         <button type="button" className="admin-sidebar__link" onClick={handleLogout}>
           <LogOut size={18} aria-hidden="true" /> Log out

@@ -3,7 +3,7 @@ import { Cloud, Database, Library, Server, ShieldCheck } from 'lucide-react';
 import './About.css';
 
 const STACK = [
-  { icon: Library, title: 'React frontend', text: 'React 19 and Vite, with React Router for every page of the store and admin.' },
+  { icon: Library, title: 'React frontend', text: 'React 19 and Vite, with React Router for every page of the library and admin.' },
   { icon: Server, title: 'FastAPI backend', text: 'A versioned REST API (/api/v1) with SQLAlchemy models and Alembic migrations.' },
   { icon: Database, title: 'PostgreSQL', text: 'Books, authors, categories, users, wishlists and reading progress live in Postgres.' },
   { icon: Cloud, title: 'File storage', text: 'Covers and book PDFs are stored locally or in a private Filebase (S3) bucket.' },

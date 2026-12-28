@@ -15,7 +15,7 @@ import {
 
 const SITE_URL = 'https://bookoleaf.vercel.app';
 const ATTEMPTS = 5; // a sleeping API takes up to a minute to wake
-const PRIVATE_PATHS = ['/admin', '/cart', '/wishlist', '/profile', '/login', '/signup', '/read/'];
+const PRIVATE_PATHS = ['/admin', '/wishlist', '/profile', '/login', '/signup', '/read/'];
 
 const escape = (text) => String(text ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

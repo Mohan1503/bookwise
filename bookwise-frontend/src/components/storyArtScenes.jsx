@@ -1,4 +1,4 @@
-// Cover drawings for Bookoleaf's own story collections, keyed by book slug.
+// Cover drawings for Bookoleaf's own story collections (and novels without a published cover), by book slug.
 // Each scene is drawn inside the window of StoryArt.jsx: about x 46-254, y 160-392.
 
 const stars = (points, fill = '#ffe9b8') => points.map(([x, y, r = 1.4]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={fill} />);
@@ -35,6 +35,39 @@ const wheat = (x, y, height, lean) => (
 );
 
 export const STORY_ART = {
+  // The poison tree growing in the courtyard of Nagendra's house.
+  'the-poison-tree': {
+    base: '#3b2352', deep: '#1b0f2c', accent: '#e9b65a', sky: ['#f3a76b', '#8c3f6b'],
+    lines: ['The', 'Poison Tree'],
+    scene: (
+      <>
+        <circle cx="206" cy="232" r="21" fill="#ffe3b0" />
+        <g fill="#5a2a55">
+          <rect x="40" y="318" width="70" height="60" /><rect x="196" y="318" width="70" height="60" />
+          <path d="M40 318h74v-7H40ZM192 318h74v-7h-74Z" />
+        </g>
+        <g fill="#f8c25c">
+          <path d="M58 360v-20q7-10 14 0v20ZM84 360v-20q7-10 14 0v20ZM208 360v-20q7-10 14 0v20ZM234 360v-20q7-10 14 0v20Z" />
+        </g>
+        <path d="M40 368Q150 346 260 368V400H40Z" fill="#2a1436" />
+        <g fill="none" stroke="#1d0f22" strokeLinecap="round">
+          <path d="M150 372Q142 334 152 298" strokeWidth="14" />
+          <path d="M150 326Q122 306 100 296M152 316Q180 298 204 292M152 302Q136 272 118 252M153 300Q164 268 184 250M152 300Q152 264 150 236" strokeWidth="6" />
+          <path d="M146 368Q128 372 112 382M154 368Q172 372 190 382" strokeWidth="5" />
+        </g>
+        <g fill="#2f6b4a">
+          {[[100, 290, 24], [120, 252, 26], [150, 234, 28], [184, 250, 26], [204, 288, 23], [150, 270, 26], [126, 280, 20], [178, 278, 20]].map(([x, y, r]) => (
+            <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={r} ry={r * 0.72} />
+          ))}
+        </g>
+        {blossoms([[94, 284], [118, 246], [146, 226], [178, 240], [206, 282], [158, 262], [130, 274], [184, 272]], '#e2466b', '#ffe08a', 7)}
+        <g fill="#b0182f">
+          {[[106, 304], [136, 252], [168, 246], [198, 302], [150, 286], [122, 294]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" />)}
+        </g>
+      </>
+    ),
+  },
+
   // The monkey who crossed the river on the crocodile's back.
   'jataka-tales': {
     base: '#12706a', deep: '#0a3f44', accent: '#f6c453', sky: ['#ffd98a', '#f59e5b'],

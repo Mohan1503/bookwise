@@ -15,7 +15,7 @@ import { getAdminSettings, getAdminStats } from '../../services/api';
 import AdminCover from '../../components/admin/AdminCover';
 import UsageAnalytics from '../../components/admin/UsageAnalytics';
 import StatusPill from '../../components/admin/StatusPill';
-import { formatDate, formatPrice } from '../../utils/admin';
+import { formatDate } from '../../utils/admin';
 
 const CARDS = [
   { key: 'books', label: 'Total books', icon: BookOpen, to: '/admin/books' },
@@ -90,7 +90,7 @@ export default function AdminDashboard() {
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
-                <tr><th>Book</th><th>Status</th><th>Price</th><th>Added</th></tr>
+                <tr><th>Book</th><th>Status</th><th>Added</th></tr>
               </thead>
               <tbody>
                 {(data?.recent_books ?? []).map((book) => (
@@ -105,7 +105,6 @@ export default function AdminDashboard() {
                       </Link>
                     </td>
                     <td><StatusPill book={book} /></td>
-                    <td>{formatPrice(book.price)}</td>
                     <td>{formatDate(book.created_at)}</td>
                   </tr>
                 ))}

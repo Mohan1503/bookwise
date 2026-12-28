@@ -72,7 +72,7 @@ export default function Login({ adminOnly = false }) {
         <p className="auth-card__subtitle">
           {adminOnly
             ? 'Sign in with your Bookoleaf superadmin account to manage the catalogue.'
-            : 'Sign in to reach your wishlist, cart and AI Reader session.'}
+            : 'Sign in to reach your books, wishlist and AI Reader.'}
         </p>
       </header>
 

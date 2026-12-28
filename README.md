@@ -17,6 +17,7 @@ questions that are answered **from the book's own text, with page references**.
   the pages they came from.
 - **Study help in the reader:** explain or translate a selected sentence into Telugu,
   summarise a chapter, or take a quiz on it.
+- **Famous novels:** 20 public-domain classics, from Sherlock Holmes to Dracula, set as clean pages with a chapter list.
 - **Stories from India:** 10 collections with 255 public-domain stories to read or listen to, with pages that turn like paper.
 - **Kids mode:** stories as picture cards with large text, reading aloud and a star at the end.
 - **Reading habit:** a daily streak, an activity calendar and a yearly goal.
@@ -26,7 +27,8 @@ questions that are answered **from the book's own text, with page references**.
 - **Admin portal:** a protected area to manage books, covers, PDFs, authors,
   categories and reading backgrounds.
 
-The cart and checkout are a demo: no payment is taken.
+Everything is free. Books that can't be read here are listed as recommendations, with links
+to find a copy in a library or bookshop.
 
 | Reader | Stories |
 |---|---|
@@ -131,7 +133,7 @@ every database migration to a new PostgreSQL database.
 
 ```text
 bookwise-backend/    API, AI search, database models, migrations and tests
-bookwise-frontend/   React app: store, readers, profile and admin portal
+bookwise-frontend/   React app: library, readers, profile and admin portal
 docs/screenshots/    Images used in this README
 ```
 

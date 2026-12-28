@@ -15,7 +15,7 @@ export const ADMIN_ENTITIES = {
   categories: {
     singular: 'category',
     plural: 'Categories',
-    lead: 'Collections readers browse in the store. Deleting a category unlinks its books; the books stay.',
+    lead: 'Collections readers browse in the library. Deleting a category unlinks its books; the books stay.',
     fields: [
       { name: 'description', label: 'Description', type: 'textarea', maxLength: 1000 },
     ],

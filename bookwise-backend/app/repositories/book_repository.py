@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.author import Author
@@ -11,6 +11,15 @@ from app.models.book_file import BookFile
 from app.models.category import Category
 from app.models.reading_progress import ReadingProgress
 from app.models.wishlist import Wishlist
+
+
+def has_reading_copy():
+    """Books with an active PDF the in-app reader can open."""
+    return Book.book_files.any(BookFile.is_active.is_(True) & (func.lower(BookFile.format) == "pdf"))
+
+
+def readable_first():
+    return case((has_reading_copy(), 0), else_=1)
 
 
 class BookRepository:
@@ -53,12 +62,8 @@ class BookRepository:
             count_stmt = count_stmt.where(Book.status == status)
 
         if readable:
-            # Books with an active PDF the in-app reader can open.
-            readable_filter = Book.book_files.any(
-                BookFile.is_active.is_(True) & (func.lower(BookFile.format) == "pdf")
-            )
-            stmt = stmt.where(readable_filter)
-            count_stmt = count_stmt.where(readable_filter)
+            stmt = stmt.where(has_reading_copy())
+            count_stmt = count_stmt.where(has_reading_copy())
 
         if search:
             search_term = f"%{search}%"
@@ -86,6 +91,10 @@ class BookRepository:
             stmt = stmt.where(category_filter)
             count_stmt = count_stmt.where(category_filter)
 
+        if public_only:
+            # Readers see the books they can open before the ones that are only recommended.
+            stmt = stmt.order_by(readable_first())
+
         if sort == "title":
             stmt = stmt.order_by(Book.title.asc())
         elif sort == "rating":
@@ -108,7 +117,7 @@ class BookRepository:
         return items, total
 
     def related(self, book: Book, limit: int) -> list[Book]:
-        """Other published books, those sharing the most categories first, then the best rated."""
+        """Other published books: those sharing a category first, with the readable ones leading."""
         shared = (
             select(func.count(BookCategory.category_id))
             .where(
@@ -122,7 +131,7 @@ class BookRepository:
             select(Book)
             .options(selectinload(Book.authors), selectinload(Book.categories), selectinload(Book.book_files))
             .where(Book.id != book.id, Book.visibility == "PUBLIC", Book.status == "PUBLISHED")
-            .order_by(shared.desc(), Book.rating.desc(), Book.created_at.desc())
+            .order_by(case((shared > 0, 0), else_=1), readable_first(), shared.desc(), Book.rating.desc(), Book.created_at.desc())
             .limit(limit)
         )
         return list(self.db.execute(stmt).scalars().all())
@@ -145,7 +154,7 @@ class BookRepository:
         return items, total
 
     def get_featured_books(self, limit: int = 10) -> list[Book]:
-        stmt = select(Book).options(selectinload(Book.authors), selectinload(Book.categories), selectinload(Book.book_files)).where(Book.visibility == "PUBLIC").where(Book.status == "PUBLISHED").where(Book.featured.is_(True)).order_by(Book.rating.desc(), Book.created_at.desc()).limit(limit)
+        stmt = select(Book).options(selectinload(Book.authors), selectinload(Book.categories), selectinload(Book.book_files)).where(Book.visibility == "PUBLIC").where(Book.status == "PUBLISHED").where(Book.featured.is_(True)).order_by(readable_first(), Book.rating.desc(), Book.created_at.desc()).limit(limit)
         return self.db.execute(stmt).scalars().all()
 
     def get_recent_books(self, limit: int = 10) -> list[Book]:

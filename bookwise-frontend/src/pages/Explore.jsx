@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowDownUp, BookOpen, Check, Sparkles } from 'lucide-react';
+import { ArrowDownUp, BookOpen, Sparkles } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import SearchBar from '../components/SearchBar';
 import useApiData from '../hooks/useApiData';
-import { listCategories, searchBooks } from '../services/api';
+import { listCategories, readableFile, searchBooks } from '../services/api';
 import { ALL_CATEGORY } from '../data/categories';
+import { SHELVES, shelfOf } from '../data/shelves';
 import './Explore.css';
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 100;
+const SHELF_PREVIEW = 8; // books shown per kind before "See all"
 const SORTS = [
   { value: 'newest', label: 'Newest' },
   { value: 'popular', label: 'Most popular' },
@@ -30,6 +32,7 @@ export default function Explore() {
   const requestedCategory = searchParams.get('category') ?? ALL_CATEGORY;
   const category = categories.data && !categoryNames.includes(requestedCategory) ? ALL_CATEGORY : requestedCategory;
   const readableOnly = searchParams.get('readable') === '1';
+  const shelf = SHELVES.find((item) => item.id === searchParams.get('type'));
 
   // The search box updates the URL after a short pause rather than on every key.
   const [searchText, setSearchText] = useState(query);
@@ -44,7 +47,6 @@ export default function Explore() {
   const [pageRequest, setPageRequest] = useState({ filterKey, page: 1 });
   const page = pageRequest.filterKey === filterKey ? pageRequest.page : 1;
   const [results, setResults] = useState({ filterKey: null, page: 0, items: [], total: 0, error: '' });
-  const [notice, setNotice] = useState('');
 
   function updateParams(changes) {
     const next = new URLSearchParams(searchParams);
@@ -85,18 +87,24 @@ export default function Explore() {
 
   const current = results.filterKey === filterKey;
   const items = current ? results.items : [];
+  const shelves = SHELVES.map((item) => ({ ...item, books: items.filter((book) => shelfOf(book) === item.id) }));
+  const shown = shelf ? shelves.find((item) => item.id === shelf.id).books : items;
+  // The API lists books that can be read here first, then the ones we only recommend.
+  const readable = shown.filter(readableFile);
+  const recommended = shown.filter((book) => !readableFile(book));
+  const total = shelf ? shown.length : results.total;
   const loading = !current || results.page !== page;
   const hasMore = current && items.length < results.total;
-  const isFiltering = Boolean(query) || category !== ALL_CATEGORY || readableOnly;
+  const isFiltering = Boolean(query) || category !== ALL_CATEGORY || readableOnly || Boolean(shelf);
+
+  function openShelf(id) {
+    updateParams({ type: id });
+    window.scrollTo({ top: 0 });
+  }
 
   function clearFilters() {
     setSearchText('');
-    updateParams({ q: '', category: '', readable: '' });
-  }
-
-  function handleAdded(book) {
-    setNotice(`“${book.title}” added to your cart.`);
-    window.setTimeout(() => setNotice(''), 2600);
+    updateParams({ q: '', category: '', readable: '', type: '' });
   }
 
   return (
@@ -106,10 +114,10 @@ export default function Explore() {
           <div>
             <span className="eyebrow">Explore books</span>
             <h1 className="explore__title">
-              {category !== ALL_CATEGORY ? category : readableOnly ? 'Read online' : 'The whole catalogue'}
+              {shelf ? shelf.name : category !== ALL_CATEGORY ? category : readableOnly ? 'Free to read' : 'The whole library'}
             </h1>
             <p className="explore__subtitle">
-              {categories.data
+              {shelf ? shelf.note : categories.data
                 ? `Search ${current ? results.total : '…'} ${category !== ALL_CATEGORY ? `${category.toLowerCase()} ` : ''}books by title, author or category, or narrow down with the filters below.`
                 : 'Search by title, author or category, or narrow down with the filters below.'}
             </p>
@@ -129,6 +137,23 @@ export default function Explore() {
 
       <section className="section section--tight">
         <div className="container">
+          <div className="explore__types" role="group" aria-label="Kind of book">
+            <button type="button" className="explore__type" aria-pressed={!shelf} onClick={() => updateParams({ type: '' })}>
+              All books
+            </button>
+            {shelves.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="explore__type"
+                aria-pressed={shelf?.id === item.id}
+                onClick={() => updateParams({ type: item.id })}
+              >
+                {item.name}
+                {current && !hasMore ? <span className="explore__type-count">{item.books.length}</span> : null}
+              </button>
+            ))}
+          </div>
           <div className="explore__toolbar panel">
             <SearchBar
               value={searchText}
@@ -139,7 +164,7 @@ export default function Explore() {
             />
             <div className="explore__toolbar-foot">
               <p className="explore__count" role="status">
-                {current ? `${results.total} ${results.total === 1 ? 'book' : 'books'} found` : 'Searching…'}
+                {current ? `${total} ${total === 1 ? 'book' : 'books'} found` : 'Searching…'}
                 {isFiltering ? (
                   <button type="button" className="text-link explore__clear" onClick={clearFilters}>
                     Clear filters
@@ -153,7 +178,7 @@ export default function Explore() {
                   onChange={(event) => updateParams({ readable: event.target.checked ? '1' : '' })}
                 />
                 <BookOpen size={15} aria-hidden="true" />
-                Available to read online
+                Only books I can read here
               </label>
               <label className="explore__sort">
                 <ArrowDownUp size={15} aria-hidden="true" />
@@ -174,19 +199,58 @@ export default function Explore() {
               <h2 className="empty-state__title">Could not load the catalogue</h2>
               <p className="empty-state__text">{results.error}</p>
             </div>
-          ) : current && items.length === 0 ? (
+          ) : current && shown.length === 0 && !hasMore ? (
             <div className="empty-state">
               <span className="empty-state__icon" aria-hidden="true"><BookOpen size={28} /></span>
               <h2 className="empty-state__title">No books match your search</h2>
               <p className="empty-state__text">Try a different keyword or category, or clear the filters to see everything.</p>
               <button type="button" className="btn btn--primary" onClick={clearFilters}>Clear filters</button>
             </div>
+          ) : items.length && !shelf ? (
+            <div aria-busy={loading}>
+              {shelves.filter((item) => item.books.length).map((item) => (
+                <section className="explore__shelf" key={item.id} aria-labelledby={`shelf-${item.id}`}>
+                  <div className="explore__shelf-head">
+                    <div>
+                      <h2 className="explore__group" id={`shelf-${item.id}`}>{item.name}</h2>
+                      <p className="explore__group-note">{item.note}</p>
+                    </div>
+                    {item.books.length > SHELF_PREVIEW ? (
+                      <button type="button" className="btn btn--secondary" onClick={() => openShelf(item.id)}>
+                        See all {item.books.length}<span className="sr-only"> {item.name.toLowerCase()}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="grid grid--books">
+                    {item.books.slice(0, SHELF_PREVIEW).map((book) => <BookCard key={book.id} book={book} />)}
+                  </div>
+                </section>
+              ))}
+            </div>
           ) : (
-            <div className={`grid grid--books${loading && !items.length ? ' explore__grid--loading' : ''}`} aria-busy={loading}>
-              {items.map((book) => <BookCard key={book.id} book={book} onAdded={handleAdded} />)}
-              {loading && !items.length
-                ? Array.from({ length: 8 }).map((_, index) => <div className="explore__skeleton" key={index} aria-hidden="true" />)
-                : null}
+            <div aria-busy={loading}>
+              {readable.length || !items.length ? (
+                <>
+                  {recommended.length ? <h2 className="explore__group">Free to read</h2> : null}
+                  <div className={`grid grid--books${loading && !items.length ? ' explore__grid--loading' : ''}`}>
+                    {readable.map((book) => <BookCard key={book.id} book={book} />)}
+                    {loading && !items.length
+                      ? Array.from({ length: 8 }).map((_, index) => <div className="explore__skeleton" key={index} aria-hidden="true" />)
+                      : null}
+                  </div>
+                </>
+              ) : null}
+              {recommended.length ? (
+                <>
+                  <h2 className="explore__group">Recommended books</h2>
+                  <p className="explore__group-note">
+                    We can’t offer these here, but they’re worth finding in a library or bookshop.
+                  </p>
+                  <div className="grid grid--books">
+                    {recommended.map((book) => <BookCard key={book.id} book={book} />)}
+                  </div>
+                </>
+              ) : null}
             </div>
           )}
 
@@ -204,13 +268,6 @@ export default function Explore() {
           ) : null}
         </div>
       </section>
-
-      {notice ? (
-        <div className="toast" role="status" aria-live="polite">
-          <Check size={16} aria-hidden="true" />
-          {notice}
-        </div>
-      ) : null}
     </div>
   );
 }

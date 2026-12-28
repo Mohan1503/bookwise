@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
-import { useCart } from '../context/CartContext';
 import ReadingGoals from '../components/ReadingGoals';
 import { listReadingProgress } from '../services/api';
 import './Profile.css';
@@ -21,7 +20,6 @@ import './Profile.css';
 export default function Profile() {
   const { user, updateProfile, logout } = useAuth();
   const { wishlistItems } = useWishlist();
-  const { cartCount } = useCart();
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -238,14 +236,6 @@ export default function Profile() {
                     <Link to="/wishlist">
                       {wishlistItems.length}{' '}
                       {wishlistItems.length === 1 ? 'book' : 'books'}
-                    </Link>
-                  </strong>
-                </li>
-                <li>
-                  <span>In cart</span>
-                  <strong>
-                    <Link to="/cart">
-                      {cartCount} {cartCount === 1 ? 'item' : 'items'}
                     </Link>
                   </strong>
                 </li>

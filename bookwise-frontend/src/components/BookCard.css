@@ -106,16 +106,13 @@
   padding-top: 6px;
 }
 
-.book-card__price {
-  font-size: 1.06rem;
-  font-weight: 700;
-  color: var(--ink);
+.book-card__footer .btn {
+  flex: 1;
+  justify-content: center;
 }
 
-.book-card__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.book-card__footer .icon-btn {
+  flex: none;
 }
 
 .icon-btn {
@@ -154,10 +151,6 @@
 
   .book-card__title {
     font-size: 0.98rem;
-  }
-
-  .book-card__price {
-    font-size: 0.95rem;
   }
 }
 

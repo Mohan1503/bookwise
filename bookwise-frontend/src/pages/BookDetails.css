@@ -130,9 +130,9 @@
   border-top: 1px solid var(--border-soft);
 }
 
-.details__price {
+.details__access {
   font-family: var(--font-serif);
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--ink);
 }

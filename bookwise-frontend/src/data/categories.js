@@ -107,6 +107,13 @@ export const categories = [
     tone: '#3f5f9e',
   },
   {
+    id: 'horror',
+    name: 'Horror',
+    description: 'Dark, chilling stories best read with the lights on.',
+    icon: 'Ghost',
+    tone: '#5d4468',
+  },
+  {
     id: 'indian-literature',
     name: 'Indian Literature',
     description: 'Novels, stories and memoirs by Indian writers.',

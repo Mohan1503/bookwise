@@ -1,8 +1,7 @@
 # Bookoleaf frontend
 
-React + Vite storefront. Public catalogue, account, profile, wishlist, and
-reading-progress data are loaded from the FastAPI backend. The cart and checkout
-remain browser-local demo functionality; the AI Reader answers questions through
+React + Vite library app. Public catalogue, account, profile, wishlist, and
+reading-progress data are loaded from the FastAPI backend. The AI Reader answers questions through
 the backend's RAG endpoints.
 
 ## Run locally

@@ -104,3 +104,9 @@
   font-weight: 600;
   color: var(--leaf);
 }
+
+.continue__placeholder {
+  display: block;
+  height: 157px;
+  border-radius: var(--radius-lg);
+}

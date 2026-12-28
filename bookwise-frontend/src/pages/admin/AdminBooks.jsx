@@ -4,7 +4,7 @@ import useApiData from '../../hooks/useApiData';
 import { deleteAdminBook, listAdminBooks, setAdminBookPublished } from '../../services/api';
 import AdminCover from '../../components/admin/AdminCover';
 import StatusPill from '../../components/admin/StatusPill';
-import { BOOK_STATUSES, formatDate, formatPrice } from '../../utils/admin';
+import { BOOK_STATUSES, formatDate } from '../../utils/admin';
 
 const PAGE_SIZE = 20;
 const FILTERS = [{ value: '', label: 'All' }, ...BOOK_STATUSES];
@@ -42,7 +42,7 @@ export default function AdminBooks() {
     const publish = book.status !== 'PUBLISHED';
     try {
       await setAdminBookPublished(book.id, publish);
-      notify(publish ? `“${book.title}” is now live in the store.` : `“${book.title}” moved back to drafts.`);
+      notify(publish ? `“${book.title}” is now live in the library.` : `“${book.title}” moved back to drafts.`);
       books.reload();
     } catch (error) {
       notify(error.message, 'error');
@@ -128,7 +128,6 @@ export default function AdminBooks() {
                   <th>Book</th>
                   <th>Categories</th>
                   <th>Status</th>
-                  <th className="num">Price</th>
                   <th>Updated</th>
                   <th><span className="sr-only">Actions</span></th>
                 </tr>
@@ -147,7 +146,6 @@ export default function AdminBooks() {
                     </td>
                     <td>{book.categories.map((category) => category.name).join(', ') || <span className="muted">—</span>}</td>
                     <td><StatusPill book={book} /></td>
-                    <td className="num">{formatPrice(book.price)}</td>
                     <td>{formatDate(book.updated_at)}</td>
                     <td>
                       <div className="admin-row-actions">

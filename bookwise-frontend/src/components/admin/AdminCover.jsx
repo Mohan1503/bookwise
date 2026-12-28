@@ -31,7 +31,7 @@ export default function AdminCover({ book, className = '' }) {
   }, [bookId, path]);
 
   if (!book) return null;
-  // No uploaded cover: show what the store shows (the ISBN cover, else a placeholder).
+  // No uploaded cover: show what the library shows (the ISBN cover, else a placeholder).
   if (!path) return <BookCover book={book} className={className} />;
   const url = loaded.path === path ? loaded.url : '';
   if (!url) return <BookCover book={{ ...book, cover: '' }} className={className} />;

@@ -30,5 +30,3 @@ export function formatDate(value) {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-// Admin pages share the store's rupee formatting.
-export { formatPrice } from './currency';

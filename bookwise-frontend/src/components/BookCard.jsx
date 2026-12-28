@@ -1,27 +1,19 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Heart, ShoppingBag, Star } from 'lucide-react';
+import { BookOpen, Heart, Star } from 'lucide-react';
 import BookCover from './BookCover';
-import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
-import { readableFile } from '../services/api';
-import { formatPrice } from '../utils/currency';
+import { readPath } from '../utils/openBook';
 import './BookCard.css';
 
 /**
- * Catalogue card used on the storefront, landing page, wishlist and related
+ * Catalogue card used on Explore, landing page, wishlist and related
  * book rails.
  */
-export default function BookCard({ book, onAdded }) {
-  const { addToCart, isInCart } = useCart();
+export default function BookCard({ book }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const saved = isInWishlist(book.id);
-  const inCart = isInCart(book.id);
-
-  function handleAddToCart() {
-    addToCart(book.id);
-    onAdded?.(book);
-  }
+  const readTo = readPath(book);
 
   function handleWishlist() {
     toggleWishlist(book.id);
@@ -36,9 +28,9 @@ export default function BookCard({ book, onAdded }) {
       >
         <BookCover book={book} />
         <span className="book-card__category">{book.category}</span>
-        {readableFile(book) ? (
+        {readTo ? (
           <span className="book-card__readable">
-            <BookOpen size={13} aria-hidden="true" /> Read online
+            <BookOpen size={13} aria-hidden="true" /> Free to read
           </span>
         ) : null}
       </Link>
@@ -57,9 +49,6 @@ export default function BookCard({ book, onAdded }) {
         </h3>
 
         <div className="book-card__footer">
-          <span className="book-card__price">{book.price > 0 ? formatPrice(book.price) : 'Free'}</span>
-
-          <div className="book-card__actions">
             <button
               type="button"
               className="icon-btn"
@@ -73,19 +62,11 @@ export default function BookCard({ book, onAdded }) {
               <Heart size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
 
-            {book.price > 0 ? (
-              <button
-                type="button"
-                className="btn btn--primary btn--sm"
-                onClick={handleAddToCart}
-              >
-                <ShoppingBag size={15} aria-hidden="true" />
-                {inCart ? 'In cart' : 'Add'}
-              </button>
+            {readTo ? (
+              <Link to={readTo} className="btn btn--primary btn--sm" aria-label={`Read ${book.title}`}>Read now</Link>
             ) : (
-              <Link to={`/books/${book.id}`} className="btn btn--secondary btn--sm">Read free</Link>
+              <Link to={`/books/${book.id}`} className="btn btn--secondary btn--sm" aria-label={`Find a copy of ${book.title}`}>Find a copy</Link>
             )}
-          </div>
         </div>
       </div>
     </article>

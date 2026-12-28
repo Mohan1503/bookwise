@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   MessageSquare,
   Search,
-  ShoppingBag,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -23,7 +22,7 @@ import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Sk
 import { useAuth } from '../context/AuthContext';
 import { categories as categoryMetadata } from '../data/categories';
 import useApiData from '../hooks/useApiData';
-import { getFeaturedBooks, listAuthors, listCategories, searchBooks } from '../services/api';
+import { listAuthors, listCategories, readableFile, searchBooks } from '../services/api';
 import './Home.css';
 
 const SPOTLIGHT_CATEGORY = 'Indian Literature';
@@ -50,12 +49,6 @@ const FEATURES = [
     text: 'Pick a book and ask for a summary, key ideas or a reading plan. Answers are grounded in the book’s own text, with page references. In the reader it can also explain a passage, translate it into Telugu, or quiz you.',
   },
   {
-    icon: ShoppingBag,
-    title: 'Cart and checkout',
-    text: 'Add books to a cart and walk through checkout. It is a demo: no payment is taken and no order is placed.',
-    badge: 'Demo',
-  },
-  {
     icon: LayoutDashboard,
     title: 'Curated by editors',
     text: 'Every book, author, category and publisher is managed in a secure admin portal, with covers and files.',
@@ -71,10 +64,9 @@ const STEPS = [
 function loadHome() {
   return Promise.all([
     searchBooks({ size: 100, sort: 'rating' }),
-    getFeaturedBooks(),
     listCategories(),
     listAuthors(),
-  ]).then(([catalogue, featured, categories, authors]) => ({ catalogue, featured, categories, authors }));
+  ]).then(([catalogue, categories, authors]) => ({ catalogue, categories, authors }));
 }
 
 export default function Home() {
@@ -95,7 +87,10 @@ export default function Home() {
       }))
       .filter((category) => category.count > 0)
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    const featured = data.featured.slice(0, 4);
+    // Only show off books people can open: the editors' picks first, then the best rated.
+    const readable = books.filter(readableFile);
+    const picks = readable.filter((book) => book.featured);
+    const featured = [...picks, ...readable.filter((book) => !book.featured)].slice(0, 4);
     const averageRating = books.length
       ? books.reduce((total, book) => total + book.rating, 0) / books.length
       : 0;
@@ -104,6 +99,7 @@ export default function Home() {
       authorCount: data.authors.length,
       categories,
       featured,
+      readableCount: readable.length,
       showcase: (featured.length >= 3 ? featured : books).slice(0, 3),
       spotlight: books.filter((book) => book.categories.includes(SPOTLIGHT_CATEGORY)).slice(0, 6),
       averageRating,
@@ -117,7 +113,7 @@ export default function Home() {
   }
 
   const stats = [
-    { value: view?.total, label: 'Books' },
+    { value: view?.readableCount, label: 'Free to read' },
     { value: view?.authorCount, label: 'Authors' },
     { value: view?.categories.length, label: 'Categories' },
     { value: view?.averageRating ? view.averageRating.toFixed(1) : undefined, label: 'Avg. rating', star: true },
@@ -125,6 +121,9 @@ export default function Home() {
 
   return (
     <div className="home">
+      {/* Readers come back to their book first. */}
+      {user ? <ContinueReading key={user.id} /> : null}
+
       {/* -------------------------------------------------------------- Hero */}
       <section className="home-hero">
         <div className="container home-hero__inner">
@@ -184,14 +183,12 @@ export default function Home() {
             {view ? (
               <div className="home-hero__badge">
                 <Sparkles size={16} />
-                <span><strong>{view.total} books</strong> across {view.categories.length} categories</span>
+                <span><strong>{view.readableCount} books</strong> free to read</span>
               </div>
             ) : null}
           </div>
         </div>
       </section>
-
-      {user ? <ContinueReading key={user.id} /> : null}
 
       {home.error ? (
         <div className="container section section--tight">
@@ -274,8 +271,8 @@ export default function Home() {
                 <span className="eyebrow eyebrow--light">Collection spotlight</span>
                 <h2 className="home-spotlight__title">{SPOTLIGHT_CATEGORY}</h2>
                 <p className="home-spotlight__text">
-                  From R.K. Narayan&rsquo;s Malgudi to the myths of the Mahabharata and the memoir of
-                  India&rsquo;s missile man: stories and lives from Indian writers.
+                  From Tagore&rsquo;s poems and stories to the myths of the Mahabharata and R.K. Narayan&rsquo;s
+                  Malgudi: stories and lives from Indian writers.
                 </p>
                 <Link to={`/books?category=${encodeURIComponent(SPOTLIGHT_CATEGORY)}`} className="btn btn--light">
                   Explore the collection <ArrowRight size={16} aria-hidden="true" />
@@ -307,17 +304,14 @@ export default function Home() {
             <div className="section-head__text">
               <span className="eyebrow">What you can do</span>
               <h2 className="section-title">Everything in Bookoleaf</h2>
-              <p className="section-subtitle">The features available today, and which ones are still previews.</p>
+              <p className="section-subtitle">All of it is free with an account.</p>
             </div>
           </div>
           <div className="home-features__grid home-row">
-            {FEATURES.map(({ icon: Icon, title, text, badge }) => (
+            {FEATURES.map(({ icon: Icon, title, text }) => (
               <article className="home-feature" key={title}>
                 <span className="home-feature__icon" aria-hidden="true"><Icon size={22} /></span>
-                <h3 className="home-feature__title">
-                  {title}
-                  {badge ? <span className="home-feature__badge">{badge}</span> : null}
-                </h3>
+                <h3 className="home-feature__title">{title}</h3>
                 <p className="home-feature__text">{text}</p>
               </article>
             ))}
@@ -368,7 +362,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="home-ai__chat" aria-hidden="true">
-              <div className="home-ai__bubble home-ai__bubble--user">Give me a 7-day plan for Atomic Habits.</div>
+              <div className="home-ai__bubble home-ai__bubble--user">Give me a 7-day plan for Pride and Prejudice.</div>
               <div className="home-ai__bubble home-ai__bubble--ai">
                 <span className="home-ai__label"><Sparkles size={13} /> AI Reader</span>
                 Day 1–2: read the opening third and note the core claim.

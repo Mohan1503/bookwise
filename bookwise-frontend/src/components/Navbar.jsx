@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Heart, LogOut, Menu, Moon, ShoppingBag, Sun, User, X } from 'lucide-react';
+import { Heart, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
 import { primaryLinks } from '../data/navigation';
 import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import useTheme from '../hooks/useTheme';
 import BrandMark from './BrandMark';
@@ -13,7 +12,6 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const { isAuthenticated, user, logout } = useAuth();
-  const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { resolvedTheme, toggle: toggleTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
@@ -105,15 +103,6 @@ export default function Navbar() {
             ) : null}
           </NavLink>
 
-          <NavLink
-            to="/cart"
-            className="navbar__icon-btn"
-            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
-          >
-            <ShoppingBag size={19} aria-hidden="true" />
-            {cartCount > 0 ? <span className="navbar__badge">{cartCount}</span> : null}
-          </NavLink>
-
           {isAuthenticated ? (
             <div className="navbar__account">
               <Link to="/profile" className="navbar__avatar" aria-label="Your profile">
@@ -181,13 +170,6 @@ export default function Navbar() {
             onClick={() => setIsMenuOpen(false)}
           >
             Wishlist {wishlistCount > 0 ? `(${wishlistCount})` : ''}
-          </NavLink>
-          <NavLink
-            to="/cart"
-            className="navbar__drawer-link"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Cart {cartCount > 0 ? `(${cartCount})` : ''}
           </NavLink>
           <button type="button" className="navbar__drawer-link" onClick={toggleTheme}>
             {isDark ? 'Light mode' : 'Dark mode'}

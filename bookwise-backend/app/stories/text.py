@@ -105,8 +105,11 @@ def _is_caps_line(text: str) -> bool:
     return bool(letters) and len(text) <= 70 and all(not ch.islower() for ch in letters)
 
 
-def blocks_from(lines: list[str]) -> list[dict]:
-    """Paragraphs, sub-headings, verse and scene breaks of one story."""
+def blocks_from(lines: list[str], *, headings: bool = True) -> list[dict]:
+    """Paragraphs, sub-headings, verse and scene breaks of one story.
+
+    `headings=False` is for novels, where a line in capitals is a signature or a sign, not a heading.
+    """
     text = _ILLUSTRATION.sub("", "\n".join(lines))
     blocks: list[dict] = []
     for para in re.split(r"\n\s*\n", text):
@@ -119,7 +122,7 @@ def blocks_from(lines: list[str]) -> list[dict]:
             if blocks and blocks[-1]["type"] != "break":
                 blocks.append({"type": "break", "text": ""})
             continue
-        if len(raw_lines) == 1 and (_PART.match(bare) or _is_caps_line(bare)):
+        if headings and len(raw_lines) == 1 and (_PART.match(bare) or _is_caps_line(bare)):
             blocks.append({"type": "h", "text": title_case(_clean_inline(bare).rstrip(".:"))})
             continue
         indents = [len(line) - len(line.lstrip()) for line in raw_lines]
@@ -134,7 +137,7 @@ def blocks_from(lines: list[str]) -> list[dict]:
         blocks.pop(0)
     # Trailing scene breaks and sign-offs such as initials ("M. F") or the book's name.
     while blocks and (blocks[-1]["type"] == "break" or (
-            blocks[-1]["type"] == "p" and len(blocks[-1]["text"].split()) <= 4
+            headings and blocks[-1]["type"] == "p" and len(blocks[-1]["text"].split()) <= 4
             and not re.search(r"[.!?”’]$", blocks[-1]["text"]))):
         blocks.pop()
     return blocks

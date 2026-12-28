@@ -19,7 +19,7 @@ export default function NotFound() {
       <div className="not-found__actions">
         <Link to="/" className="btn btn--primary">
           <Home size={16} aria-hidden="true" />
-          Go to the bookstore
+          Browse the library
         </Link>
         <Link to="/categories" className="btn btn--secondary">
           <Compass size={16} aria-hidden="true" />

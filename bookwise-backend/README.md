@@ -106,6 +106,18 @@ the API does not return a presigned URL. Deleting a book also attempts to remove
 its stored objects; a storage cleanup error prevents deleting the database
 record.
 
+## Adding public-domain novels
+
+```bash
+python -m app.scripts.add_novels                  # add any that are missing
+python -m app.scripts.add_novels --only dracula   # just one
+```
+
+The 20 novels are listed in `app/novels/catalogue.py`. Each is downloaded from Project
+Gutenberg, split into chapters, typeset as a PDF and prepared for the AI Reader. The script
+needs the Georgia font (included with Windows; set `STORY_PDF_FONT_DIR` for another one).
+Only add books that are out of copyright where your readers are.
+
 ## Reading streak and yearly goal
 
 The profile page shows a reading streak, an activity calendar and a yearly goal.

@@ -1,6 +1,5 @@
 export const STORAGE_KEYS = {
   session: 'bookwise.session',
-  cart: 'bookwise.cart',
 };
 
 export function isValidEmail(email) {

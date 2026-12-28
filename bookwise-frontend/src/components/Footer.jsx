@@ -16,7 +16,7 @@ export default function Footer() {
             </Link>
             <p className="footer__tagline">Read smarter. Discover more.</p>
             <p className="footer__blurb">
-              A digital bookstore for curious minds, with an AI reading assistant
+              A free online library for curious minds, with an AI reading assistant
               that helps you finish what you start.
             </p>
 
@@ -50,7 +50,7 @@ export default function Footer() {
 
         <div className="footer__bottom">
           <p className="footer__copyright">
-            © {year} Bookoleaf. Cart and checkout are demos — no real payments are processed.
+            © {year} Bookoleaf. Free to read, with nothing to buy.
           </p>
           <ul className="footer__legal">
             {legalLinks.map((link) => (

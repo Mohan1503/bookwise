@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import BookCover from './BookCover';
+import { Skeleton } from './Skeleton';
 import useApiData from '../hooks/useApiData';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { listReadingProgress, readableFile } from '../services/api';
 import './ContinueReading.css';
 
@@ -20,7 +23,15 @@ function canContinue({ book, progress_percent: percent }) {
 export default function ContinueReading() {
   const progress = useApiData(listReadingProgress);
   const items = (progress.data ?? []).filter(canContinue).slice(0, SHOWN);
-  if (!items.length) return null;
+  // How many books showed last time: holds the space while loading, so Home doesn't jump.
+  const [lastCount, setLastCount] = useLocalStorage('bookwise.continue.count', 0);
+  const count = items.length;
+  const loaded = Boolean(progress.data);
+  useEffect(() => {
+    if (loaded) setLastCount(count);
+  }, [loaded, count, setLastCount]);
+  const placeholders = !loaded && progress.loading ? Math.min(Number(lastCount) || 0, SHOWN) : 0;
+  if (!count && !placeholders) return null;
 
   return (
     <section className="section section--tight continue" aria-labelledby="continue-title">
@@ -35,7 +46,10 @@ export default function ContinueReading() {
           </Link>
         </div>
 
-        <ul className="continue__list">
+        <ul className="continue__list" aria-busy={placeholders > 0}>
+          {Array.from({ length: placeholders }, (_, index) => (
+            <li key={index} aria-hidden="true"><Skeleton className="continue__placeholder" /></li>
+          ))}
           {items.map(({ id, book, current_page: page, progress_percent: percent }) => (
             <li key={id}>
               <Link to={`/read/${book.id}`} className="continue__card">

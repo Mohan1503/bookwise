@@ -15,7 +15,6 @@ import {
   toHistory,
 } from '../services/aiReaderService';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { formatPrice } from '../utils/currency';
 import './AIReader.css';
 
 // Conversations survive opening a cited page and coming back (same browser tab only).
@@ -290,8 +289,7 @@ export default function AIReader() {
                 <h3 className="ai-reader__selected-title">{selectedBook.title}</h3>
                 <p className="ai-reader__selected-author">{selectedBook.author}</p>
                 <p className="ai-reader__selected-meta">
-                  {selectedBook.category} · {formatPrice(selectedBook.price)} ·{' '}
-                  {selectedBook.rating.toFixed(1)}/5
+                  {selectedBook.category} · {selectedBook.rating.toFixed(1)}/5
                 </p>
                 <Link to={`/books/${selectedBook.id}`} className="text-link">
                   View book details

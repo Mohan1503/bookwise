@@ -4,9 +4,8 @@ import {
   ArrowLeft,
   BookOpen,
   Calendar,
-  Check,
+  ExternalLink,
   Heart,
-  ShoppingBag,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -19,18 +18,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { bookPageTitle } from '../utils/pageInfo';
 import { getBook, getRelatedBooks, readableFile } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
-import { formatPrice } from '../utils/currency';
+import { findBookLinks } from '../utils/openBook';
 import './BookDetails.css';
 
 export default function BookDetails() {
   const { id } = useParams();
   const [requestState, setRequestState] = useState({ id: null, book: null, related: [], error: '' });
   const { isAuthenticated } = useAuth();
-  const { addToCart, isInCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -67,7 +63,7 @@ export default function BookDetails() {
             {error || 'The title you’re looking for isn’t in the catalogue. It may have been renamed, or the link might be incomplete.'}
           </p>
           <Link to="/books" className="btn btn--primary">
-            Back to the bookstore
+            Back to the library
           </Link>
         </div>
       </div>
@@ -75,14 +71,7 @@ export default function BookDetails() {
   }
 
   const saved = isInWishlist(book.id);
-  const inCart = isInCart(book.id);
   const canRead = Boolean(readableFile(book));
-
-  function handleAddToCart() {
-    addToCart(book.id);
-    setNotice(`“${book.title}” added to your cart.`);
-    setTimeout(() => setNotice(''), 2600);
-  }
 
   function handleWishlist() {
     toggleWishlist(book.id);
@@ -144,16 +133,28 @@ export default function BookDetails() {
                 <dt>
                   <Sparkles size={15} aria-hidden="true" /> Format
                 </dt>
-                <dd>Digital edition</dd>
+                <dd>{canRead ? 'Read online' : 'Not available here'}</dd>
               </div>
               <ReadingTime book={book} />
             </dl>
 
             <div className="details__buy">
-              <span className="details__price">{book.price > 0 ? formatPrice(book.price) : 'Free'}</span>
+              <span className="details__access">{canRead ? 'Free to read' : 'Recommended book'}</span>
 
               <div className="details__actions">
                 <ReadButton book={book} />
+                {canRead ? null : findBookLinks(book).map((link, index) => (
+                  <a
+                    key={link.label}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`btn ${index === 0 ? 'btn--primary' : 'btn--secondary'} btn--lg`}
+                  >
+                    {link.label}
+                    <ExternalLink size={16} aria-hidden="true" />
+                  </a>
+                ))}
                 <Link to={`/ai-reader?book=${book.id}`} className="btn btn--secondary btn--lg">
                   <Sparkles size={17} aria-hidden="true" />
                   Ask AI about this book
@@ -162,16 +163,6 @@ export default function BookDetails() {
                   <Link to={`/stories/${book.id}`} className="btn btn--secondary btn--lg">
                     Read story by story
                   </Link>
-                ) : null}
-                {book.price > 0 ? (
-                  <button
-                    type="button"
-                    className={`btn ${canRead ? 'btn--secondary' : 'btn--primary'} btn--lg`}
-                    onClick={handleAddToCart}
-                  >
-                    <ShoppingBag size={17} aria-hidden="true" />
-                    {inCart ? 'Add another copy' : 'Add to cart'}
-                  </button>
                 ) : null}
 
                 <button
@@ -187,9 +178,8 @@ export default function BookDetails() {
 
               <p className="details__note">
                 {canRead
-                  ? `Read it online in your browser${isAuthenticated ? '; your page is saved as you go.' : ' after signing in.'} `
-                  : 'A reading copy isn’t available online yet. '}
-                Checkout is a demo: no payment is taken and no order is placed.
+                  ? `Read it online in your browser${isAuthenticated ? '; your page is saved as you go.' : ' after signing in with a free account.'}`
+                  : 'We can’t offer this book here, but it’s worth finding. These links open other websites.'}
               </p>
             </div>
           </div>
@@ -216,13 +206,6 @@ export default function BookDetails() {
             </div>
           </div>
         </section>
-      ) : null}
-
-      {notice ? (
-        <div className="toast" role="status" aria-live="polite">
-          <Check size={16} aria-hidden="true" />
-          {notice}
-        </div>
       ) : null}
     </div>
   );

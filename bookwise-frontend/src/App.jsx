@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import RouteTitle from './components/RouteTitle';
@@ -33,7 +32,6 @@ const StoryCollection = lazy(() => import('./pages/StoryCollection'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
 const About = lazy(() => import('./pages/About'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
-const Cart = lazy(() => import('./pages/Cart'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
@@ -78,7 +76,6 @@ export default function App() {
     <BrowserRouter>
       <RouteTitle />
       <AuthProvider>
-        <CartProvider>
           <WishlistProvider>
             <ErrorBoundary>
             <Routes>
@@ -118,7 +115,7 @@ export default function App() {
                 <Route path="/admin/login" element={<Login adminOnly />} />
               </Route>
 
-              {/* Bookstore and application pages */}
+              {/* Library and application pages */}
               <Route element={<MainLayout />}>
                 <Route path="/books" element={page(Explore)} />
                 <Route path="/home" element={<LegacyCatalogueRedirect />} />
@@ -136,14 +133,7 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
-                <Route
-                  path="/cart"
-                  element={
-                    <ProtectedRoute>
-                      {page(Cart)}
-                    </ProtectedRoute>
-                  }
-                />
+                <Route path="/cart" element={<Navigate to="/books" replace />} />
                 <Route
                   path="/profile"
                   element={
@@ -171,7 +161,6 @@ export default function App() {
             </Routes>
             </ErrorBoundary>
           </WishlistProvider>
-        </CartProvider>
       </AuthProvider>
     </BrowserRouter>
   );

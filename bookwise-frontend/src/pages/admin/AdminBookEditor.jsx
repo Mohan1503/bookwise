@@ -54,7 +54,6 @@ function initialForm(book) {
     isbn: book?.isbn ?? '',
     language: book?.language ?? 'en',
     publication_date: book?.publication_date?.slice(0, 10) ?? '',
-    price: book ? String(book.price) : '0',
     rating: book ? String(book.rating) : '0',
     featured: Boolean(book?.featured),
     status: book?.status ?? 'DRAFT',
@@ -68,9 +67,6 @@ function validate(form) {
   if (!form.title.trim()) errors.title = 'Enter a title.';
   if (!form.slug.trim()) errors.slug = 'Enter a URL slug.';
   else if (!SLUG_PATTERN.test(form.slug.trim())) errors.slug = 'Use lowercase letters, numbers and single hyphens.';
-  const price = Number(form.price);
-  if (form.price === '' || Number.isNaN(price) || price < 0) errors.price = 'Enter a price of 0 or more.';
-  else if (!/^\d+(\.\d{1,2})?$/.test(String(form.price).trim())) errors.price = 'Use at most two decimal places.';
   const rating = Number(form.rating);
   if (form.rating === '' || Number.isNaN(rating) || rating < 0 || rating > 5) errors.rating = 'Rating must be between 0 and 5.';
   const isbn = form.isbn.replace(/-/g, '').trim();
@@ -90,7 +86,6 @@ function toPayload(form) {
     isbn: form.isbn.trim() || null,
     language: form.language.trim(),
     publication_date: form.publication_date ? `${form.publication_date}T00:00:00` : null,
-    price: Number(form.price),
     rating: Number(form.rating),
     featured: form.featured,
     status: form.status,
@@ -285,11 +280,6 @@ function BookEditorForm({ book, setBook, lookups, setLookups }) {
               <input id="book-rights" name="rights_status" className="input" value={form.rights_status} onChange={handleInput} maxLength={255} placeholder="e.g. Public domain" />
             </div>
             <div className="field">
-              <label className="field__label" htmlFor="book-price">Price (₹ INR)</label>
-              <input id="book-price" name="price" type="number" min="0" step="1" className={fieldClass('price')} value={form.price} onChange={handleInput} aria-invalid={Boolean(errors.price)} aria-describedby={describedBy('price')} />
-              {fieldError('price')}
-            </div>
-            <div className="field">
               <label className="field__label" htmlFor="book-rating">Rating (0–5)</label>
               <input id="book-rating" name="rating" type="number" min="0" max="5" step="0.1" className={fieldClass('rating')} value={form.rating} onChange={handleInput} aria-invalid={Boolean(errors.rating)} aria-describedby={describedBy('rating')} />
               {fieldError('rating')}
@@ -314,10 +304,10 @@ function BookEditorForm({ book, setBook, lookups, setLookups }) {
               </select>
             </div>
           </div>
-          <p className="field__hint">The store shows a book only when it is <strong>Published</strong> and <strong>Public</strong>.</p>
+          <p className="field__hint">The library shows a book only when it is <strong>Published</strong> and <strong>Public</strong>.</p>
           <label className="checkbox">
             <input type="checkbox" name="featured" checked={form.featured} onChange={handleInput} />
-            <span>Feature on the store home page (“Editor’s picks”)</span>
+            <span>Feature on the library home page (“Editor’s picks”)</span>
           </label>
         </fieldset>
 
@@ -362,7 +352,7 @@ function PublishPanel({ book, setBook, setForm }) {
       const updated = await setAdminBookPublished(book.id, !isLive);
       setBook(updated);
       setForm((current) => ({ ...current, status: updated.status, visibility: updated.visibility }));
-      notify(isLive ? 'Moved back to drafts.' : 'Published. The book is now live in the store.');
+      notify(isLive ? 'Moved back to drafts.' : 'Published. The book is now live in the library.');
     } catch (error) {
       notify(error.message, 'error');
     } finally {
@@ -372,10 +362,10 @@ function PublishPanel({ book, setBook, setForm }) {
 
   return (
     <section className="panel admin-card">
-      <h2 className="admin-card__title">Store status</h2>
+      <h2 className="admin-card__title">Library status</h2>
       <div className="admin-publish">
         <StatusPill book={book} />
-        <span className="muted">{isLive ? 'Visible in the store' : 'Hidden from the store'}</span>
+        <span className="muted">{isLive ? 'Visible in the library' : 'Hidden from the library'}</span>
       </div>
       <div className="admin-card__actions">
         <button type="button" className={`btn btn--sm ${isLive ? 'btn--secondary' : 'btn--primary'}`} onClick={toggle} disabled={busy}>
@@ -383,7 +373,7 @@ function PublishPanel({ book, setBook, setForm }) {
         </button>
         {isLive ? (
           <a href={`/books/${book.id}`} target="_blank" rel="noreferrer" className="btn btn--ghost btn--sm">
-            <ExternalLink size={15} aria-hidden="true" /> View in store
+            <ExternalLink size={15} aria-hidden="true" /> View in library
           </a>
         ) : null}
       </div>

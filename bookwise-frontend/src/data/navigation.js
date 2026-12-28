@@ -16,7 +16,6 @@ export const primaryLinks = [
 
 export const accountLinks = [
   { label: 'Wishlist', to: '/wishlist', icon: 'Heart' },
-  { label: 'Cart', to: '/cart', icon: 'ShoppingBag' },
   { label: 'Profile', to: '/profile', icon: 'User' },
 ];
 
@@ -38,15 +37,12 @@ export const footerColumns = [
       { label: 'Login', to: '/login' },
       { label: 'Sign up', to: '/signup' },
       { label: 'Profile', to: '/profile' },
-      { label: 'Cart', to: '/cart' },
     ],
   },
   {
     title: 'Support',
     links: [
       { label: 'Help centre', to: '/books' },
-      { label: 'Shipping & delivery', to: '/books' },
-      { label: 'Returns policy', to: '/books' },
       { label: 'Contact us', to: '/books' },
     ],
   },
