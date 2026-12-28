@@ -19,6 +19,11 @@ export default defineConfig([
     },
   },
   {
+    // Build configuration runs in Node.
+    files: ['vite.config.js', 'site-pages.js'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // Node-run SSR smoke script (see smoke-test.entry.jsx).
     files: ['smoke-test.entry.jsx'],
     languageOptions: {

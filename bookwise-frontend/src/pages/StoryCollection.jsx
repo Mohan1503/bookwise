@@ -7,6 +7,7 @@ import useApiData from '../hooks/useApiData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { readStoryProgress } from '../reader/storyProgress';
 import { getStoryCollection } from '../services/api';
+import { storyBookPageTitle } from '../utils/pageInfo';
 import './Stories.css';
 import './StoryCollection.css';
 
@@ -15,7 +16,7 @@ const SHELF_NAMES = { childrens: 'For children', 'folk-tales': 'Folk tales', cla
 export default function StoryCollection() {
   const { bookId } = useParams();
   const { data, error, loading } = useApiData(() => getStoryCollection(bookId), [bookId]);
-  useDocumentTitle(data?.book.title);
+  useDocumentTitle(data ? storyBookPageTitle(data.book, data.stories.length) : '');
   const progress = useMemo(() => readStoryProgress(bookId), [bookId]);
   const finished = new Set(progress.finished);
 

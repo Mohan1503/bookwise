@@ -21,6 +21,8 @@ questions that are answered **from the book's own text, with page references**.
 - **Kids mode:** stories as picture cards with large text, reading aloud and a star at the end.
 - **Reading habit:** a daily streak, an activity calendar and a yearly goal.
 - **Catalogue:** search, categories, ratings and a wishlist.
+- **Search engines and link previews:** each build writes a page for every book, a sitemap and
+  `robots.txt` (see `bookwise-frontend/site-pages.js`). New books are included at the next deploy.
 - **Admin portal:** a protected area to manage books, covers, PDFs, authors,
   categories and reading backgrounds.
 
