@@ -921,7 +921,7 @@
 }
 
 /* --- Reading background (optional image behind the story) --------------------------- */
-.tale__reversedrop {
+.tale__backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -931,7 +931,7 @@
 }
 
 /* A light wash ties the image to the theme. */
-.tale__reversedrop::after {
+.tale__backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -939,7 +939,7 @@
   opacity: 0.15;
 }
 
-.tale--night .tale__reversedrop::after {
+.tale--night .tale__backdrop::after {
   opacity: 0.5;
 }
 
