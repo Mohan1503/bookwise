@@ -37,7 +37,7 @@ export default function Privacy() {
       <ul>
         <li><strong>Vercel, Render, Neon and Filebase</strong> run the website, its server, the database and the book files.</li>
         <li><strong>Brevo</strong> sends the email with your link when you ask to reset your password. It receives your name and email address.</li>
-        <li><strong>Google Fonts and Open Library</strong> supply the lettering and many book covers. Your browser contacts them directly, so they can see your internet address.</li>
+        <li><strong>Google Fonts and Open Library</strong> supply the lettering and the covers of a few newly added books. Your browser contacts them directly, so they can see your internet address.</li>
         <li><strong>Your browser&rsquo;s voices</strong> read books aloud. Some voices, such as Google&rsquo;s in Chrome, may send the text to their maker to be spoken.</li>
       </ul>
       <p>These companies may keep technical records, such as internet addresses, and may store data outside your country.</p>

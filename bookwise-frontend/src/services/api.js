@@ -1,3 +1,4 @@
+import { ownCover } from '../data/covers';
 import { noteAnswer, recentlyAwake, whenAwake } from './serverStatus';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '');
@@ -87,9 +88,9 @@ export function normalizeBook(book) {
   const publishedDate = book.publication_date || book.created_at;
   const cover = book.cover_image_path
     ? coverUrl(book.id)
-    : book.isbn
+    : ownCover(book.slug) || (book.isbn
       ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(book.isbn)}-L.jpg`
-      : '';
+      : '');
 
   return {
     ...book,
