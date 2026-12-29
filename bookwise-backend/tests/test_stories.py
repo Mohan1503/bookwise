@@ -69,6 +69,19 @@ def test_split_stories_by_title():
     assert road.word_count == 7
 
 
+def test_story_never_ends_with_a_heading():
+    lines = ["They lived happily.", "", "M. F.", "", "THE NEXT PART"]
+    assert blocks_from(lines) == [{"type": "p", "text": "They lived happily."}]
+
+
+def test_contents_page_is_not_part_of_the_first_story():
+    # The first title is on the contents page too, so the start marker has to come after it.
+    text = "TALES\n\nCONTENTS\n\nSir Buzz\n\nThe Rat\n\nTO THE READER\n\nHello.\n\nSIR BUZZ\n\nOnce upon a time.\n\nTHE RAT\n\nA rat ran.\n\nLONDON: PRINTED BY\nSOMEONE\n"
+    first, last = split_stories(text, [StoryEntry("Sir Buzz"), StoryEntry("The Rat")], start=r"^TO THE READER", end=r"^LONDON: PRINTED BY")
+    assert [block["text"] for block in first.blocks] == ["Once upon a time."]
+    assert [block["text"] for block in last.blocks] == ["A rat ran."]
+
+
 def test_missing_heading_is_reported():
     with pytest.raises(ValueError, match="The Lost Story"):
         split_stories(GUTENBERG_TEXT, [StoryEntry("The Lost Story")])

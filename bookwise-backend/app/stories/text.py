@@ -136,7 +136,8 @@ def blocks_from(lines: list[str], *, headings: bool = True) -> list[dict]:
     while blocks and blocks[0]["type"] == "break":
         blocks.pop(0)
     # Trailing scene breaks and sign-offs such as initials ("M. F") or the book's name.
-    while blocks and (blocks[-1]["type"] == "break" or (
+    # A story never ends with a heading: that is a signature or the next part's title.
+    while blocks and (blocks[-1]["type"] == "break" or (headings and blocks[-1]["type"] == "h") or (
             headings and blocks[-1]["type"] == "p" and len(blocks[-1]["text"].split()) <= 4
             and not re.search(r"[.!?”’]$", blocks[-1]["text"]))):
         blocks.pop()

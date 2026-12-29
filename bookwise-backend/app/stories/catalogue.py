@@ -127,7 +127,7 @@ STORY_BOOKS: list[StoryBook] = [
             "How Raja Rasalu Played Chaupur with King Sarkap", "The King Who Was Fried", "Prince Half-a-Son",
             "The Mother and Daughter Who Worshipped the Sun", "The Ruby Prince",
         ),
-        rating=4.4, start=r"^FOLKLORE OF INDIA", end=r"^NOTES TO TALES",
+        rating=4.4, start=r"^TO THE LITTLE READER", end=r"^NOTES TO TALES",
     ),
     StoryBook(
         38488, "folk-tales-of-bengal", "Folk-Tales of Bengal", [("lal-behari-day", "Lal Behari Day")], 1883, "folk-tales",
@@ -202,6 +202,6 @@ STORY_BOOKS: list[StoryBook] = [
             for ordinal in ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth",
                             "Tenth", "Eleventh")
         ] + [S("Conclusion")],
-        rating=4.3, start=r"^VIKRAM AND THE VAMPIRE\.$", extra_categories=["indian-literature", "fantasy"],
+        rating=4.3, start=r"^VIKRAM AND THE VAMPIRE\.$", end=r"^LONDON: PRINTED BY", extra_categories=["indian-literature", "fantasy"],
     ),
 ]
