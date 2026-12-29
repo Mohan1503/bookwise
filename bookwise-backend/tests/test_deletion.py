@@ -1,11 +1,17 @@
 """Deleting books and users must clean up readers' data, never block on it."""
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
 from uuid import UUID
 
+from sqlalchemy import func, select
+
+from app.database.base import Base
+from app.models.ai_question import AiQuestion
 from app.models.audit_log import AuditLog
 from app.models.book import Book
 from app.models.bookmark import Bookmark
+from app.models.highlight import Highlight
 from app.models.reading_progress import ReadingProgress
 from app.models.user import User
 from app.models.wishlist import Wishlist
@@ -81,3 +87,53 @@ def test_deleting_a_user_removes_their_reading_data_but_keeps_books_they_uploade
         assert db.query(ReadingProgress).count() == 0
         assert db.query(Bookmark).count() == 0
         assert db.query(AuditLog).one().user_id is None
+
+
+def _rows_owned_by(db, user_id):
+    """Every table that points at a user, so a table added later is checked too."""
+    owned = {}
+    for table in Base.metadata.sorted_tables:
+        for column in table.columns:
+            if any(key.column.table.name == "users" for key in column.foreign_keys):
+                rows = db.execute(select(func.count()).select_from(table).where(column == user_id)).scalar_one()
+                owned[f"{table.name}.{column.name}"] = rows
+    return owned
+
+
+def test_reader_can_delete_their_account_and_everything_saved(admin, local_uploads):
+    client, test_session, admin_headers, _ = admin
+    book_id = _published_book(client, admin_headers, "kept-book")
+    leaver = _reader(client)
+    _reader_activity(client, test_session, leaver, book_id)
+    stayer = _reader(client, "stays@example.com")
+    _reader_activity(client, test_session, stayer, book_id, "stays@example.com")
+    today = date.today()
+    assert client.put(f"{API}/reader/goal", json={"year": today.year, "target": 5}, headers=leaver).status_code == 200
+    with test_session() as db:
+        leaver_id = db.query(User).filter_by(email="reader@example.com").one().id
+        stayer_id = db.query(User).filter_by(email="stays@example.com").one().id
+        db.add(Highlight(user_id=leaver_id, book_id=UUID(book_id), page_number=1, text="x", color="yellow", rects=[]))
+        db.add(AiQuestion(user_id=leaver_id, book_id=UUID(book_id), created_at=datetime.now(timezone.utc)))
+        db.commit()
+        kept = _rows_owned_by(db, stayer_id)
+
+    url = f"{API}/users/me/delete"
+    assert client.post(url, json={"password": "wrong-password"}, headers=leaver).status_code == 400
+    assert client.get(f"{API}/users/me", headers=leaver).status_code == 200
+    assert client.post(url, json={"password": "securepass123"}, headers=leaver).status_code == 204
+
+    assert client.get(f"{API}/users/me", headers=leaver).status_code == 401
+    login = client.post(f"{API}/auth/login", json={"email": "reader@example.com", "password": "securepass123"})
+    assert login.status_code == 401
+    with test_session() as db:
+        assert set(_rows_owned_by(db, leaver_id).values()) == {0}
+        assert _rows_owned_by(db, stayer_id) == kept
+        assert db.get(Book, UUID(book_id)) is not None
+    _reader(client)  # the address can be used for a new account
+
+
+def test_admin_account_cannot_be_deleted_from_the_profile(admin):
+    client, _, headers, _ = admin
+    response = client.post(f"{API}/users/me/delete", json={"password": "admin-pass-123"}, headers=headers)
+    assert response.status_code == 403
+    assert client.get(f"{API}/users/me", headers=headers).status_code == 200

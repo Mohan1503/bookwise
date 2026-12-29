@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { changePassword as changePasswordRequest, getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
+import { changePassword as changePasswordRequest, deleteAccount as deleteAccountRequest, getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
+import { clearStoryProgress } from '../reader/storyProgress';
 import { isValidEmail, MIN_PASSWORD, STORAGE_KEYS } from '../utils/auth';
 
 const AuthContext = createContext(null);
@@ -34,6 +35,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(getStoredSession);
   const [remembered, setRemembered] = useLocalStorage('bookwise.remember', true);
   const [sessionError, setSessionError] = useState('');
+  const [notice, setNotice] = useState('');
   const user = session?.user ?? null;
 
   const persistSession = useCallback((response, remember) => {
@@ -148,6 +150,24 @@ export function AuthProvider({ children }) {
     }
   }, [persistSession]);
 
+  const deleteAccount = useCallback(async (password) => {
+    try {
+      await deleteAccountRequest(password);
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  }, []);
+
+  const forgetDeletedAccount = useCallback(() => {
+    // Reading history kept in this browser goes too: story places and AI conversations.
+    clearStoryProgress();
+    window.sessionStorage.clear();
+    clearSession();
+    setNotice('Your account has been deleted.');
+    window.setTimeout(() => setNotice(''), 6000);
+  }, [clearSession]);
+
   const value = useMemo(() => ({
     user,
     error: sessionError,
@@ -157,11 +177,14 @@ export function AuthProvider({ children }) {
     logout: clearSession,
     updateProfile,
     changePassword,
-  }), [user, session, sessionError, login, signup, clearSession, updateProfile, changePassword]);
+    deleteAccount,
+    forgetDeletedAccount,
+  }), [user, session, sessionError, login, signup, clearSession, updateProfile, changePassword, deleteAccount, forgetDeletedAccount]);
 
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {notice ? <div className="toast" role="status">{notice}</div> : null}
       {sessionError ? <div className="toast" role="alert">{sessionError}</div> : null}
     </AuthContext.Provider>
   );

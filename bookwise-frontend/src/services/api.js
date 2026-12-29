@@ -177,6 +177,10 @@ export async function changePassword({ currentPassword, newPassword }) {
   });
 }
 
+export async function deleteAccount(password) {
+  return apiRequest('/users/me/delete', { method: 'POST', body: JSON.stringify({ password }) });
+}
+
 export async function listWishlist() {
   return (await apiRequest('/wishlist')).map(normalizeBook);
 }

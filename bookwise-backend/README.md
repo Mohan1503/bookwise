@@ -187,7 +187,7 @@ The frontend uses these `/api/v1` routes:
 Authenticated routes use `Authorization: Bearer <access_token>`. Passwords are
 stored as PBKDF2 hashes. Eight wrong passwords pause
 sign-in to that account for up to 15 minutes. `POST /users/me/password` changes the password and
-ends every earlier sign-in. The AI
+ends every earlier sign-in. `POST /users/me/delete` deletes the account and everything saved with it. The AI
 Reader page uses `GET /ai/books` and `POST /ai/ask` (see AI Reader below).
 
 The storefront fields `price` (in Indian rupees, INR), `rating`, and `featured` are stored on books;

@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import ChangePassword from '../components/ChangePassword';
+import DeleteAccount from '../components/DeleteAccount';
 import ReadingGoals from '../components/ReadingGoals';
 import { listReadingProgress } from '../services/api';
 import './Profile.css';
@@ -226,6 +227,8 @@ export default function Profile() {
                 })}
               </div>
             </div>
+
+            <DeleteAccount />
           </div>
 
           <aside className="profile__side">

@@ -43,10 +43,10 @@ export default function Privacy() {
       <h2>Your choices</h2>
       <p>
         You can change your name, email address and password on your <Link to="/profile">profile</Link>, and remove
-        bookmarks, highlights and wishlist books at any time. We keep your account until it is deleted.
-        {CONTACT_EMAIL || CONTACT_PHONE
-          ? ' To have your account and reading history deleted, or to ask what we hold, contact us:'
-          : ' There is no button to delete an account yet.'}
+        bookmarks, highlights and wishlist books at any time. <strong>Delete account</strong>, at the bottom of your
+        profile, permanently removes your account and everything saved with it. Copies in our database provider&rsquo;s
+        backups may remain for a short time.
+        {CONTACT_EMAIL || CONTACT_PHONE ? ' If you have a question about your information, contact us:' : ''}
       </p>
       <ContactLinks className="info-page__contact" />
 

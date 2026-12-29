@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.core.login_guard import clear_attempts, start_attempt
 from app.database.session import get_db
-from app.dependencies.auth import create_access_token, get_current_user, hash_password, verify_password
+from app.dependencies.auth import create_access_token, get_current_user, hash_password, is_superadmin, verify_password
 from app.models.user import User
-from app.schemas.auth import AuthResponse, PasswordChange, ProfileUpdate
+from app.schemas.auth import AccountDeletion, AuthResponse, PasswordChange, ProfileUpdate
 from app.schemas.users import UserResponse
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -54,3 +54,24 @@ def change_password(
     db.commit()
     db.refresh(user)
     return AuthResponse(access_token=create_access_token(user), user=UserResponse.model_validate(user))
+
+
+@router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    payload: AccountDeletion,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    """Delete the account for good. Foreign keys remove everything the reader saved with it."""
+    if is_superadmin(db, user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="An admin account cannot be deleted here, because the library needs it.",
+        )
+    key = f"password:{user.id}"
+    start_attempt(key)
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="That password is incorrect.")
+    clear_attempts(key)
+    db.delete(user)
+    db.commit()

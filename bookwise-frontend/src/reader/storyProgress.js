@@ -1,5 +1,11 @@
 /** Which stories of a collection this browser has opened and finished. */
 const key = (bookId) => `bookwise.stories.${bookId}`;
+const BOOK_KEY = /^bookwise\.stories\.[0-9a-f]{8}-/; // not settings such as bookwise.stories.theme
+
+/** Forget every story read in this browser. */
+export function clearStoryProgress() {
+  Object.keys(window.localStorage).filter((name) => BOOK_KEY.test(name)).forEach((name) => window.localStorage.removeItem(name));
+}
 
 export function readStoryProgress(bookId) {
   try {
