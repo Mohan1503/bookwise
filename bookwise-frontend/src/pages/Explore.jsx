@@ -14,13 +14,12 @@ const SHELF_PREVIEW = 8; // books shown per kind before "See all"
 const SORTS = [
   { value: 'newest', label: 'Newest' },
   { value: 'popular', label: 'Most popular' },
-  { value: 'rating', label: 'Highest rated' },
   { value: 'title', label: 'Title A–Z' },
 ];
 
 /**
  * The full catalogue: search, category filters, sorting and paging.
- * Filters live in the URL (e.g. /books?category=Fiction&sort=rating) so any
+ * Filters live in the URL (e.g. /books?category=Fiction&sort=popular) so any
  * view can be linked to directly.
  */
 export default function Explore() {

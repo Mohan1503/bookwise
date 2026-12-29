@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.login_guard import clear_attempts, start_attempt
 from app.database.session import get_db
 from app.dependencies.auth import create_access_token, hash_password, verify_password
 from app.models.user import User
@@ -29,13 +30,15 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     except IntegrityError as exc:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists.") from exc
-    return AuthResponse(access_token=create_access_token(user.id), user=UserResponse.model_validate(user))
+    return AuthResponse(access_token=create_access_token(user), user=UserResponse.model_validate(user))
 
 
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     email = str(payload.email).strip().lower()
+    start_attempt(f"login:{email}")
     user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email or password is incorrect.")
-    return AuthResponse(access_token=create_access_token(user.id), user=UserResponse.model_validate(user))
+    clear_attempts(f"login:{email}")
+    return AuthResponse(access_token=create_access_token(user), user=UserResponse.model_validate(user))

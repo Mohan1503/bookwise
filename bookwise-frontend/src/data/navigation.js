@@ -42,14 +42,12 @@ export const footerColumns = [
   {
     title: 'Support',
     links: [
-      { label: 'Help centre', to: '/books' },
-      { label: 'Contact us', to: '/books' },
+      { label: 'Help', to: '/help' },
     ],
   },
 ];
 
 export const legalLinks = [
-  { label: 'Privacy policy', to: '/books' },
-  { label: 'Terms of service', to: '/books' },
-  { label: 'Cookie settings', to: '/books' },
+  { label: 'Privacy policy', to: '/privacy' },
+  { label: 'Terms of service', to: '/terms' },
 ];

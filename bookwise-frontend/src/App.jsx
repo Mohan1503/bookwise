@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import RouteTitle from './components/RouteTitle';
+import ServerNotice from './components/ServerNotice';
 import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
@@ -31,6 +32,9 @@ const Stories = lazy(loaders.stories);
 const StoryCollection = lazy(() => import('./pages/StoryCollection'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
 const About = lazy(() => import('./pages/About'));
+const Help = lazy(() => import('./pages/Help'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -75,6 +79,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RouteTitle />
+      <ServerNotice />
       <AuthProvider>
           <WishlistProvider>
             <ErrorBoundary>
@@ -122,6 +127,9 @@ export default function App() {
                 <Route path="/books/:id" element={page(BookDetails)} />
                 <Route path="/categories" element={page(Categories)} />
                 <Route path="/about" element={page(About)} />
+                <Route path="/help" element={page(Help)} />
+                <Route path="/privacy" element={page(Privacy)} />
+                <Route path="/terms" element={page(Terms)} />
                 <Route path="/ai-reader" element={page(AIReader)} />
                 <Route path="/stories" element={page(Stories)} />
                 <Route path="/stories/:bookId" element={page(StoryCollection)} />

@@ -128,7 +128,7 @@
 
 .home-stats {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(3, auto);
   justify-content: start;
   gap: 0;
   margin-top: 40px;
@@ -157,10 +157,6 @@
   font-size: 1.9rem;
   font-weight: 600;
   line-height: 1.1;
-}
-
-.home-stats dd svg {
-  color: #e0a526;
 }
 
 .home-stats dt {
@@ -661,16 +657,6 @@
 
   .home-search .btn {
     padding-inline: 16px;
-  }
-
-  .home-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 0;
-  }
-
-  .home-stats > div:nth-child(2n) {
-    margin-right: 0;
-    border-right: 0;
   }
 
   .home-spotlight,

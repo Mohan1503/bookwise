@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Phone } from 'lucide-react';
 import { footerColumns, legalLinks } from '../data/navigation';
+import ContactLinks from './ContactLinks';
 import './Footer.css';
 
 export default function Footer() {
@@ -20,16 +20,7 @@ export default function Footer() {
               that helps you finish what you start.
             </p>
 
-            <ul className="footer__contact">
-              <li>
-                <Phone size={15} aria-hidden="true" />
-                <span>+1 (555) 013-8820</span>
-              </li>
-              <li>
-                <MapPin size={15} aria-hidden="true" />
-                <span>Remote-first · Worldwide</span>
-              </li>
-            </ul>
+            <ContactLinks className="footer__contact" />
           </div>
 
           <div className="footer__columns">

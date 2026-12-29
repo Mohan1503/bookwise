@@ -43,10 +43,17 @@ def verify_password(password: str, stored_hash: str | None) -> bool:
         return False
 
 
-def create_access_token(user_id: UUID) -> str:
+def _password_mark(user: User) -> str:
+    """Changes whenever the password does, which ends every earlier sign-in."""
+    digest = hmac.new(settings.AUTH_SECRET_KEY.encode(), f"password:{user.password_hash}".encode(), hashlib.sha256)
+    return _b64encode(digest.digest()[:12])
+
+
+def create_access_token(user: User) -> str:
     now = datetime.now(timezone.utc)
     payload = {
-        "sub": str(user_id),
+        "sub": str(user.id),
+        "pwd": _password_mark(user),
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)).timestamp()),
     }
@@ -86,13 +93,14 @@ def get_current_user(
         if int(payload["exp"]) <= int(datetime.now(timezone.utc).timestamp()):
             raise unauthorized
         user_id = UUID(payload["sub"])
+        password_mark = str(payload["pwd"])
     except HTTPException:
         raise
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
         raise unauthorized from None
 
     user = db.execute(select(User).where(User.id == user_id, User.is_active.is_(True))).scalar_one_or_none()
-    if user is None:
+    if user is None or not hmac.compare_digest(password_mark.encode(), _password_mark(user).encode()):
         raise unauthorized
     return user
 

@@ -275,3 +275,11 @@
     width: 100%;
   }
 }
+
+.profile__details > div {
+  min-width: 0;
+}
+
+.profile__details dd {
+  overflow-wrap: anywhere;
+}

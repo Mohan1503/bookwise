@@ -727,3 +727,29 @@ p {
     padding: 20px;
   }
 }
+
+.server-notice {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
+.server-notice__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 0;
+  background: #8ee7bb;
+  animation: server-notice-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes server-notice-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-notice__dot {
+    animation: none;
+  }
+}

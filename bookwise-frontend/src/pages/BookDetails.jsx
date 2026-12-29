@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Heart,
   Sparkles,
-  Star,
 } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
@@ -97,20 +96,6 @@ export default function BookDetails() {
 
             <h1 className="details__title">{book.title}</h1>
             <p className="details__author">by {book.author}</p>
-
-            <div className="details__rating">
-              <span className="details__stars" aria-hidden="true">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Star
-                    key={index}
-                    size={16}
-                    fill={index < Math.round(book.rating) ? 'currentColor' : 'none'}
-                  />
-                ))}
-              </span>
-              <strong>{book.rating.toFixed(1)}</strong>
-              <span className="muted">reader rating</span>
-            </div>
 
             <p className="details__description">{book.description}</p>
 

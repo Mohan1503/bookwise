@@ -1,0 +1,60 @@
+import { Link } from 'react-router-dom';
+import InfoPage from '../components/InfoPage';
+import ContactLinks from '../components/ContactLinks';
+import { CONTACT_EMAIL, CONTACT_PHONE } from '../data/contact';
+
+export default function Privacy() {
+  return (
+    <InfoPage
+      title="Privacy policy"
+      intro="What Bookoleaf saves about you, why, and who else handles it. We show no ads, use no visitor tracking, and do not sell your information."
+      updated="29 December 2026"
+    >
+      <h2>What we save</h2>
+      <ul>
+        <li><strong>Your account:</strong> your name, email address and the date you joined. Your password is stored only in a scrambled form that we cannot read.</li>
+        <li><strong>Your reading:</strong> your place in each book, the days you read, books you finished, your yearly goal, bookmarks, highlights, wishlist and chosen background.</li>
+        <li><strong>AI Reader use:</strong> when you asked and about which book, so we can apply the hourly limit. We do not save your questions or the answers.</li>
+      </ul>
+      <p>We use this to run your account, remember your place and see which books are popular. You can browse the catalogue without an account.</p>
+
+      <h2>When you use the AI Reader</h2>
+      <p>
+        Your question, the recent messages in that conversation and passages from the book are sent to an outside AI
+        company (Groq or Anthropic) to write the answer. We do not send your name or email address. Please don&rsquo;t type
+        private information into a question.
+      </p>
+
+      <h2>What stays in your browser</h2>
+      <p>
+        Your browser stores your sign-in and your choices, such as dark mode, text size and voice. We don&rsquo;t use
+        advertising or tracking cookies. Logging out removes the sign-in; clearing this site&rsquo;s data in your browser
+        removes everything.
+      </p>
+
+      <h2>Other companies involved</h2>
+      <ul>
+        <li><strong>Vercel, Render, Neon and Filebase</strong> run the website, its server, the database and the book files.</li>
+        <li><strong>Google Fonts and Open Library</strong> supply the lettering and many book covers. Your browser contacts them directly, so they can see your internet address.</li>
+        <li><strong>Your browser&rsquo;s voices</strong> read books aloud. Some voices, such as Google&rsquo;s in Chrome, may send the text to their maker to be spoken.</li>
+      </ul>
+      <p>These companies may keep technical records, such as internet addresses, and may store data outside your country.</p>
+
+      <h2>Your choices</h2>
+      <p>
+        You can change your name, email address and password on your <Link to="/profile">profile</Link>, and remove
+        bookmarks, highlights and wishlist books at any time. We keep your account until it is deleted.
+        {CONTACT_EMAIL || CONTACT_PHONE
+          ? ' To have your account and reading history deleted, or to ask what we hold, contact us:'
+          : ' There is no button to delete an account yet.'}
+      </p>
+      <ContactLinks className="info-page__contact" />
+
+      <h2>Children</h2>
+      <p>Kids mode is made for children to use with a parent or guardian. An adult should create the account.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, we will update this page and the date at the top.</p>
+    </InfoPage>
+  );
+}

@@ -28,6 +28,18 @@ export const PAGES = {
     title: 'About',
     description: 'What Bookoleaf is and how it is built.',
   },
+  '/help': {
+    title: 'Help',
+    description: 'How to read free books on Bookoleaf, change the background or voice, use the AI Reader and look after your account.',
+  },
+  '/privacy': {
+    title: 'Privacy policy',
+    description: 'What Bookoleaf saves about you, why, and which other companies handle it. No ads and no visitor tracking.',
+  },
+  '/terms': {
+    title: 'Terms of service',
+    description: 'The rules for using Bookoleaf, the free online library.',
+  },
 };
 
 const canRead = (book) => (book.files ?? []).some((file) => file.format?.toLowerCase() === 'pdf');

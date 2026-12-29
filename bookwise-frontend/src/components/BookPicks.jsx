@@ -9,10 +9,9 @@ import { BookCardSkeletons } from './Skeleton';
 const TABS = [
   { sort: 'popular', label: 'Popular' },
   { sort: 'newest', label: 'Recently added' },
-  { sort: 'rating', label: 'Highest rated' },
 ];
 
-/** One row of books on Home that switches between popular, new and highest rated. */
+/** One row of books on Home that switches between popular and new. */
 export default function BookPicks() {
   const [sort, setSort] = useState(TABS[0].sort);
   const books = useApiData(() => searchBooks({ sort, size: 4 }), [sort]);

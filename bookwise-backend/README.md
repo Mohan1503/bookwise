@@ -185,7 +185,9 @@ The frontend uses these `/api/v1` routes:
 - `GET /reader/progress`, `GET /reader/progress/{book_id}` (null if not started), `PUT /reader/progress`
 
 Authenticated routes use `Authorization: Bearer <access_token>`. Passwords are
-stored as PBKDF2 hashes. The frontend cart and checkout remain demo-only. The AI
+stored as PBKDF2 hashes. Eight wrong passwords pause
+sign-in to that account for up to 15 minutes. `POST /users/me/password` changes the password and
+ends every earlier sign-in. The AI
 Reader page uses `GET /ai/books` and `POST /ai/ask` (see AI Reader below).
 
 The storefront fields `price` (in Indian rupees, INR), `rating`, and `featured` are stored on books;

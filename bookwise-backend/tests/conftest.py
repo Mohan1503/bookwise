@@ -4,6 +4,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core import login_guard
 from app.core.config import settings
 from app.database.base import Base
 from app.database.session import get_db
@@ -58,6 +59,7 @@ def api_client():
         cursor.close()
 
     Base.metadata.create_all(engine)
+    login_guard.reset()
     test_session = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
     def override_get_db():

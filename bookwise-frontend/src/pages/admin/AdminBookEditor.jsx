@@ -280,7 +280,7 @@ function BookEditorForm({ book, setBook, lookups, setLookups }) {
               <input id="book-rights" name="rights_status" className="input" value={form.rights_status} onChange={handleInput} maxLength={255} placeholder="e.g. Public domain" />
             </div>
             <div className="field">
-              <label className="field__label" htmlFor="book-rating">Rating (0–5)</label>
+              <label className="field__label" htmlFor="book-rating">Ordering score (0–5, not shown to readers)</label>
               <input id="book-rating" name="rating" type="number" min="0" max="5" step="0.1" className={fieldClass('rating')} value={form.rating} onChange={handleInput} aria-invalid={Boolean(errors.rating)} aria-describedby={describedBy('rating')} />
               {fieldError('rating')}
             </div>

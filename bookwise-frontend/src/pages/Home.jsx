@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Search,
   Sparkles,
-  Star,
 } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
@@ -31,7 +30,7 @@ const FEATURES = [
   {
     icon: Compass,
     title: 'Explore the catalogue',
-    text: 'Search by title, author or category, filter by genre and sort by rating or newest arrivals.',
+    text: 'Search by title, author or category, filter by genre and sort by popularity or newest arrivals.',
   },
   {
     icon: Heart,
@@ -63,7 +62,7 @@ const STEPS = [
 
 function loadHome() {
   return Promise.all([
-    searchBooks({ size: 100, sort: 'rating' }),
+    searchBooks({ size: 100, sort: 'popular' }),
     listCategories(),
     listAuthors(),
   ]).then(([catalogue, categories, authors]) => ({ catalogue, categories, authors }));
@@ -87,13 +86,10 @@ export default function Home() {
       }))
       .filter((category) => category.count > 0)
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    // Only show off books people can open: the editors' picks first, then the best rated.
+    // Only show off books people can open: the editors' picks first, then the most read.
     const readable = books.filter(readableFile);
     const picks = readable.filter((book) => book.featured);
     const featured = [...picks, ...readable.filter((book) => !book.featured)].slice(0, 4);
-    const averageRating = books.length
-      ? books.reduce((total, book) => total + book.rating, 0) / books.length
-      : 0;
     return {
       total: data.catalogue.total,
       authorCount: data.authors.length,
@@ -102,7 +98,6 @@ export default function Home() {
       readableCount: readable.length,
       showcase: (featured.length >= 3 ? featured : books).slice(0, 3),
       spotlight: books.filter((book) => book.categories.includes(SPOTLIGHT_CATEGORY)).slice(0, 6),
-      averageRating,
     };
   }, [data]);
 
@@ -116,7 +111,6 @@ export default function Home() {
     { value: view?.readableCount, label: 'Free to read' },
     { value: view?.authorCount, label: 'Authors' },
     { value: view?.categories.length, label: 'Categories' },
-    { value: view?.averageRating ? view.averageRating.toFixed(1) : undefined, label: 'Avg. rating', star: true },
   ];
 
   return (
@@ -159,7 +153,6 @@ export default function Home() {
                 <div key={stat.label}>
                   <dt>{stat.label}</dt>
                   <dd>
-                    {stat.star && stat.value ? <Star size={18} fill="currentColor" aria-hidden="true" /> : null}
                     {stat.value ?? '–'}
                   </dd>
                 </div>

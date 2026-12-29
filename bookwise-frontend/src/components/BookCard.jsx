@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Heart, Star } from 'lucide-react';
+import { BookOpen, Heart } from 'lucide-react';
 import BookCover from './BookCover';
 import { useWishlist } from '../context/WishlistContext';
 import { readPath } from '../utils/openBook';
@@ -37,10 +37,6 @@ export default function BookCard({ book }) {
 
       <div className="book-card__body">
         <div className="book-card__meta">
-          <span className="book-card__rating" aria-label={`Rated ${book.rating} out of 5`}>
-            <Star size={14} aria-hidden="true" />
-            {book.rating.toFixed(1)}
-          </span>
           <span className="book-card__author">{book.author}</span>
         </div>
 

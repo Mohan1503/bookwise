@@ -65,14 +65,6 @@
   font-size: 0.78rem;
 }
 
-.book-card__rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--warning);
-  font-weight: 700;
-}
-
 .book-card__author {
   color: var(--muted);
   text-align: right;

@@ -1,0 +1,53 @@
+.info-page {
+  max-width: 760px;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+.info-page__intro {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+
+.info-page__updated {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.info-page h2 {
+  margin: 36px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+}
+
+.info-page p + p,
+.info-page ul + p,
+.info-page p + ul {
+  margin-top: 12px;
+}
+
+.info-page > ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.info-page a {
+  color: var(--leaf);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.info-page .info-page__contact {
+  padding: 0;
+  list-style: none;
+}
+
+.info-page__contact li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

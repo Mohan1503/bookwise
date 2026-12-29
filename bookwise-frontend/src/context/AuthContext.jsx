@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
-import { isValidEmail, STORAGE_KEYS } from '../utils/auth';
+import { changePassword as changePasswordRequest, getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
+import { isValidEmail, MIN_PASSWORD, STORAGE_KEYS } from '../utils/auth';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'bookwise.token';
@@ -105,8 +105,8 @@ export function AuthProvider({ children }) {
     const normalizedEmail = String(email ?? '').trim().toLowerCase();
     if (trimmedName.length < 2) return { success: false, error: 'Please enter your full name.' };
     if (!isValidEmail(normalizedEmail)) return { success: false, error: 'Enter a valid email address.' };
-    if (!password || password.length < 6) {
-      return { success: false, error: 'Password must be at least 6 characters long.' };
+    if (!password || password.length < MIN_PASSWORD) {
+      return { success: false, error: `Password must be at least ${MIN_PASSWORD} characters long.` };
     }
     if (password !== confirmPassword) return { success: false, error: 'Passwords do not match.' };
     if (!acceptTerms) return { success: false, error: 'Please accept the terms to continue.' };
@@ -137,6 +137,17 @@ export function AuthProvider({ children }) {
     }
   }, [remembered, session]);
 
+  const changePassword = useCallback(async (passwords) => {
+    try {
+      const response = await changePasswordRequest(passwords);
+      // Keep the sign-in where it is: this browser, or only this tab.
+      persistSession(response, Boolean(window.localStorage.getItem(STORAGE_KEYS.session)));
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }, [persistSession]);
+
   const value = useMemo(() => ({
     user,
     error: sessionError,
@@ -145,7 +156,8 @@ export function AuthProvider({ children }) {
     signup,
     logout: clearSession,
     updateProfile,
-  }), [user, session, sessionError, login, signup, clearSession, updateProfile]);
+    changePassword,
+  }), [user, session, sessionError, login, signup, clearSession, updateProfile, changePassword]);
 
   return (
     <AuthContext.Provider value={value}>

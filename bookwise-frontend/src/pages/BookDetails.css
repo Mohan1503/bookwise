@@ -74,20 +74,6 @@
   color: var(--muted);
 }
 
-.details__rating {
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.92rem;
-}
-
-.details__stars {
-  display: inline-flex;
-  gap: 2px;
-  color: var(--warning);
-}
-
 .details__description {
   margin-top: 26px;
   font-size: 1.04rem;

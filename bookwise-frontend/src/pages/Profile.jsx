@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
+import ChangePassword from '../components/ChangePassword';
 import ReadingGoals from '../components/ReadingGoals';
 import { listReadingProgress } from '../services/api';
 import './Profile.css';
@@ -201,6 +202,8 @@ export default function Profile() {
                 Your account details and reading progress are synced with Bookoleaf.
               </p>
             </div>
+
+            <ChangePassword />
 
             <div className="panel">
               <h2 className="panel__title">Reading statistics</h2>

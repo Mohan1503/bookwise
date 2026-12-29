@@ -1,3 +1,5 @@
+import { noteAnswer, recentlyAwake, whenAwake } from './serverStatus';
+
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -45,7 +47,16 @@ async function sendRequest(path, options = {}) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  const send = (signal) => fetch(`${API_BASE_URL}${path}`, { signal, ...options, headers });
+  let response;
+  if ((options.method || 'GET').toUpperCase() === 'GET') {
+    response = await whenAwake(send);
+  } else {
+    // Changes are sent only once, so wake the server with a harmless request first.
+    if (!recentlyAwake()) await whenAwake((signal) => fetch(`${API_BASE_URL}/books?size=1`, { signal }));
+    response = await send();
+    noteAnswer();
+  }
   if (response.status === 204) return null;
 
   const contentType = response.headers.get('content-type') || '';
@@ -156,6 +167,13 @@ export async function updateProfile({ name, email }) {
   return apiRequest('/users/me', {
     method: 'PATCH',
     body: JSON.stringify({ full_name: name, email }),
+  });
+}
+
+export async function changePassword({ currentPassword, newPassword }) {
+  return apiRequest('/users/me/password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   });
 }
 

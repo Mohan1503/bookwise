@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { MIN_PASSWORD } from '../utils/auth';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './Auth.css';
 
@@ -38,8 +39,8 @@ export default function Signup() {
       nextErrors.email = 'Enter a valid email address.';
 
     if (!form.password) nextErrors.password = 'Password is required.';
-    else if (form.password.length < 6)
-      nextErrors.password = 'Password must be at least 6 characters long.';
+    else if (form.password.length < MIN_PASSWORD)
+      nextErrors.password = `Password must be at least ${MIN_PASSWORD} characters long.`;
 
     if (!form.confirmPassword) nextErrors.confirmPassword = 'Confirm your password.';
     else if (form.password !== form.confirmPassword)
@@ -196,7 +197,7 @@ export default function Signup() {
             </p>
           ) : (
             <p className="field__hint" id="signup-password-hint">
-              Use at least 6 characters. A mix of letters and numbers works best.
+              Use at least {MIN_PASSWORD} characters. A mix of letters and numbers works best.
             </p>
           )}
           {passwordStrength !== null ? (
@@ -253,7 +254,9 @@ export default function Signup() {
               aria-describedby={errors.terms ? 'signup-terms-error' : undefined}
             />
             <span>
-              I agree to the Bookoleaf terms of service and privacy policy.
+              I agree to the Bookoleaf{' '}
+              <Link to="/terms" target="_blank" className="text-link">terms of service</Link> and{' '}
+              <Link to="/privacy" target="_blank" className="text-link">privacy policy</Link>.
             </span>
           </label>
           {errors.terms ? (

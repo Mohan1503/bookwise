@@ -289,7 +289,7 @@ export default function AIReader() {
                 <h3 className="ai-reader__selected-title">{selectedBook.title}</h3>
                 <p className="ai-reader__selected-author">{selectedBook.author}</p>
                 <p className="ai-reader__selected-meta">
-                  {selectedBook.category} · {selectedBook.rating.toFixed(1)}/5
+                  {selectedBook.category}
                 </p>
                 <Link to={`/books/${selectedBook.id}`} className="text-link">
                   View book details
