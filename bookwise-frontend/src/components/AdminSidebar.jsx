@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Settings,
   Tag,
   Users,
@@ -21,6 +22,7 @@ const groups = [
     items: [
       { to: '/admin/books', label: 'Books', icon: BookOpen },
       { to: '/admin/reading-backgrounds', label: 'Reading backgrounds', icon: ImageIcon },
+      { to: '/admin/reviews', label: 'Reader reviews', icon: MessageSquare },
       { to: '/admin/authors', label: 'Authors', icon: Users },
       { to: '/admin/categories', label: 'Categories', icon: Tag },
       { to: '/admin/publishers', label: 'Publishers', icon: Building2 },

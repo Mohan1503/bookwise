@@ -12,6 +12,7 @@ from app.models.reading_activity import BookCompletion, ReadingDay, ReadingGoal
 from app.models.reading_background import ReadingBackground
 from app.models.reading_preference import UserReadingPreference
 from app.models.reading_progress import ReadingProgress
+from app.models.review import Review
 from app.models.role import Role, UserRole
 from app.models.story_section import StorySection
 from app.models.user import User
@@ -34,6 +35,7 @@ __all__ = [
     "ReadingDay",
     "ReadingGoal",
     "ReadingProgress",
+    "Review",
     "Role",
     "User",
     "UserReadingPreference",

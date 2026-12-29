@@ -20,6 +20,7 @@ LINE_HEIGHT = 15.6
 
 # Georgia ships with Windows; set STORY_PDF_FONT_DIR to use another regular/bold/italic TTF set.
 DEFAULT_FONTS = {"": "georgia.ttf", "B": "georgiab.ttf", "I": "georgiai.ttf"}
+TABLE_FONT = "consola.ttf"  # every letter is equally wide, so columns line up
 
 
 def _font_dir() -> Path:
@@ -65,7 +66,9 @@ class _Book(FPDF):
         self.set_text_color(30, 30, 30)
 
 
-def build_story_pdf(title: str, author: str, stories: list[Story]) -> tuple[bytes, list[int]]:
+def build_story_pdf(
+    title: str, author: str, stories: list[Story], *, credit: str | None = None,
+) -> tuple[bytes, list[int]]:
     """The PDF, and the page each story starts on (1-based, in `stories` order)."""
     font_dir = _font_dir()
     regular = font_dir / DEFAULT_FONTS[""]
@@ -87,12 +90,13 @@ def build_story_pdf(title: str, author: str, stories: list[Story]) -> tuple[byte
     pdf.multi_cell(0, 28, pdf.safe(title), align="C")
     pdf.ln(10)
     pdf.set_font("Body", "", 12)
-    pdf.multi_cell(0, 16, pdf.safe(author), align="C")
+    pdf.multi_cell(0, 16, pdf.safe(credit or author), align="C")
     pdf.ln(60)
     pdf.set_font("Body", "I", 9)
     pdf.multi_cell(0, 13, "Public-domain text\nA Bookoleaf reading edition", align="C")
 
     starts: list[int] = []
+    has_table_font = False
     for story in stories:
         pdf.add_page()
         starts.append(pdf.page_no())
@@ -117,6 +121,18 @@ def build_story_pdf(title: str, author: str, stories: list[Story]) -> tuple[byte
                 pdf.set_x(MARGIN_X + 22)
                 pdf.multi_cell(PAGE_SIZE[0] - 2 * MARGIN_X - 22, LINE_HEIGHT, text, align="L")
                 pdf.ln(6)
+            elif kind == "pre":
+                lines = block["text"].split("\n")
+                if not has_table_font:
+                    pdf.add_font("Table", "", str(font_dir / TABLE_FONT))
+                    has_table_font = True
+                size = min(9.0, (PAGE_SIZE[0] - 2 * MARGIN_X - 4) / (0.55 * max(map(len, lines))))
+                if pdf.get_y() + len(lines) * size * 1.45 > PAGE_SIZE[1] - MARGIN_BOTTOM and len(lines) < 40:
+                    pdf.add_page()
+                pdf.set_font("Table", "", size)
+                for line in lines:
+                    pdf.cell(0, size * 1.45, line, new_x="LMARGIN", new_y="NEXT")
+                pdf.ln(8)
             elif kind == "break":
                 pdf.ln(4)
                 pdf.set_font("Body", "", BODY_SIZE)

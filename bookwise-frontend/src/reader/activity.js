@@ -1,4 +1,4 @@
-import { recordReading } from '../services/api';
+import { getAuthToken, recordReading } from '../services/api';
 
 const MAX_PAGES_AT_ONCE = 10; // a bigger jump is the slider or contents, not reading
 const recordedStories = new Set();
@@ -18,6 +18,7 @@ export function pagesBetween(from, to) {
 
 /** Add to today's reading. The streak is a bonus, so a failure never disturbs the reader. */
 export function trackReading({ pages, finishedBookId = null }) {
+  if (!getAuthToken()) return Promise.resolve(); // visitors have no streak
   return recordReading({ day: localToday(), pages, bookId: finishedBookId }).catch(() => {});
 }
 

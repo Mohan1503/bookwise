@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import useApiData from '../hooks/useApiData';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { getReaderBackground, listReadingBackgrounds, saveReaderBackground } from '../services/api';
+import { getAuthToken, getReaderBackground, listReadingBackgrounds, saveReaderBackground } from '../services/api';
 import { SCENERY } from './scenery';
 
 /**
@@ -25,6 +25,7 @@ export function useReadingBackground(panelOpen = false) {
   // Restore the reader's preference on mount. If it was deleted or is no longer
   // published, the backend answers with the default (null) and nothing is applied.
   useEffect(() => {
+    if (!getAuthToken()) return undefined;
     let active = true;
     getReaderBackground()
       .then((preference) => {
@@ -54,6 +55,7 @@ export function useReadingBackground(panelOpen = false) {
     setSceneId(null);
     if (!background && !saved) return; // already the default on the account
     setSaved(background);
+    if (!getAuthToken()) return; // a visitor keeps it for this visit
     setSaving(true);
     try {
       const preference = await saveReaderBackground(background?.id ?? null);

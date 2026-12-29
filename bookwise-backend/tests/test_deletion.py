@@ -13,6 +13,7 @@ from app.models.book import Book
 from app.models.bookmark import Bookmark
 from app.models.highlight import Highlight
 from app.models.reading_progress import ReadingProgress
+from app.models.review import Review
 from app.models.user import User
 from app.models.wishlist import Wishlist
 from tests.conftest import API, create_admin_item
@@ -45,6 +46,7 @@ def _reader_activity(client, test_session, reader_headers, book_id, email="reade
     with test_session() as db:
         user = db.query(User).filter_by(email=email).one()
         db.add(Bookmark(user_id=user.id, book_id=UUID(book_id), page_number=3))
+        db.add(Review(user_id=user.id, book_id=UUID(book_id), rating=5))
         db.add(AuditLog(user_id=user.id, book_id=UUID(book_id), entity_type="book", entity_id=book_id, action="read"))
         db.commit()
 

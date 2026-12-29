@@ -7,7 +7,7 @@ export default function Help() {
   return (
     <InfoPage title="Help" intro="Short answers to the questions readers ask most.">
       <h2>Is Bookoleaf free?</h2>
-      <p>Yes. Reading, listening, Kids mode and the AI Reader are all free. You only need an account.</p>
+      <p>Yes. Reading, listening, Kids mode and the AI Reader are all free. You can try one book without an account; after that you need a free one.</p>
 
       <h2>Why can I open some books but not others?</h2>
       <p>
@@ -23,9 +23,22 @@ export default function Help() {
 
       <h2>How do I change the background, text or voice?</h2>
       <p>
-        Use the buttons at the top of the reader. The picture icon changes the background, and the headphones
+        Press the question mark at the top of the reader and it will show you around.
+        The other buttons are there too. The picture icon changes the background, and the headphones
         read the page aloud and let you choose a voice. Voices come from your own device, so they differ between
         phones and computers.
+      </p>
+
+      <h2>Can I read without an account?</h2>
+      <p>
+        Yes, one whole book of your choice. Bookmarks, highlights and the AI Reader need an account. When you create
+        one in the same browser, your page moves with you.
+      </p>
+
+      <h2>Where do the star ratings come from?</h2>
+      <p>
+        Only from readers who signed in and rated the book. You can add, change or delete your own review on the
+        book&rsquo;s page. Everyone can see it with your first name.
       </p>
 
       <h2>Will I lose my page?</h2>
@@ -40,8 +53,8 @@ export default function Help() {
       <h2>How do I change my password?</h2>
       <p>
         Open your <Link to="/profile">profile</Link> and choose <strong>Change password</strong>. If you type a wrong
-        password too many times, sign-in pauses for up to 15 minutes to protect your account. We can&rsquo;t email you a
-        new password yet, so keep it somewhere safe.
+        password too many times, sign-in pauses for up to 15 minutes to protect your account. If you have
+        forgotten it, ask for a <Link to="/forgot-password">link to choose a new one</Link>.
       </p>
 
       {CONTACT_EMAIL || CONTACT_PHONE ? (

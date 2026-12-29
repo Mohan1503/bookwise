@@ -1,0 +1,222 @@
+/* The first-time guide and the "create an account" prompt. Fixed colours: they sit on
+   photos and on every page theme, so they must not follow either. */
+.guide,
+.guide-page {
+  --guide-ink: #14291d;
+  --guide-soft: #4d5f53;
+  --guide-leaf: #1f6b45;
+  --guide-line: #d5dfd0;
+  color: var(--guide-ink);
+}
+
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.guide__shade {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 24, 16, 0.55);
+}
+
+/* With a target, the shadow around the hole does the dimming. */
+.guide.has-target .guide__shade {
+  background: transparent;
+}
+
+.guide__hole {
+  position: fixed;
+  border: 2px solid #fff;
+  border-radius: 14px 4px 14px 4px;
+  box-shadow: 0 0 0 9999px rgba(10, 24, 16, 0.55);
+  pointer-events: none;
+  transition: left 260ms ease, top 260ms ease, width 260ms ease, height 260ms ease;
+}
+
+/* Choosing a background: let the photo show. */
+.guide--scenes .guide__hole {
+  box-shadow: 0 0 0 9999px rgba(10, 24, 16, 0.12);
+}
+
+.guide__card {
+  position: relative;
+  width: min(360px, 100%);
+  max-height: calc(100dvh - 24px);
+  padding: 22px;
+  overflow-y: auto;
+  border-radius: 24px 6px 24px 6px;
+  background: #fff;
+  box-shadow: 0 24px 60px -18px rgba(10, 24, 16, 0.5);
+}
+
+.guide.has-target .guide__card {
+  position: fixed;
+  width: min(360px, calc(100vw - 24px));
+}
+
+.guide__card h1,
+.guide__card h2 {
+  margin: 0 0 8px;
+  color: var(--guide-ink);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.guide__card p {
+  margin: 0;
+  color: var(--guide-soft);
+  line-height: 1.55;
+}
+
+.guide__card strong {
+  color: var(--guide-ink);
+}
+
+.guide__mark {
+  display: inline-block;
+  width: 40px;
+  margin-bottom: 12px;
+  color: var(--guide-leaf);
+}
+
+.guide__mark svg {
+  width: 100%;
+  height: auto;
+}
+
+.guide__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--guide-soft);
+}
+
+.guide__scenes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.guide__scenes button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--guide-line);
+  border-radius: 12px 3px 12px 3px;
+  background: #f3f9f1;
+  color: var(--guide-soft);
+}
+
+.guide__scenes img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guide__scenes button[aria-pressed='true'] {
+  outline: 3px solid var(--guide-leaf);
+  outline-offset: 1px;
+}
+
+.guide__foot,
+.guide__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.guide__count {
+  margin-right: auto;
+  color: var(--guide-soft);
+  font-size: 0.86rem;
+}
+
+.guide__skip {
+  padding: 9px 10px 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--guide-soft);
+  font-weight: 600;
+}
+
+.guide__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--guide-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--guide-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.guide__btn:hover {
+  border-color: var(--guide-leaf);
+}
+
+.guide__btn--main {
+  border-color: var(--guide-leaf);
+  background: var(--guide-leaf);
+  color: #fff;
+}
+
+.guide__btn--main:hover {
+  background: #17553a;
+}
+
+.guide__btn:focus-visible,
+.guide__skip:focus-visible,
+.guide__close:focus-visible,
+.guide__scenes button:focus-visible {
+  outline: 3px solid #7bbf95;
+  outline-offset: 2px;
+}
+
+.guide__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 18px !important;
+}
+
+.guide__more a {
+  color: var(--guide-leaf);
+  font-weight: 600;
+}
+
+.guide-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: linear-gradient(160deg, #dcebd8, #f3f9f1 60%);
+}
+
+.guide-page .guide__card {
+  width: min(460px, 100%);
+  padding: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide__hole { transition: none; }
+}

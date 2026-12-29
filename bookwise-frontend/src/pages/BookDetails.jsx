@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import BookCard from '../components/BookCard';
 import BookCover from '../components/BookCover';
+import BookReviews from '../components/BookReviews';
 import ReadButton from '../components/ReadButton';
 import ReadingTime from '../components/ReadingTime';
 import { BookDetailsSkeleton } from '../components/Skeleton';
@@ -18,6 +19,7 @@ import { bookPageTitle } from '../utils/pageInfo';
 import { getBook, getRelatedBooks, readableFile } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
+import { canGuestOpen } from '../reader/guest';
 import { findBookLinks } from '../utils/openBook';
 import './BookDetails.css';
 
@@ -163,13 +165,19 @@ export default function BookDetails() {
 
               <p className="details__note">
                 {canRead
-                  ? `Read it online in your browser${isAuthenticated ? '; your page is saved as you go.' : ' after signing in with a free account.'}`
+                  ? isAuthenticated
+                    ? 'Read it online in your browser; your page is saved as you go.'
+                    : canGuestOpen(book.id)
+                      ? 'Try it now without an account. After your first book, a free account opens all the others.'
+                      : 'You’ve had your free try. Create a free account to read this one too.'
                   : 'We can’t offer this book here, but it’s worth finding. These links open other websites.'}
               </p>
             </div>
           </div>
         </div>
       </div>
+
+      <BookReviews key={book.id} book={book} />
 
       {related.length > 0 ? (
         <section className="section section--tight section--related">

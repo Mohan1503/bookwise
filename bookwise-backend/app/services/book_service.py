@@ -11,6 +11,7 @@ from app.models.author import Author
 from app.models.book import Book
 from app.models.category import Category
 from app.models.publisher import Publisher
+from app.models.user import User
 from app.repositories.book_repository import BookRepository
 
 
@@ -81,6 +82,16 @@ class BookService:
     def ensure_public_read_access(self, book: Book) -> None:
         if book.visibility != "PUBLIC" or book.status != "PUBLISHED":
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Book is not publicly accessible.")
+
+    def ensure_can_read(self, book: Book, reader: User | None) -> None:
+        """Visitors may open public-domain books; anything else needs an account."""
+        self.ensure_public_read_access(book)
+        if reader is None and book.rights_status != "Public domain":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Sign in to read this book.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     def _ensure_publisher_exists(self, publisher_id: UUID | None) -> None:
         if publisher_id is None:

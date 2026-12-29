@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { changePassword as changePasswordRequest, deleteAccount as deleteAccountRequest, getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
+import { moveGuestPlace } from '../reader/guest';
 import { clearStoryProgress } from '../reader/storyProgress';
 import { isValidEmail, MIN_PASSWORD, STORAGE_KEYS } from '../utils/auth';
 
@@ -89,7 +90,9 @@ export function AuthProvider({ children }) {
     if (!password) return { success: false, error: 'Password is required.' };
     try {
       const response = await loginRequest({ email: normalizedEmail, password });
-      return { success: true, user: persistSession(response, remember) };
+      const signedIn = persistSession(response, remember);
+      await moveGuestPlace();
+      return { success: true, user: signedIn };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -114,7 +117,9 @@ export function AuthProvider({ children }) {
     if (!acceptTerms) return { success: false, error: 'Please accept the terms to continue.' };
     try {
       const response = await register({ name: trimmedName, email: normalizedEmail, password });
-      return { success: true, user: persistSession(response, remember) };
+      const joined = persistSession(response, remember);
+      await moveGuestPlace();
+      return { success: true, user: joined };
     } catch (error) {
       return { success: false, error: error.message };
     }

@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     AUTH_SECRET_KEY: str = "development-only-change-me-32-characters"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=10080, gt=0)
     CORS_ALLOW_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # "Forgot password" emails, sent through Brevo. Off until both of the first two are set.
+    BREVO_API_KEY: str = ""
+    EMAIL_FROM: str = ""  # a sender address verified in Brevo
+    FRONTEND_URL: str = "http://localhost:5173"  # where the link in the email opens
+    PASSWORD_RESET_MINUTES: int = Field(default=30, gt=0)
     ADMIN_UPLOADS_ENABLED: bool = False
     MAX_UPLOAD_SIZE_MB: int = 50
     STORAGE_ROOT: str = "storage"
@@ -107,6 +112,10 @@ class Settings(BaseSettings):
     @property
     def storage_root_path(self) -> Path:
         return self.project_root / self.STORAGE_ROOT
+
+    @property
+    def email_ready(self) -> bool:
+        return bool(self.BREVO_API_KEY.strip() and self.EMAIL_FROM.strip())
 
     @property
     def cors_allow_origins(self) -> list[str]:

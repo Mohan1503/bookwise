@@ -1,6 +1,8 @@
 // Cover drawings for Bookoleaf's own story collections (and novels without a published cover), by book slug.
 // Each scene is drawn inside the window of StoryArt.jsx: about x 46-254, y 160-392.
 
+import { MOTIVATION_ART } from './motivationArtScenes';
+
 const stars = (points, fill = '#ffe9b8') => points.map(([x, y, r = 1.4]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={fill} />);
 
 const blossoms = (points, fill, heart, size = 6) => points.map(([x, y]) => (
@@ -35,6 +37,8 @@ const wheat = (x, y, height, lean) => (
 );
 
 export const STORY_ART = {
+  ...MOTIVATION_ART,
+
   // The poison tree growing in the courtyard of Nagendra's house.
   'the-poison-tree': {
     base: '#3b2352', deep: '#1b0f2c', accent: '#e9b65a', sky: ['#f3a76b', '#8c3f6b'],

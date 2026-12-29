@@ -297,7 +297,7 @@ export default function Home() {
             <div className="section-head__text">
               <span className="eyebrow">What you can do</span>
               <h2 className="section-title">Everything in Bookoleaf</h2>
-              <p className="section-subtitle">All of it is free with an account.</p>
+              <p className="section-subtitle">Try one book without signing up. Everything is free with an account.</p>
             </div>
           </div>
           <div className="home-features__grid home-row">

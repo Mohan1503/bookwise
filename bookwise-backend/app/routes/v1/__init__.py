@@ -19,6 +19,8 @@ from app.routes.v1.reader import router as reader_router
 from app.routes.v1.reading_activity import router as reading_activity_router
 from app.routes.v1.reading_backgrounds import reader_router as reader_backgrounds_router
 from app.routes.v1.reading_backgrounds import router as reading_backgrounds_router
+from app.routes.v1.reviews import admin_router as admin_reviews_router
+from app.routes.v1.reviews import router as reviews_router
 from app.routes.v1.stories import router as stories_router
 from app.routes.v1.users import router as users_router
 from app.routes.v1.wishlist import router as wishlist_router
@@ -46,3 +48,5 @@ api_router.include_router(reading_backgrounds_router)
 api_router.include_router(annotations_router)
 api_router.include_router(ai_reader_router)
 api_router.include_router(stories_router)
+api_router.include_router(reviews_router)
+api_router.include_router(admin_reviews_router)

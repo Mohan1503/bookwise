@@ -1,9 +1,11 @@
 """Splitting Project Gutenberg novels into chapters, and the list of novels."""
 import re
 
-from app.novels.catalogue import NOVELS
+import pytest
+
+from app.novels.chapters import Heading, split_headings
 from app.novels.text import split_chapters
-from app.scripts.add_novels import CATEGORIES
+from app.scripts.add_novels import CATEGORIES, LIBRARY
 
 BODY = "It was a long day and nothing much happened, " * 10
 
@@ -38,8 +40,37 @@ def test_opening_capitals_become_normal_words():
 
 
 def test_catalogue_entries_are_complete():
-    assert len({novel.slug for novel in NOVELS}) == len(NOVELS)
-    for novel in NOVELS:
+    assert len({novel.slug for novel in LIBRARY}) == len(LIBRARY)
+    for novel in LIBRARY:
         assert re.fullmatch(r"[a-z0-9-]+", novel.slug)
         assert set(novel.categories) <= set(CATEGORIES)
         assert novel.chapters > 0 and len(novel.description) > 60
+
+
+def test_named_headings_keep_notes_tables_and_every_word():
+    text = _book(
+        "CONTENTS\n\nI. FIRST THINGS   7\n\nI. FIRST\nTHINGS\n\nHe kept accounts, [1] as shown:\n\n"
+        "    Rice,.......  $1.73\n    Rye meal,...  1.04    Cheaper\n\n[1] A printed note.\n\n"
+        "And so he went on.\n\nII\n\nLAST THINGS.\n\nShort.\n\nADVERTISEMENTS\n\nBuy more books"
+    )
+    chapters = split_headings(
+        text, [Heading("I. FIRST THINGS", "Chapter I"), Heading("II LAST THINGS", "Chapter II")], end="ADVERTISEMENTS")
+
+    assert [item.title for item in chapters] == ["Chapter I", "Chapter II", "Notes"]
+    assert [block["type"] for block in chapters[0].blocks] == ["p", "pre", "p"]
+    assert chapters[0].blocks[0]["text"] == "He kept accounts,¹ as shown:"
+    assert chapters[0].blocks[1]["text"].split("\n")[1] == "Rye meal,...  1.04    Cheaper"
+    assert chapters[1].blocks == [{"type": "p", "text": "Short."}]
+    assert chapters[2].blocks == [{"type": "p", "text": "1. A printed note."}]
+
+
+def test_a_missing_heading_is_an_error():
+    with pytest.raises(ValueError, match="CHAPTER X"):
+        split_headings(_book(BODY), [Heading("CHAPTER X", "Chapter X")])
+
+
+def test_skipped_notes_leave_no_mark():
+    text = _book("ONE\n\nFirst[1] and second.[2]\n\nNOTES\n\n[1]An editor's note.\n\n[2]The author's note.")
+    chapters = split_headings(text, [Heading("ONE", "One")], notes_after="NOTES", skip_notes=("1",))
+    assert chapters[0].blocks[0]["text"] == "First and second.¹"
+    assert "editor" not in str(chapters)

@@ -189,3 +189,26 @@
     font-size: 1.65rem;
   }
 }
+
+.auth-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--leaf);
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+.auth-card__switch .auth-link {
+  font-size: inherit;
+}
+
+.auth-card__address {
+  overflow-wrap: anywhere;
+}

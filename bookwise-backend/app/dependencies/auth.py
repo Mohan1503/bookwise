@@ -66,6 +66,46 @@ def create_access_token(user: User) -> str:
     return f"{encoded_payload}.{_b64encode(signature)}"
 
 
+def _reset_signature(encoded_payload: str) -> str:
+    # "reset:" keeps these links and sign-in tokens from ever being used as each other.
+    digest = hmac.new(settings.AUTH_SECRET_KEY.encode(), f"reset:{encoded_payload}".encode(), hashlib.sha256)
+    return _b64encode(digest.digest())
+
+
+def _reset_mark(user: User) -> str:
+    """Changes with the password or the email address, so a link works once and only for that address."""
+    message = f"reset:{user.email}:{user.password_hash}"
+    return _b64encode(hmac.new(settings.AUTH_SECRET_KEY.encode(), message.encode(), hashlib.sha256).digest()[:16])
+
+
+def create_reset_token(user: User) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.PASSWORD_RESET_MINUTES)
+    payload = {"sub": str(user.id), "mark": _reset_mark(user), "exp": int(expires.timestamp())}
+    encoded = _b64encode(json.dumps(payload, separators=(",", ":")).encode())
+    return f"{encoded}.{_reset_signature(encoded)}"
+
+
+def user_from_reset_token(db: Session, token: str) -> User | None:
+    """The account a reset link belongs to, or None if it is wrong, expired or already used."""
+    try:
+        encoded, signature = token.split(".", 1)
+        if not hmac.compare_digest(signature.encode(), _reset_signature(encoded).encode()):
+            return None
+        payload = json.loads(_b64decode(encoded))
+        if int(payload["exp"]) <= int(datetime.now(timezone.utc).timestamp()):
+            return None
+        user_id, mark = UUID(payload["sub"]), str(payload["mark"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    # Locked, so two uses of the same link at once cannot both succeed.
+    user = db.execute(
+        select(User).where(User.id == user_id, User.is_active.is_(True)).with_for_update()
+    ).scalar_one_or_none()
+    if user is None or not hmac.compare_digest(mark.encode(), _reset_mark(user).encode()):
+        return None
+    return user
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -103,6 +143,19 @@ def get_current_user(
     if user is None or not hmac.compare_digest(password_mark.encode(), _password_mark(user).encode()):
         raise unauthorized
     return user
+
+
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """The signed-in reader, or None for a visitor (or an expired sign-in)."""
+    if credentials is None:
+        return None
+    try:
+        return get_current_user(credentials, db)
+    except HTTPException:
+        return None
 
 
 def is_superadmin(db: Session, user: User) -> bool:

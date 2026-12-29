@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Heart } from 'lucide-react';
+import { BookOpen, Heart, Star } from 'lucide-react';
 import BookCover from './BookCover';
+import useApiData from '../hooks/useApiData';
+import { getRatings } from '../services/api';
 import { useWishlist } from '../context/WishlistContext';
 import { readPath } from '../utils/openBook';
 import './BookCard.css';
@@ -13,6 +15,8 @@ export default function BookCard({ book }) {
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   const saved = isInWishlist(book.id);
+  // One shared, cached request for all the cards on a page.
+  const rating = useApiData(getRatings).data?.find((item) => item.book_id === book.id);
   const readTo = readPath(book);
 
   function handleWishlist() {
@@ -38,6 +42,12 @@ export default function BookCard({ book }) {
       <div className="book-card__body">
         <div className="book-card__meta">
           <span className="book-card__author">{book.author}</span>
+          {rating ? (
+            <span className="book-card__rating" title={`Rated by ${rating.count} ${rating.count === 1 ? 'reader' : 'readers'}`}>
+              <Star size={13} fill="currentColor" aria-hidden="true" />
+              <span className="sr-only">Rated </span>{rating.average.toFixed(1)}
+            </span>
+          ) : null}
         </div>
 
         <h3 className="book-card__title">

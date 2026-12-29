@@ -287,6 +287,9 @@ def test_private_book_download_is_forbidden(monkeypatch):
             if book.visibility != "PUBLIC" or book.status != "PUBLISHED":
                 raise HTTPException(status_code=403, detail="Book is not publicly accessible.")
 
+        def ensure_can_read(self, book, _reader):
+            self.ensure_public_read_access(book)
+
     from app.dependencies.auth import get_current_user
 
     monkeypatch.setattr(book_routes, "BookService", FakeBookService)

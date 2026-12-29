@@ -330,3 +330,6 @@
 @media (max-width: 640px) {
   .tale:not(.tale--kids) .tale__back span { display: none; }
 }
+
+.kids__grownups { margin: 22px 0 0; font-size: 1rem; }
+.kids__grownups a { color: inherit; font-weight: 700; text-decoration: underline; }

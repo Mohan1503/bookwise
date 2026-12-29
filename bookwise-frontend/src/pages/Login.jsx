@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { safeReturn } from '../utils/auth';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './Auth.css';
 
@@ -9,7 +10,7 @@ export default function Login({ adminOnly = false }) {
   const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const returnTo = searchParams.get('returnTo');
+  const returnTo = safeReturn(searchParams.get('returnTo'));
 
   const [form, setForm] = useState({
     email: '',
@@ -158,6 +159,7 @@ export default function Login({ adminOnly = false }) {
             />
             <span>Remember me</span>
           </label>
+          <Link to="/forgot-password" state={{ email: form.email }} className="auth-link">Forgot password?</Link>
         </div>
 
         <button
@@ -177,7 +179,7 @@ export default function Login({ adminOnly = false }) {
 
       {adminOnly ? null : (
         <p className="auth-card__switch">
-          New to Bookoleaf? <Link to="/signup">Create an account</Link>
+          New to Bookoleaf? <Link to={`/signup${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}>Create an account</Link>
         </p>
       )}
     </div>

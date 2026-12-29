@@ -9,7 +9,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_optional_user
 from app.models.user import User
 from app.schemas.books import BookListResponse, BookResponse
 from app.services.book_service import BookService
@@ -108,15 +108,15 @@ def book_cover(book_id: UUID, db: Session = Depends(get_db)):
 def download_book_pdf(
     book_id: UUID,
     file_id: UUID,
-    _reader: User = Depends(get_current_user),
+    reader: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Stream a book's PDF to a signed-in reader (used by the in-app reader)."""
+    """Stream a book's PDF to the in-app reader. Visitors can open public-domain books."""
     service = BookService(db)
     book = service.get_book_by_id(book_id)
     if not book:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
-    service.ensure_public_read_access(book)
+    service.ensure_can_read(book, reader)
 
     book_file = next(
         (

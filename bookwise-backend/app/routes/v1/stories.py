@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, load_only, selectinload
 
 from app.database.session import get_db
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_optional_user
 from app.models.book import Book
 from app.models.story_section import StorySection
 from app.models.user import User
@@ -114,11 +114,12 @@ def story_collection(book_id: UUID, db: Session = Depends(get_db)):
 def read_story(
     book_id: UUID,
     position: int,
-    _reader: User = Depends(get_current_user),
+    reader: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """One story's text, for a signed-in reader (like the book PDFs)."""
+    """One story's text. Visitors can read public-domain books (like the book PDFs)."""
     book = _story_book(db, book_id)
+    BookService(db).ensure_can_read(book, reader)
     story = db.execute(
         select(StorySection).where(StorySection.book_id == book.id, StorySection.position == position)
     ).scalar_one_or_none()

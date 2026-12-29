@@ -106,16 +106,26 @@ the API does not return a presigned URL. Deleting a book also attempts to remove
 its stored objects; a storage cleanup error prevents deleting the database
 record.
 
-## Adding public-domain novels
+## Forgot password
+
+`POST /api/v1/auth/forgot-password` emails a link that works once, for 30 minutes
+(`PASSWORD_RESET_MINUTES`); `POST /api/v1/auth/reset-password` sets the new password and signs
+the account out everywhere. Links are signed, not stored, so there is no table for them.
+Emails go through Brevo's web API because Render's free servers block SMTP. Set
+`BREVO_API_KEY`, `EMAIL_FROM` (a sender verified in Brevo) and `FRONTEND_URL`; without the
+first two the endpoint answers 503.
+
+## Adding public-domain novels and self-motivation books
 
 ```bash
 python -m app.scripts.add_novels                  # add any that are missing
 python -m app.scripts.add_novels --only dracula   # just one
 ```
 
-The 20 novels are listed in `app/novels/catalogue.py`. Each is downloaded from Project
+The 20 novels are listed in `app/novels/catalogue.py` and the 10 self-motivation books in
+`app/novels/motivation.py`. Each is downloaded from Project
 Gutenberg, split into chapters, typeset as a PDF and prepared for the AI Reader. The script
-needs the Georgia font (included with Windows; set `STORY_PDF_FONT_DIR` for another one).
+needs the Georgia and Consolas fonts (included with Windows; set `STORY_PDF_FONT_DIR` for another one).
 Only add books that are out of copyright where your readers are.
 
 ## Reading streak and yearly goal
@@ -177,7 +187,8 @@ authentication; do not expose admin routes to an untrusted network.
 The frontend uses these `/api/v1` routes:
 
 - `GET /books` (add `readable=true` for books with a PDF), `/books/featured`, `/books/recent`, `/books/{id}`, `/books/{id}/related`, and `/books/{id}/cover`
-- `GET /books/{id}/files/{file_id}/download`: streams a published book's PDF to a **signed-in** reader (used by the online reader)
+- `GET /books/{id}/files/{file_id}/download`: streams a published book's PDF for the online reader. Visitors can open books whose `rights_status` is `Public domain`; others need a sign-in. The site itself lets a visitor try one book (remembered in their browser), then asks them to join
+- `GET /reviews/summary`, `GET /reviews/books/{book_id}`, and `PUT` or `DELETE /reviews/books/{book_id}` for the reader's own review; admins hide reviews with `PATCH /admin/reviews/{id}`
 - `GET /categories`
 - `POST /auth/register`, `POST /auth/login`
 - `GET /users/me`, `PATCH /users/me`

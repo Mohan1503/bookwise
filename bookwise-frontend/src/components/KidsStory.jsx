@@ -29,7 +29,7 @@ function Words({ parts, current, onPick }) {
 }
 
 /** A story as a picture book for children: one card at a time (see reader/kidsStory.js). */
-export default function KidsStory({ story, cards, index, onTurn, current, listen, stars, bookId }) {
+export default function KidsStory({ story, cards, index, onTurn, current, listen, stars, bookId, guest }) {
   const card = cards[index];
   const touchX = useRef(null);
   const last = cards.length - 1;
@@ -117,6 +117,9 @@ export default function KidsStory({ story, cards, index, onTurn, current, listen
                 <Link className="kids__button kids__button--go" to="/stories">Choose another book</Link>
               )}
             </div>
+            {guest ? (
+              <p className="kids__grownups">Grown-ups: <Link to={`/signup?returnTo=${encodeURIComponent(`/stories/${bookId}`)}`}>create a free account</Link> to open every book.</p>
+            ) : null}
           </div>
         ) : null}
       </section>
@@ -130,7 +133,7 @@ export default function KidsStory({ story, cards, index, onTurn, current, listen
           <ArrowLeft size={28} aria-hidden="true" /> <span>Back</span>
         </button>
         {listen.supported && card.type !== 'end' ? (
-          <div className="kids__listen">
+          <div className="kids__listen" data-tour="kids-read">
             <button type="button" className="kids__button kids__button--listen" onClick={listen.toggle}>
               {listen.playing ? <Pause size={26} aria-hidden="true" /> : <Volume2 size={26} aria-hidden="true" />}
               {listen.playing ? 'Pause' : 'Read to me'}
@@ -140,7 +143,7 @@ export default function KidsStory({ story, cards, index, onTurn, current, listen
             </button>
           </div>
         ) : <span />}
-        <button type="button" className="kids__button kids__button--turn kids__button--go" onClick={() => onTurn(1)} disabled={index === last} aria-label="Next page">
+        <button type="button" className="kids__button kids__button--turn kids__button--go" onClick={() => onTurn(1)} disabled={index === last} aria-label="Next page" data-tour="kids-next">
           <span>{index === 0 ? 'Start' : 'Next'}</span> <ArrowRight size={28} aria-hidden="true" />
         </button>
       </div>

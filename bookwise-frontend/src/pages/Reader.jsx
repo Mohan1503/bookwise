@@ -18,6 +18,7 @@ import {
   NotebookPen,
   Trash2,
   ChevronRight,
+  CircleHelp,
   Coffee,
   Image as ImageIcon,
   List,
@@ -45,11 +46,18 @@ import {
   updateHighlight,
 } from '../services/api';
 import { openPdf, readOutline, renderPage, renderTextLayer } from '../reader/pdf';
+import { READER_STEPS } from '../reader/tourSteps';
+import { useTour } from '../reader/useTour';
+import { guestBook, isGuest, saveGuestPlace, startGuestBook } from '../reader/guest';
 import { pagesBetween, trackReading } from '../reader/activity';
 import { backgroundSrc } from '../reader/scenery';
 import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, pageSentences, speechSupported, useListen, useVoices } from '../reader/useListen';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
+import JoinPrompt from '../components/JoinPrompt';
+import ReaderTour from '../components/ReaderTour';
+import { FreeBookNeedsAccount } from '../components/ReaderAccess';
+import { useAuth } from '../context/AuthContext';
 import VoiceSelect from '../components/VoiceSelect';
 import StudyPanel from '../components/StudyPanel';
 import './Reader.css';
@@ -335,6 +343,9 @@ export default function Reader() {
 }
 
 function BookReader({ bookId, requestedPage }) {
+  const guest = !useAuth().isAuthenticated;
+  const [join, setJoin] = useState(null); // what a visitor needs an account for
+  const closeJoin = useCallback(() => setJoin(null), []);
   const [load, setLoad] = useState({ status: 'loading', progress: 0, message: '' });
   const [book, setBook] = useState(null);
   const [pdf, setPdf] = useState(null);
@@ -370,6 +381,7 @@ function BookReader({ bookId, requestedPage }) {
   const [voiceURI, setVoiceURI] = useLocalStorage('bookwise.reader.voice', '');
   const voices = useVoices(listenOpen);
   const readingBackground = useReadingBackground(backgroundOpen);
+  const tour = useTour('reader', load.status === 'ready');
 
   const totalPages = pdf?.numPages ?? 0;
   const zoom = ZOOM_LEVELS[zoomIndex];
@@ -404,7 +416,7 @@ function BookReader({ bookId, requestedPage }) {
       try {
         const [bookData, saved] = await Promise.all([
           getBook(bookId),
-          getReadingProgress(bookId).catch(() => null),
+          isGuest() ? { current_page: guestBook()?.page } : getReadingProgress(bookId).catch(() => null),
         ]);
         if (!active) return;
         setBook(bookData);
@@ -434,8 +446,9 @@ function BookReader({ bookId, requestedPage }) {
         if (!linked && startPage > 1) setResumedFrom(startPage);
         setPdf(doc);
         setLoad({ status: 'ready', progress: 1, message: '' });
+        startGuestBook(bookId, bookData.title);
         readOutline(doc).then((items) => active && setOutline(items)).catch(() => {});
-        getBookAnnotations(bookId).then((data) => active && setAnnotations(data)).catch(() => {});
+        if (!isGuest()) getBookAnnotations(bookId).then((data) => active && setAnnotations(data)).catch(() => {});
       } catch (error) {
         if (active) setLoad({ status: 'error', progress: 0, message: error.message, code: error.status });
       }
@@ -491,6 +504,14 @@ function BookReader({ bookId, requestedPage }) {
   useEffect(() => {
     if (!pdf) return undefined;
     const timer = window.setTimeout(() => {
+      if (isGuest()) {
+        saveGuestPlace(bookId, lastVisible, pdf.numPages);
+        setSaveState('saved');
+        const opened = countedPageRef.current === null;
+        countedPageRef.current = lastVisible;
+        if (!opened && lastVisible >= pdf.numPages) setJoin('finished');
+        return;
+      }
       saveReadingProgress({ bookId, page: lastVisible, totalPages: pdf.numPages })
         .then(() => {
           setSaveState('saved');
@@ -623,6 +644,10 @@ function BookReader({ bookId, requestedPage }) {
 
   const toggleBookmark = useCallback(async () => {
     if (!bookmarkPage) return;
+    if (guest) {
+      setJoin('bookmark');
+      return;
+    }
     try {
       if (currentBookmark) {
         await deleteBookmark(currentBookmark.id);
@@ -638,7 +663,7 @@ function BookReader({ bookId, requestedPage }) {
     } catch (error) {
       showActionError(error);
     }
-  }, [bookId, bookmarkPage, currentBookmark, showActionError]);
+  }, [bookId, bookmarkPage, currentBookmark, showActionError, guest]);
 
   // Selecting text on a page offers highlight colours.
   useEffect(() => {
@@ -663,6 +688,10 @@ function BookReader({ bookId, requestedPage }) {
     if (!pending) return;
     setSelectionMenu(null);
     window.getSelection()?.removeAllRanges();
+    if (guest) {
+      setJoin('highlight');
+      return;
+    }
     try {
       const created = await createHighlight({ bookId, page: pending.page, text: pending.text, color, rects: pending.rects });
       setAnnotations((current) => ({ ...current, highlights: [...current.highlights, created] }));
@@ -716,6 +745,10 @@ function BookReader({ bookId, requestedPage }) {
   }
 
   function togglePanel(panel, job = null) {
+    if (guest && panel === 'study') {
+      setJoin('study');
+      return;
+    }
     readingBackground.setPreview(undefined);
     setContentsOpen((open) => (panel === 'contents' ? !open : false));
     setNotesOpen((open) => (panel === 'notes' ? !open : false));
@@ -886,6 +919,7 @@ function BookReader({ bookId, requestedPage }) {
             <button
               type="button"
               className={`reader__icon-btn${listenOpen ? ' is-active' : ''}`}
+              data-tour="listen"
               onClick={toggleListen}
               aria-pressed={listenOpen}
               aria-label={listenOpen ? 'Stop listening' : 'Listen to this book'}
@@ -897,6 +931,7 @@ function BookReader({ bookId, requestedPage }) {
           <button
             type="button"
             className={`reader__icon-btn${study ? ' is-active' : ''}`}
+            data-tour="study"
             onClick={() => togglePanel('study')}
             aria-label="AI study help"
             aria-expanded={Boolean(study)}
@@ -907,6 +942,7 @@ function BookReader({ bookId, requestedPage }) {
           <button
             type="button"
             className={`reader__icon-btn reader__bookmark-btn${currentBookmark ? ' is-active' : ''}`}
+            data-tour="bookmark"
             onClick={toggleBookmark}
             aria-pressed={Boolean(currentBookmark)}
             aria-label={currentBookmark ? `Remove bookmark from page ${bookmarkPage}` : `Bookmark page ${bookmarkPage}`}
@@ -927,6 +963,7 @@ function BookReader({ bookId, requestedPage }) {
           <button
             type="button"
             className={`reader__icon-btn${backgroundOpen ? ' is-active' : ''}`}
+            data-tour="background"
             onClick={() => togglePanel('background')}
             aria-label="Reading background"
             aria-expanded={backgroundOpen}
@@ -945,7 +982,7 @@ function BookReader({ bookId, requestedPage }) {
               <List size={19} />
             </button>
           ) : null}
-          <div className="reader__zoom" role="group" aria-label="Zoom">
+          <div className="reader__zoom" data-tour="zoom" role="group" aria-label="Zoom">
             <button type="button" className="reader__icon-btn" onClick={() => setZoomIndex((index) => Math.max(0, index - 1))} disabled={zoomIndex === 0} aria-label="Zoom out">
               <Minus size={17} />
             </button>
@@ -979,7 +1016,7 @@ function BookReader({ bookId, requestedPage }) {
               <Columns2 size={17} />
             </button>
           </div>
-          <button type="button" className="reader__icon-btn" onClick={cycleTheme} aria-label={`Theme: ${activeTheme.label}. Switch theme`} title={`${activeTheme.label} theme`}>
+          <button type="button" className="reader__icon-btn" onClick={cycleTheme} data-tour="theme" aria-label={`Theme: ${activeTheme.label}. Switch theme`} title={`${activeTheme.label} theme`}>
             <ThemeIcon size={18} />
           </button>
           {document.fullscreenEnabled ? (
@@ -987,6 +1024,9 @@ function BookReader({ bookId, requestedPage }) {
               {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
             </button>
           ) : null}
+          <button type="button" className="reader__icon-btn" onClick={tour.start} data-tour="guide" aria-label="Show me around" title="Show me around">
+            <CircleHelp size={18} />
+          </button>
         </div>
       </header>
 
@@ -1211,7 +1251,7 @@ function BookReader({ bookId, requestedPage }) {
           </span>
         </div>
 
-        <button type="button" className="reader__nav-btn" onClick={nextPage} disabled={atEnd}>
+        <button type="button" className="reader__nav-btn" onClick={nextPage} disabled={atEnd} data-tour="next">
           <span>{atEnd ? 'Finished' : 'Next'}</span> <ChevronRight size={18} aria-hidden="true" />
         </button>
       </footer>
@@ -1274,11 +1314,15 @@ function BookReader({ bookId, requestedPage }) {
           </form>
         </Popover>
       ) : null}
+
+      {tour.open ? <ReaderTour steps={READER_STEPS} guest={guest} background={readingBackground} onClose={tour.close} /> : null}
+      {join ? <JoinPrompt reason={join} onClose={closeJoin} /> : null}
     </div>
   );
 }
 
 function ReaderStatus({ load, book, backTo }) {
+  if (load.code === 401) return <FreeBookNeedsAccount title={book?.title} />;
   if (load.status === 'unavailable' || load.status === 'error') {
     const unavailable = load.status === 'unavailable' || load.code === 404 || load.code === 403;
     return (

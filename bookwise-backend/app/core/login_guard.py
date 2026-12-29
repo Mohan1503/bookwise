@@ -19,7 +19,7 @@ _attempts: dict[str, list[float]] = {}
 _lock = threading.Lock()
 
 
-def start_attempt(key: str) -> None:
+def start_attempt(key: str, *, limit: int = MAX_ATTEMPTS, problem: str = "Too many wrong passwords.") -> None:
     """Count an attempt before checking its password, so parallel guesses cannot slip past."""
     now = time.monotonic()
     with _lock:
@@ -27,12 +27,12 @@ def start_attempt(key: str) -> None:
             for old in [k for k, times in _attempts.items() if now - times[-1] >= WINDOW_SECONDS]:
                 del _attempts[old]
         recent = [moment for moment in _attempts.get(key, []) if now - moment < WINDOW_SECONDS]
-        if len(recent) >= MAX_ATTEMPTS:
+        if len(recent) >= limit:
             wait = max(1, math.ceil(recent[0] + WINDOW_SECONDS - now))
             minutes = math.ceil(wait / 60)
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=f"Too many wrong passwords. Try again in {minutes} minute{'' if minutes == 1 else 's'}.",
+                detail=f"{problem} Try again in {minutes} minute{'' if minutes == 1 else 's'}.",
                 headers={"Retry-After": str(wait)},
             )
         _attempts[key] = [*recent, now]

@@ -81,7 +81,8 @@ those answers are clearly labelled.
   about 410 MB, which fits a 512 MB server.
 - **The database enforces the rules:** unique constraints stop two saves arriving
   together from creating duplicate progress or wishlist rows.
-- **Files stay private:** PDFs are only sent to signed-in readers, through the API.
+- **Files stay private:** PDFs are only sent through the API. Visitors can open public-domain books; the site lets them
+  try one, then asks them to join.
 
 ## Run it locally
 

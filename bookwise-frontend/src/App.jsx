@@ -6,10 +6,13 @@ import ErrorBoundary from './components/ErrorBoundary';
 import RouteTitle from './components/RouteTitle';
 import ServerNotice from './components/ServerNotice';
 import ProtectedRoute from './components/ProtectedRoute';
+import ReaderAccess from './components/ReaderAccess';
 import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Home from './pages/Home';
 import './App.css';
 
@@ -43,6 +46,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminBooks = lazy(() => import('./pages/admin/AdminBooks'));
 const AdminBookEditor = lazy(() => import('./pages/admin/AdminBookEditor'));
 const AdminReadingBackgrounds = lazy(() => import('./pages/admin/AdminReadingBackgrounds'));
+const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
 const AdminEntityManager = lazy(() => import('./pages/admin/AdminEntityManager'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
@@ -89,27 +93,27 @@ export default function App() {
                 <Route path="/" element={<Home />} />
               </Route>
 
-              {/* Online reader: full screen, signed-in readers only */}
+              {/* Online reader: full screen; visitors can open one book */}
               <Route
                 path="/read/:id"
                 element={
-                  <ProtectedRoute>
+                  <ReaderAccess>
                     <Suspense fallback={<div className="reader-loading" role="status">Opening the reader…</div>}>
                       <Reader />
                     </Suspense>
-                  </ProtectedRoute>
+                  </ReaderAccess>
                 }
               />
 
-              {/* Story reader: full screen, signed-in readers only */}
+              {/* Story reader: full screen; visitors can open one book */}
               <Route
                 path="/stories/:bookId/:position"
                 element={
-                  <ProtectedRoute>
+                  <ReaderAccess>
                     <Suspense fallback={<div className="reader-loading" role="status">Opening the story…</div>}>
                       <StoryReader />
                     </Suspense>
-                  </ProtectedRoute>
+                  </ReaderAccess>
                 }
               />
 
@@ -117,6 +121,8 @@ export default function App() {
               <Route element={<AuthLayout />}>
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/admin/login" element={<Login adminOnly />} />
               </Route>
 
@@ -160,6 +166,7 @@ export default function App() {
                 <Route path="books/new" element={page(AdminBookEditor)} />
                 <Route path="books/:bookId" element={page(AdminBookEditor)} />
                 <Route path="reading-backgrounds" element={page(AdminReadingBackgrounds)} />
+                <Route path="reviews" element={page(AdminReviews)} />
                 <Route path="authors" element={page(AdminEntityManager, { kind: 'authors' })} />
                 <Route path="categories" element={page(AdminEntityManager, { kind: 'categories' })} />
                 <Route path="publishers" element={page(AdminEntityManager, { kind: 'publishers' })} />

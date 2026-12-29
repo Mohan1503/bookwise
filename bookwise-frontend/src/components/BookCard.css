@@ -161,3 +161,12 @@
   font-weight: 700;
   box-shadow: 0 6px 14px -6px rgba(31, 107, 69, 0.8);
 }
+
+.book-card__rating {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}

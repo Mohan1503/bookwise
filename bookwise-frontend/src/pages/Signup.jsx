@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { MIN_PASSWORD } from '../utils/auth';
+import { MIN_PASSWORD, safeReturn } from '../utils/auth';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './Auth.css';
 
@@ -11,6 +11,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default function Signup() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = safeReturn(searchParams.get('returnTo'));
 
   const [form, setForm] = useState({
     name: '',
@@ -76,7 +78,7 @@ export default function Signup() {
     }
 
     setStatus('success');
-    navigate('/', { replace: true });
+    navigate(returnTo || '/', { replace: true });
   }
 
   const passwordStrength = (() => {
@@ -285,7 +287,7 @@ export default function Signup() {
       </form>
 
       <p className="auth-card__switch">
-        Already have an account? <Link to="/login">Sign in</Link>
+        Already have an account? <Link to={`/login${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}>Sign in</Link>
       </p>
     </div>
   );

@@ -23,7 +23,9 @@ class Novel:
     chapters: int  # how many the splitter must find
     chapter: str  # regex for a chapter heading
     isbn: str | None = None  # an edition whose cover Open Library has
-    split: dict = field(default_factory=dict)  # other options for split_chapters
+    split: dict = field(default_factory=dict)  # other options for split_chapters (or split_headings)
+    headings: list | None = None  # name every heading instead of giving a `chapter` pattern
+    credit: str | None = None  # for the title page, if it says more than the author's name
 
 
 DOYLE = ("arthur-conan-doyle", "Arthur Conan Doyle")

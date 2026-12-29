@@ -978,3 +978,21 @@
   border-radius: 999px;
   background: var(--tale-bar);
 }
+
+/* A visitor's invitation to join, at the end of a story */
+.tale__join {
+  --guide-ink: #14291d;
+  --guide-leaf: #1f6b45;
+  --guide-line: #d5dfd0;
+  margin: 28px 0;
+  padding: 22px;
+  border-radius: 24px 6px 24px 6px;
+  background: #f3f9f1;
+  color: var(--guide-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 1rem;
+  break-inside: avoid;
+}
+.tale__join h2,
+.tale__join p { margin: 0 0 6px; color: inherit; }
+.tale__join h2 { font-size: 1.2rem; }

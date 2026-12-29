@@ -15,6 +15,9 @@ export default function Terms() {
       <h2>Your account</h2>
       <p>Give a real email address, keep your password private, and change it on your <Link to="/profile">profile</Link> if you think someone else knows it. If you are under 18, ask a parent or guardian to create the account.</p>
 
+      <h2>Reviews</h2>
+      <p>Write your own honest opinion and be respectful. Please don&rsquo;t post advertising, private information or text copied from someone else. We may hide reviews that break these rules.</p>
+
       <h2>Books and copyright</h2>
       <p>
         The books you can open here are ones we believe are in the public domain. Copyright rules differ between

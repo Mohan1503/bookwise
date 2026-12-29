@@ -19,7 +19,7 @@ export function getAuthToken() {
 // responses are shared for a minute: pages that ask for the same data at once share one
 // request, and going back to a page is instant. Per-user data is never cached here.
 const PUBLIC_CACHE_MS = 60_000;
-const PUBLIC_PATH = /^\/(books|categories|authors|publishers|ai\/books)(\/|\?|$)|^\/stories(\/[^/]+)?$/;
+const PUBLIC_PATH = /^\/(books|categories|authors|publishers|ai\/books)(\/|\?|$)|^\/stories(\/[^/]+)?$|^\/reviews\/summary$/;
 const publicCache = new Map();
 
 export async function apiRequest(path, options = {}) {
@@ -156,6 +156,17 @@ export async function login({ email, password }) {
   return apiRequest('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function requestPasswordReset(email) {
+  return apiRequest('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) });
+}
+
+export async function resetPassword({ token, newPassword }) {
+  return apiRequest('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, new_password: newPassword }),
   });
 }
 
@@ -354,7 +365,7 @@ export async function fetchAdminReadingBackgroundImage(backgroundId) {
 }
 
 /**
- * Download a book's PDF for the reader (sign-in required). Reports progress
+ * Download a book's PDF for the reader. Reports progress
  * as a fraction between 0 and 1 when the server sends a Content-Length.
  */
 export async function downloadBookFile(bookId, fileId, onProgress, signal) {
@@ -411,6 +422,38 @@ export function getReadingStats(today) {
 
 export function saveReadingGoal({ year, target }) {
   return apiRequest('/reader/goal', { method: 'PUT', body: JSON.stringify({ year, target }) });
+}
+
+/** Readers' reviews of a book: { average, count, reviews, mine }. */
+export function getBookReviews(bookId) {
+  return apiRequest(`/reviews/books/${encodeURIComponent(bookId)}`);
+}
+
+export function saveReview(bookId, { rating, body }) {
+  return apiRequest(`/reviews/books/${encodeURIComponent(bookId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ rating, body }),
+  });
+}
+
+export function deleteReview(bookId) {
+  return apiRequest(`/reviews/books/${encodeURIComponent(bookId)}`, { method: 'DELETE' });
+}
+
+/** The average rating of each book readers have rated. */
+export function getRatings() {
+  return apiRequest('/reviews/summary');
+}
+
+export function listAdminReviews() {
+  return apiRequest('/admin/reviews');
+}
+
+export function setReviewHidden(reviewId, hidden) {
+  return apiRequest(`/admin/reviews/${encodeURIComponent(reviewId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ is_hidden: hidden }),
+  });
 }
 
 export async function listReadingProgress() {

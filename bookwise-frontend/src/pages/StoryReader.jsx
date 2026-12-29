@@ -8,6 +8,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleHelp,
   Headphones,
   Image as ImageIcon,
   List,
@@ -31,6 +32,13 @@ import { LISTEN_RATES, speechSupported, splitSentences, useListen, useVoices } f
 import { getStory, getStoryCollection } from '../services/api';
 import KidsStory from '../components/KidsStory';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
+import ReaderTour from '../components/ReaderTour';
+import { FreeBookNeedsAccount } from '../components/ReaderAccess';
+import { JoinLinks } from '../components/JoinPrompt';
+import { useAuth } from '../context/AuthContext';
+import { startGuestBook } from '../reader/guest';
+import { KIDS_STEPS, STORY_STEPS } from '../reader/tourSteps';
+import { useTour } from '../reader/useTour';
 import VoiceSelect from '../components/VoiceSelect';
 import './StoryReader.css';
 
@@ -167,6 +175,8 @@ function StoryReader({ bookId, position }) {
   // Kids mode: on for children's books until the reader chooses for themselves.
   const [kidsChoice, setKidsChoice] = useLocalStorage('bookwise.stories.kids', null);
   const kids = Boolean(data) && (kidsChoice ?? data.shelf === 'childrens');
+  const guest = !useAuth().isAuthenticated;
+  const tour = useTour(kids ? 'kids' : 'story', Boolean(data));
   const [card, setCard] = useState(0);
   const [panel, setPanel] = useState(null); // null | 'contents' | 'text'
   const [progress, setProgress] = useState(0);
@@ -183,6 +193,10 @@ function StoryReader({ bookId, position }) {
     window.scrollTo(0, 0);
     saveStoryProgress(bookId, { last: position });
   }, [bookId, position]);
+
+  useEffect(() => {
+    if (data) startGuestBook(bookId, data.book_title);
+  }, [bookId, data]);
 
   useEffect(() => {
     if (data) document.title = `${data.title} · ${data.book_title} · Bookoleaf Stories`;
@@ -517,6 +531,13 @@ function StoryReader({ bookId, position }) {
           </Link>
         )}
       </nav>
+      {guest ? (
+        <aside className="tale__join">
+          <h2>Enjoying the stories?</h2>
+          <p>Create a free account to open every book in the library.</p>
+          <JoinLinks />
+        </aside>
+      ) : null}
       {data.pdf_page ? (
         <p className="tale__pdf-link">
           <Link to={`/read/${bookId}?page=${data.pdf_page}`}>Read this story in the book view <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -529,6 +550,7 @@ function StoryReader({ bookId, position }) {
   );
 
   if (story.error && !data) {
+    if (guest && /sign in/i.test(story.error)) return <FreeBookNeedsAccount />;
     return (
       <div className={themeClass} style={style}>
         <div className="tale__missing">
@@ -559,13 +581,14 @@ function StoryReader({ bookId, position }) {
         {data ? <span className="tale__count">Story {data.position} of {data.story_count}</span> : null}
         <div className={`tale__tools${kids ? ' tale__tools--kids' : ''}`}>
           {data ? (
-            <button type="button" className="tale__kids" onClick={toggleKids} aria-pressed={kids}>
+            <button type="button" className="tale__kids" data-tour="kids" onClick={toggleKids} aria-pressed={kids}>
               {kids ? 'Exit Kids mode' : <><Blocks size={16} aria-hidden="true" /> Kids mode</>}
             </button>
           ) : null}
           <button
             type="button"
             className={`tale__tool tale__tool--reading${view === 'book' ? ' is-active' : ''}`}
+            data-tour="view"
             onClick={() => setView(view === 'book' ? 'scroll' : 'book')}
             aria-pressed={view === 'book'}
             aria-label={view === 'book' ? 'Switch to scrolling view' : 'Switch to book view'}
@@ -576,6 +599,7 @@ function StoryReader({ bookId, position }) {
           <button
             type="button"
             className={`tale__tool${panel === 'contents' ? ' is-active' : ''}`}
+            data-tour="contents"
             onClick={() => setPanel(panel === 'contents' ? null : 'contents')}
             aria-expanded={panel === 'contents'}
             aria-label="All stories in this book"
@@ -587,6 +611,7 @@ function StoryReader({ bookId, position }) {
             <button
               type="button"
               className={`tale__tool tale__tool--reading${listenOpen ? ' is-active' : ''}`}
+              data-tour="listen"
               onClick={toggleListen}
               aria-pressed={listenOpen}
               aria-label={listenOpen ? 'Stop listening' : 'Listen to this story'}
@@ -599,6 +624,7 @@ function StoryReader({ bookId, position }) {
           <button
             type="button"
             className={`tale__tool tale__tool--reading${panel === 'background' ? ' is-active' : ''}`}
+            data-tour="background"
             onClick={() => setPanel(panel === 'background' ? null : 'background')}
             aria-expanded={panel === 'background'}
             aria-label="Reading background"
@@ -609,12 +635,16 @@ function StoryReader({ bookId, position }) {
           <button
             type="button"
             className={`tale__tool tale__tool--reading${panel === 'text' ? ' is-active' : ''}`}
+            data-tour="text"
             onClick={() => setPanel(panel === 'text' ? null : 'text')}
             aria-expanded={panel === 'text'}
             aria-label="Text settings"
             title="Text size, font and colour"
           >
             <Type size={18} />
+          </button>
+          <button type="button" className="tale__tool" onClick={tour.start} data-tour="guide" aria-label="Show me around" title="Show me around">
+            <CircleHelp size={18} />
           </button>
         </div>
       </header>
@@ -715,6 +745,7 @@ function StoryReader({ bookId, position }) {
           current={current}
           stars={Math.max(1, readStoryProgress(bookId).finished.length)}
           bookId={bookId}
+          guest={guest}
           listen={{
             supported: speechSupported(),
             open: listenOpen,
@@ -811,6 +842,10 @@ function StoryReader({ bookId, position }) {
             <span>Go on to the next story</span>
           </label>
         </div>
+      ) : null}
+
+      {tour.open ? (
+        <ReaderTour key={kids ? 'kids' : 'story'} steps={kids ? KIDS_STEPS : STORY_STEPS} guest={guest} background={readingBackground} onClose={tour.close} />
       ) : null}
     </div>
   );
