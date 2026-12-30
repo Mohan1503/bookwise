@@ -89,6 +89,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
+  object-fit: cover;
   border-radius: 6px 10px 10px 6px;
   box-shadow: 0 14px 26px -14px rgba(16, 12, 40, 0.55);
 }

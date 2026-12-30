@@ -1,3 +1,4 @@
+import { ownCover } from '../data/covers';
 import StoryArt from './StoryArt';
 import { STORY_ART } from './storyArtScenes';
 import './StoryCover.css';
@@ -17,6 +18,18 @@ function hash(value) {
 
 /** A printed-storybook style cover for a story collection. */
 export default function StoryCover({ book, shelf = 'classics', size = 'md' }) {
+  const original = ownCover(book.slug);
+  if (original) {
+    return (
+      <img
+        className={`story-cover-art story-cover-art--${size}`}
+        src={original}
+        alt={`${book.title} by ${book.author}`}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
   if (STORY_ART[book.slug]) {
     return <StoryArt book={book} className={`story-cover-art story-cover-art--${size}`} />;
   }
