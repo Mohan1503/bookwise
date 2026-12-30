@@ -17,6 +17,15 @@ const SITE_URL = 'https://bookoleaf.vercel.app';
 const ATTEMPTS = 5; // a sleeping API takes up to a minute to wake
 const PRIVATE_PATHS = ['/admin', '/wishlist', '/profile', '/login', '/signup', '/forgot-password', '/reset-password', '/read/'];
 
+// Google takes the site's name and logo in its results from the home page's data.
+const SITE_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: SITE_NAME, alternateName: 'bookoleaf.vercel.app', url: `${SITE_URL}/` },
+    { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
+  ],
+};
+
 const escape = (text) => String(text ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -71,7 +80,7 @@ function describePages({ books, storyBooks }, api) {
   const extra = { '/books': bookLinks, '/stories': storyLinks };
 
   return [
-    { path: '/', title: SITE_TITLE, description: SITE_DESCRIPTION, content: list(sections) + (books.length ? bookLinks : '') },
+    { path: '/', title: SITE_TITLE, description: SITE_DESCRIPTION, data: SITE_DATA, content: list(sections) + (books.length ? bookLinks : '') },
     ...Object.entries(PAGES).map(([path, page]) => ({
       path,
       title: `${page.title} · ${SITE_NAME}`,
