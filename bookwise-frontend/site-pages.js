@@ -5,8 +5,9 @@
  * be asleep when they do. So each page carries its own title, description, preview picture and
  * a plain version of its content, which the app replaces as soon as it starts.
  *
- * The catalogue comes from VITE_API_URL. Without it, or if the API cannot be reached, the
- * build still succeeds with the fixed pages only. New books appear after the next deploy.
+ * The catalogue comes from VITE_API_URL. Without it the build has the fixed pages only. If the
+ * API cannot be reached, a build on Vercel fails, so the last good site stays live; elsewhere
+ * it still succeeds with the fixed pages. New books appear after the next deploy.
  */
 import { existsSync } from 'node:fs';
 import {
@@ -14,7 +15,8 @@ import {
 } from './src/utils/pageInfo.js';
 
 const SITE_URL = 'https://bookoleaf.vercel.app';
-const ATTEMPTS = 5; // a sleeping API takes up to a minute to wake
+// A push restarts the API too, and it answers with quick errors until it is back.
+const KEEP_TRYING_MS = 5 * 60_000;
 const PRIVATE_PATHS = ['/admin', '/wishlist', '/profile', '/login', '/signup', '/forgot-password', '/reset-password', '/read/'];
 
 // Google takes the site's name and logo in its results from the home page's data.
@@ -31,14 +33,15 @@ const escape = (text) => String(text ?? '')
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 async function getJson(url) {
-  for (let attempt = 1; ; attempt += 1) {
+  const giveUpAt = Date.now() + KEEP_TRYING_MS;
+  for (;;) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(25_000) });
       if (!response.ok) throw new Error(`${response.status} from ${url}`);
       return await response.json();
     } catch (error) {
-      if (attempt === ATTEMPTS) throw error;
-      await wait(3000);
+      if (Date.now() > giveUpAt) throw error;
+      await wait(5000);
     }
   }
 }
@@ -182,6 +185,8 @@ export default function sitePages({ apiUrl }) {
         try {
           catalogue = await loadCatalogue(api);
         } catch (error) {
+          // On Vercel, stop: the site that is live now, with its book pages, stays up.
+          if (process.env.VERCEL) this.error(`site-pages: the catalogue could not be loaded (${error.message})`);
           this.warn(`site-pages: no book pages this time, the catalogue could not be loaded (${error.message})`);
         }
       }
