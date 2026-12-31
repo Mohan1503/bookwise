@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './CommunityPage.css';
 
@@ -14,6 +14,10 @@ export default function CommunityPage({ title, intro, signIn, error, form, listT
   return (
     <section className="section">
       <div className="container community">
+        <nav className="community__switch" aria-label="Help the library grow">
+          <NavLink to="/contribute">Contribute a book</NavLink>
+          <NavLink to="/request">Request a book</NavLink>
+        </nav>
         <header className="community__head">
           <h1 className="section-title">{title}</h1>
           <p>{intro}</p>

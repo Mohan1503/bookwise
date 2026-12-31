@@ -12,6 +12,7 @@ export const primaryLinks = [
   { label: 'Categories', to: '/categories', icon: 'LayoutGrid' },
   { label: 'Stories', to: '/stories', icon: 'Sparkle' },
   { label: 'AI Reader', to: '/ai-reader', icon: 'Sparkles' },
+  { label: 'Contribute', to: '/contribute', icon: 'HandHeart' },
 ];
 
 export const accountLinks = [

@@ -43,6 +43,8 @@ export default function Navbar() {
 
   const isActive = (to) => {
     if (to === '/') return location.pathname === '/';
+    // Requesting and contributing a book share one link.
+    if (to === '/contribute' && location.pathname === '/request') return true;
     // "/books" stays active on book detail pages (/books/:id) too.
     return location.pathname === to || location.pathname.startsWith(`${to}/`);
   };

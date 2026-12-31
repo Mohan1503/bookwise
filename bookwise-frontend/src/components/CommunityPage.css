@@ -1,4 +1,8 @@
 .community p { margin: 0; }
+.community__switch { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.community__switch a { margin-bottom: -1px; padding: 10px 2px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; }
+.community__switch a:hover { color: var(--leaf); }
+.community__switch a.active { border-color: var(--leaf); color: var(--leaf); }
 .community__head { max-width: 62ch; margin-bottom: 32px; }
 .community__head p { margin-top: 12px; color: var(--muted); font-size: 1.05rem; }
 .community__layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 32px 56px; }
