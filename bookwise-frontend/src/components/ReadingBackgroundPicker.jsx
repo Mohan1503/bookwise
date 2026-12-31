@@ -39,7 +39,7 @@ export default function ReadingBackgroundPicker({
         >
           <span className="reading-bg__none" aria-hidden="true"><Ban size={20} /></span>
           <span className="reading-bg__meta">
-            <strong>Default</strong>
+            <strong>None</strong>
             <small>No background</small>
           </span>
           {!selectedId ? <Check className="reading-bg__check" size={16} aria-hidden="true" /> : null}

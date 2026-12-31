@@ -42,6 +42,9 @@ export const SCENERY = [
   scene('northern-lights', 'Northern lights', 'Illustration'),
 ];
 
+/** What readers see until they choose a background, or none, themselves. */
+export const DEFAULT_SCENE = SCENERY.find((item) => item.id === 'mirror-lake');
+
 /** The image address of a built-in scene or an uploaded background. */
 export function backgroundSrc(background, { small = false } = {}) {
   if (background.src) return small ? background.thumb : background.src;
