@@ -10,6 +10,7 @@ from app.dependencies.auth import create_access_token, get_current_user, hash_pa
 from app.models.user import User
 from app.schemas.auth import AccountDeletion, AuthResponse, PasswordChange, ProfileUpdate
 from app.schemas.users import UserResponse
+from app.services.contribution_service import delete_waiting_files
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -73,5 +74,6 @@ def delete_account(
     if not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="That password is incorrect.")
     clear_attempts(key)
+    delete_waiting_files(db, user)
     db.delete(user)
     db.commit()

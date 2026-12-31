@@ -48,7 +48,7 @@ export default function DeleteAccount() {
     <div className="panel">
       <h2 className="panel__title">Delete account</h2>
       <p className="panel__hint">
-        This permanently removes your account, saved pages, bookmarks, highlights, wishlist, streak and goals. It cannot be undone.
+        This permanently removes your account, saved pages, bookmarks, highlights, wishlist, streak, goals and requests. Books you contributed stay in the library without your name. It cannot be undone.
       </p>
       {open ? (
         <form className="profile__form" onSubmit={handleSubmit} noValidate>

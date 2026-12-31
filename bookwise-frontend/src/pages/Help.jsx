@@ -35,6 +35,13 @@ export default function Help() {
         one in the same browser, your page moves with you.
       </p>
 
+      <h2>Can I ask for a book, or give one?</h2>
+      <p>
+        Yes. <Link to="/request">Request a book</Link> or share an idea, and we will reply on that page. If you wrote a
+        book, or may share it, you can <Link to="/contribute">contribute it</Link>. Once we accept it, your name appears
+        on the book&rsquo;s page.
+      </p>
+
       <h2>Where do the star ratings come from?</h2>
       <p>
         Only from readers who signed in and rated the book. You can add, change or delete your own review on the

@@ -1,0 +1,14 @@
+.library-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 28px 32px;
+  border-radius: var(--radius-leaf-lg);
+  background: var(--leaf-soft);
+}
+.library-invite h2 { margin: 0; font-size: 1.4rem; }
+.library-invite p { margin: 6px 0 0; color: var(--ink-soft); }
+.library-invite__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.explore__results .library-invite { margin-top: 48px; }

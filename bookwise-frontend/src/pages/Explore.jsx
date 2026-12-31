@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowDownUp, BookOpen, Sparkles } from 'lucide-react';
 import BookCard from '../components/BookCard';
+import LibraryInvite from '../components/LibraryInvite';
 import SearchBar from '../components/SearchBar';
 import useApiData from '../hooks/useApiData';
 import { listCategories, readableFile, searchBooks } from '../services/api';
@@ -203,7 +204,10 @@ export default function Explore() {
               <span className="empty-state__icon" aria-hidden="true"><BookOpen size={28} /></span>
               <h2 className="empty-state__title">No books match your search</h2>
               <p className="empty-state__text">Try a different keyword or category, or clear the filters to see everything.</p>
-              <button type="button" className="btn btn--primary" onClick={clearFilters}>Clear filters</button>
+              <div className="explore__empty-actions">
+                <button type="button" className="btn btn--primary" onClick={clearFilters}>Clear filters</button>
+                {query ? <Link to={`/request?title=${encodeURIComponent(query)}`} className="btn btn--secondary">Request this book</Link> : null}
+              </div>
             </div>
           ) : items.length && !shelf ? (
             <div aria-busy={loading}>
@@ -265,6 +269,8 @@ export default function Explore() {
               </button>
             </div>
           ) : null}
+
+          {current && !hasMore ? <LibraryInvite title="Can’t find a book?" /> : null}
         </div>
       </section>
     </div>

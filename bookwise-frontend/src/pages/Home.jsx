@@ -17,6 +17,7 @@ import BookPicks from '../components/BookPicks';
 import CategoryCard from '../components/CategoryCard';
 import ContinueReading from '../components/ContinueReading';
 import HeroSprig from '../components/HeroSprig';
+import LibraryInvite from '../components/LibraryInvite';
 import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { categories as categoryMetadata } from '../data/categories';
@@ -366,6 +367,11 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ------------------------------------------- Request or contribute */}
+      <section className="section section--tight">
+        <div className="container"><LibraryInvite /></div>
       </section>
 
       {/* --------------------------------------------------------------- CTA */}

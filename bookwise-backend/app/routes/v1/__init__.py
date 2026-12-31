@@ -14,6 +14,8 @@ from app.routes.v1.auth import router as auth_router
 from app.routes.v1.authors import router as authors_router
 from app.routes.v1.books import router as books_router
 from app.routes.v1.categories import router as categories_router
+from app.routes.v1.community import admin_router as admin_community_router
+from app.routes.v1.community import router as community_router
 from app.routes.v1.publishers import router as publishers_router
 from app.routes.v1.reader import router as reader_router
 from app.routes.v1.reading_activity import router as reading_activity_router
@@ -50,3 +52,5 @@ api_router.include_router(ai_reader_router)
 api_router.include_router(stories_router)
 api_router.include_router(reviews_router)
 api_router.include_router(admin_reviews_router)
+api_router.include_router(community_router)
+api_router.include_router(admin_community_router)

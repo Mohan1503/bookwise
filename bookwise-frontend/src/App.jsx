@@ -36,6 +36,8 @@ const StoryCollection = lazy(() => import('./pages/StoryCollection'));
 const StoryReader = lazy(() => import('./pages/StoryReader'));
 const About = lazy(() => import('./pages/About'));
 const Help = lazy(() => import('./pages/Help'));
+const RequestBook = lazy(() => import('./pages/RequestBook'));
+const ContributeBook = lazy(() => import('./pages/ContributeBook'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
@@ -47,6 +49,7 @@ const AdminBooks = lazy(() => import('./pages/admin/AdminBooks'));
 const AdminBookEditor = lazy(() => import('./pages/admin/AdminBookEditor'));
 const AdminReadingBackgrounds = lazy(() => import('./pages/admin/AdminReadingBackgrounds'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
+const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity'));
 const AdminEntityManager = lazy(() => import('./pages/admin/AdminEntityManager'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
@@ -134,6 +137,8 @@ export default function App() {
                 <Route path="/categories" element={page(Categories)} />
                 <Route path="/about" element={page(About)} />
                 <Route path="/help" element={page(Help)} />
+                <Route path="/request" element={page(RequestBook)} />
+                <Route path="/contribute" element={page(ContributeBook)} />
                 <Route path="/privacy" element={page(Privacy)} />
                 <Route path="/terms" element={page(Terms)} />
                 <Route path="/ai-reader" element={page(AIReader)} />
@@ -167,6 +172,7 @@ export default function App() {
                 <Route path="books/:bookId" element={page(AdminBookEditor)} />
                 <Route path="reading-backgrounds" element={page(AdminReadingBackgrounds)} />
                 <Route path="reviews" element={page(AdminReviews)} />
+                <Route path="community" element={page(AdminCommunity)} />
                 <Route path="authors" element={page(AdminEntityManager, { kind: 'authors' })} />
                 <Route path="categories" element={page(AdminEntityManager, { kind: 'categories' })} />
                 <Route path="publishers" element={page(AdminEntityManager, { kind: 'publishers' })} />

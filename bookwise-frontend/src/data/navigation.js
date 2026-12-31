@@ -42,6 +42,8 @@ export const footerColumns = [
   {
     title: 'Support',
     links: [
+      { label: 'Request a book', to: '/request' },
+      { label: 'Contribute a book', to: '/contribute' },
       { label: 'Help', to: '/help' },
     ],
   },

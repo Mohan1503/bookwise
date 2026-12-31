@@ -457,6 +457,75 @@ export function setReviewHidden(reviewId, hidden) {
   });
 }
 
+/* --------------------------------------------------------------------------
+   Requests, ideas and books contributed by readers
+   -------------------------------------------------------------------------- */
+
+export function listMyRequests() {
+  return apiRequest('/requests');
+}
+
+export function sendLibraryRequest(request) {
+  return apiRequest('/requests', { method: 'POST', body: JSON.stringify(request) });
+}
+
+export function deleteMyRequest(id) {
+  return apiRequest(`/requests/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export function listMyContributions() {
+  return apiRequest('/contributions');
+}
+
+/** formData: the book's details with its `pdf` and `cover` files. */
+export function contributeBook(formData) {
+  return apiRequest('/contributions', { method: 'POST', body: formData });
+}
+
+export function withdrawContribution(id) {
+  return apiRequest(`/contributions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+/** The name of the reader who contributed a book, or null. */
+export async function getContributor(bookId) {
+  return (await apiRequest(`/contributions/books/${encodeURIComponent(bookId)}`)).contributor;
+}
+
+/** { requests, contributions }: how many wait for an admin's answer. */
+export function getAdminWaiting() {
+  return apiRequest('/admin/waiting');
+}
+
+export function listAdminRequests() {
+  return apiRequest('/admin/requests');
+}
+
+export function answerRequest(id, { status, reply }) {
+  return apiRequest(`/admin/requests/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status, reply }) });
+}
+
+export function listAdminContributions() {
+  return apiRequest('/admin/contributions');
+}
+
+/** Accepting returns { book_id } of the new draft. Declining deletes the files. */
+export function decideContribution(id, accept, reply) {
+  return apiRequest(`/admin/contributions/${encodeURIComponent(id)}/${accept ? 'accept' : 'decline'}`, {
+    method: 'POST',
+    body: JSON.stringify({ reply }),
+  });
+}
+
+/** A waiting book's 'pdf' or 'cover', fetched with the admin's token. */
+export async function fetchContributionFile(id, kind) {
+  const token = getAuthToken();
+  const response = await fetch(`${API_BASE_URL}/admin/contributions/${encodeURIComponent(id)}/${kind}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new ApiError(`The file could not be opened (${response.status}).`, response.status);
+  return response.blob();
+}
+
 export async function listReadingProgress() {
   const progress = await apiRequest('/reader/progress');
   return progress.map((entry) => ({

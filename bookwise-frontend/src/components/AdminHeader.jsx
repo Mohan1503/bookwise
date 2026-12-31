@@ -10,6 +10,7 @@ const TITLES = [
   [/^\/admin\/books$/, 'Books'],
   [/^\/admin\/reading-backgrounds$/, 'Reading Background Management'],
   [/^\/admin\/reviews$/, 'Reader Reviews'],
+  [/^\/admin\/community$/, 'From Readers'],
   [/^\/admin\/authors$/, 'Authors'],
   [/^\/admin\/categories$/, 'Categories'],
   [/^\/admin\/publishers$/, 'Publishers'],

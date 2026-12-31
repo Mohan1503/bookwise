@@ -1,7 +1,7 @@
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import useApiData from '../../hooks/useApiData';
-import { deleteAdminBook, listAdminBooks, setAdminBookPublished } from '../../services/api';
+import { deleteAdminBook, listAdminBooks, listAdminContributions, setAdminBookPublished } from '../../services/api';
 import AdminCover from '../../components/admin/AdminCover';
 import StatusPill from '../../components/admin/StatusPill';
 import { BOOK_STATUSES, formatDate } from '../../utils/admin';
@@ -20,6 +20,8 @@ export default function AdminBooks() {
     () => listAdminBooks({ page, size: PAGE_SIZE, search: query, status }),
     [page, query, status],
   );
+  const contributions = useApiData(listAdminContributions).data ?? [];
+  const contributorOf = (book) => contributions.find((item) => item.book_id === book.id)?.reader_name;
   const result = books.data;
   const totalPages = result ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1;
 
@@ -141,6 +143,7 @@ export default function AdminBooks() {
                         <span>
                           <strong>{book.title}</strong>
                           <small>{book.author}</small>
+                          {contributorOf(book) ? <small className="admin-book-cell__credit">Contributed by {contributorOf(book)}</small> : null}
                         </span>
                       </Link>
                     </td>

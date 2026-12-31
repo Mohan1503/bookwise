@@ -7,7 +7,7 @@ export default function Terms() {
     <InfoPage
       title="Terms of service"
       intro="The rules for using Bookoleaf. By creating an account you agree to them."
-      updated="29 December 2026"
+      updated="31 December 2026"
     >
       <h2>Using the library</h2>
       <p>Bookoleaf is free for personal reading. Please don&rsquo;t try to break into it, overload it, copy it in bulk with automated tools, or use another person&rsquo;s account.</p>
@@ -18,9 +18,17 @@ export default function Terms() {
       <h2>Reviews</h2>
       <p>Write your own honest opinion and be respectful. Please don&rsquo;t post advertising, private information or text copied from someone else. We may hide reviews that break these rules.</p>
 
+      <h2>Books you contribute</h2>
+      <p>
+        Send only a book you wrote, have permission to share, or know is out of copyright. You keep your rights, and you
+        let Bookoleaf store the book and offer it to readers for free, including through the AI Reader. We decide which
+        books to accept, may edit their details, and may remove a book at any time.
+      </p>
+
       <h2>Books and copyright</h2>
       <p>
-        The books you can open here are ones we believe are in the public domain. Copyright rules differ between
+        The books you can open here are ones we believe are in the public domain, or that a contributor told us they may
+        share. Copyright rules differ between
         countries, so check your own before copying or republishing a book. Books we only recommend belong to their
         authors and publishers.
       </p>

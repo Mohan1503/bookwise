@@ -32,6 +32,14 @@ export const PAGES = {
     title: 'Help',
     description: 'How to read free books on Bookoleaf, change the background or voice, use the AI Reader and look after your account.',
   },
+  '/request': {
+    title: 'Request a book',
+    description: 'Ask Bookoleaf to add a book you would like to read, or share an idea to make the library better.',
+  },
+  '/contribute': {
+    title: 'Contribute a book',
+    description: 'Wrote a book, or have permission to share one? Send it to Bookoleaf and be named on its page as the contributor.',
+  },
   '/privacy': {
     title: 'Privacy policy',
     description: 'What Bookoleaf saves about you, why, and which other companies handle it. No ads and no visitor tracking.',

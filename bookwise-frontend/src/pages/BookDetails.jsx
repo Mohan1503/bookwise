@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import BookCard from '../components/BookCard';
+import BookContributor from '../components/BookContributor';
 import BookCover from '../components/BookCover';
 import BookReviews from '../components/BookReviews';
 import ReadButton from '../components/ReadButton';
@@ -98,6 +99,7 @@ export default function BookDetails() {
 
             <h1 className="details__title">{book.title}</h1>
             <p className="details__author">by {book.author}</p>
+            <BookContributor bookId={book.id} />
 
             <p className="details__description">{book.description}</p>
 

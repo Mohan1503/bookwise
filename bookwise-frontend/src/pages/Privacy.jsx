@@ -8,13 +8,14 @@ export default function Privacy() {
     <InfoPage
       title="Privacy policy"
       intro="What Bookoleaf saves about you, why, and who else handles it. We show no ads, use no visitor tracking, and do not sell your information."
-      updated="29 December 2026"
+      updated="31 December 2026"
     >
       <h2>What we save</h2>
       <ul>
         <li><strong>Your account:</strong> your name, email address and the date you joined. Your password is stored only in a scrambled form that we cannot read.</li>
         <li><strong>Your reading:</strong> your place in each book, the days you read, books you finished, your yearly goal, bookmarks, highlights, wishlist and chosen background.</li>
         <li><strong>Your reviews:</strong> the stars and words you post about a book. Everyone can see them with your first name.</li>
+        <li><strong>What you send us:</strong> book requests, ideas, and books you contribute with their files and what you tell us about permission. Only our admins see these. If we accept a book, everyone can see it with the name you chose.</li>
         <li><strong>AI Reader use:</strong> when you asked and about which book, so we can apply the hourly limit. We do not save your questions or the answers.</li>
       </ul>
       <p>We use this to run your account, remember your place and see which books are popular. You can browse the catalogue and read one book without an account.</p>
@@ -46,7 +47,7 @@ export default function Privacy() {
       <p>
         You can change your name, email address and password on your <Link to="/profile">profile</Link>, and remove
         bookmarks, highlights, reviews and wishlist books at any time. <strong>Delete account</strong>, at the bottom of your
-        profile, permanently removes your account and everything saved with it. Copies in our database provider&rsquo;s
+        profile, permanently removes your account and everything saved with it. Books you contributed that we already accepted stay in the library, without your contributor name. Copies in our database provider&rsquo;s
         backups may remain for a short time.
         {CONTACT_EMAIL || CONTACT_PHONE ? ' If you have a question about your information, contact us:' : ''}
       </p>

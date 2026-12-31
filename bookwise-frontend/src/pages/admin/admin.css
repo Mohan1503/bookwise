@@ -1046,3 +1046,28 @@ select.input {
 .admin-reviews li { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--border); }
 .admin-reviews small { display: block; color: var(--muted); }
 .admin-reviews p { max-width: 70ch; margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* What readers send ------------------------------------------------------ */
+.admin-sent-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.admin-sent { display: flex; align-items: flex-start; gap: 20px; padding: 20px 0; border-top: 1px solid var(--border); }
+.admin-sent__cover { flex: none; width: 110px; border-radius: 6px; box-shadow: var(--shadow-md); }
+.admin-sent__body { display: grid; flex: 1; justify-items: start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.admin-sent__body .input { width: 100%; }
+.admin-sent__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: 1.05rem; }
+.admin-sent small { color: var(--muted); }
+.admin-sent a:not(.btn) { color: var(--leaf); }
+.admin-sent dl { display: grid; gap: 6px; margin: 0; }
+.admin-sent dl > div { display: grid; grid-template-columns: 170px minmax(0, 70ch); gap: 12px; }
+.admin-sent dt { color: var(--muted); }
+.admin-sent dd { margin: 0; }
+.admin-sent__text { display: block; max-width: 70ch; margin: 0; white-space: pre-line; }
+.admin-sent__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-sent__answer { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; align-items: end; gap: 12px; width: 100%; }
+.admin-table td .admin-book-cell__credit { color: var(--leaf); }
+
+@media (max-width: 720px) {
+  .admin-sent { flex-direction: column; }
+  .admin-sent__body { width: 100%; }
+  .admin-sent dl > div, .admin-sent__answer { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .admin-sent__answer { gap: 10px; }
+}

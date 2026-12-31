@@ -1,9 +1,10 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Building2,
   ExternalLink,
   Image as ImageIcon,
+  Inbox,
   LayoutDashboard,
   LogOut,
   MessageSquare,
@@ -12,6 +13,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import useApiData from '../hooks/useApiData';
+import { getAdminWaiting } from '../services/api';
 import BrandMark from './BrandMark';
 import './AdminSidebar.css';
 
@@ -22,6 +25,7 @@ const groups = [
     items: [
       { to: '/admin/books', label: 'Books', icon: BookOpen },
       { to: '/admin/reading-backgrounds', label: 'Reading backgrounds', icon: ImageIcon },
+      { to: '/admin/community', label: 'From readers', icon: Inbox, showsWaiting: true },
       { to: '/admin/reviews', label: 'Reader reviews', icon: MessageSquare },
       { to: '/admin/authors', label: 'Authors', icon: Users },
       { to: '/admin/categories', label: 'Categories', icon: Tag },
@@ -34,6 +38,9 @@ const groups = [
 export default function AdminSidebar({ onNavigate }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const waiting = useApiData(getAdminWaiting, [pathname]).data;
+  const waitingCount = waiting ? waiting.requests + waiting.contributions : 0;
 
   function handleLogout() {
     logout();
@@ -51,7 +58,7 @@ export default function AdminSidebar({ onNavigate }) {
         {groups.map((group) => (
           <div key={group.label} className="admin-sidebar__group">
             <div className="admin-sidebar__label">{group.label}</div>
-            {group.items.map(({ to, label, icon: Icon, end }) => (
+            {group.items.map(({ to, label, icon: Icon, end, showsWaiting }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -60,6 +67,9 @@ export default function AdminSidebar({ onNavigate }) {
                 className={({ isActive }) => `admin-sidebar__link${isActive ? ' active' : ''}`}
               >
                 <Icon size={18} aria-hidden="true" /> {label}
+                {showsWaiting && waitingCount ? (
+                  <span className="admin-sidebar__count">{waitingCount}<span className="sr-only"> waiting</span></span>
+                ) : null}
               </NavLink>
             ))}
           </div>

@@ -109,39 +109,40 @@ class FileService:
         self.filebase_storage = filebase_storage
         self.repository = BookFileRepository(db)
 
+    def store_book_file(self, book_id: UUID, upload: UploadFile, *, pdf_only: bool = False) -> dict:
+        """Check and store a book's file, without a ``book_files`` row. Returns its details and provider."""
+        extension = Path(upload.filename or "").suffix.lower()
+        if extension not in ({".pdf"} if pdf_only else settings.ALLOWED_BOOK_EXTENSIONS):
+            raise StorageError(f"Unsupported file type: {extension}")
+
+        if settings.STORAGE_PROVIDER == "filebase":
+            if extension != ".pdf":
+                raise StorageError("Filebase storage currently supports PDF book files only.")
+            content, safe_filename, checksum = validated_pdf_content(upload)
+            key = f"books/pdf/{book_id}/{uuid.uuid4().hex}.pdf"
+            self._get_filebase_storage().upload_pdf(key, content)
+            return {
+                "extension": extension,
+                "original_filename": safe_filename,
+                "stored_filename": key.rsplit("/", 1)[-1],
+                "relative_path": key,
+                "file_size": len(content),
+                "mime_type": "application/pdf",
+                "checksum": checksum,
+                "provider": "filebase",
+            }
+        if settings.STORAGE_PROVIDER == "local":
+            content = None
+            if extension == ".pdf":
+                content, _, _ = validated_pdf_content(upload)
+            return {**self.storage.save_upload(upload, kind="book", content=content), "provider": "local"}
+        raise StorageError("Configured storage provider is not supported.")
+
     def save_book_file(self, book_id: UUID, upload: UploadFile, *, file_kind: str = "book") -> BookFile:
         if file_kind != "book":
-            saved = self.storage.save_upload(upload, kind=file_kind)
-            provider = "local"
+            saved = {**self.storage.save_upload(upload, kind=file_kind), "provider": "local"}
         else:
-            extension = Path(upload.filename or "").suffix.lower()
-            if extension not in settings.ALLOWED_BOOK_EXTENSIONS:
-                raise StorageError(f"Unsupported file type: {extension}")
-
-            if settings.STORAGE_PROVIDER == "filebase":
-                if extension != ".pdf":
-                    raise StorageError("Filebase storage currently supports PDF book files only.")
-                content, safe_filename, checksum = validated_pdf_content(upload)
-                key = f"books/pdf/{book_id}/{uuid.uuid4().hex}.pdf"
-                self._get_filebase_storage().upload_pdf(key, content)
-                saved = {
-                    "extension": extension,
-                    "original_filename": safe_filename,
-                    "stored_filename": key.rsplit("/", 1)[-1],
-                    "relative_path": key,
-                    "file_size": len(content),
-                    "mime_type": "application/pdf",
-                    "checksum": checksum,
-                }
-                provider = "filebase"
-            elif settings.STORAGE_PROVIDER == "local":
-                content = None
-                if extension == ".pdf":
-                    content, _, _ = validated_pdf_content(upload)
-                saved = self.storage.save_upload(upload, kind=file_kind, content=content)
-                provider = "local"
-            else:
-                raise StorageError("Configured storage provider is not supported.")
+            saved = self.store_book_file(book_id, upload)
 
         metadata = BookFile(
             book_id=book_id,
@@ -149,7 +150,7 @@ class FileService:
             original_filename=saved["original_filename"],
             stored_filename=saved["stored_filename"],
             storage_path=saved["relative_path"],
-            storage_provider=provider,
+            storage_provider=saved["provider"],
             file_size=saved["file_size"],
             mime_type=saved["mime_type"],
             checksum=saved["checksum"],
@@ -160,13 +161,25 @@ class FileService:
         except Exception:
             self.db.rollback()
             try:
-                if provider == "filebase":
-                    self._get_filebase_storage().delete_pdf(saved["relative_path"])
-                else:
-                    self.storage.delete_file(saved["relative_path"])
+                self.delete_stored_pdf(saved["provider"], saved["relative_path"])
             except (StorageError, OSError):
                 logger.exception("Could not clean up uploaded file after metadata persistence failed")
             raise
+
+    def delete_stored_pdf(self, provider: str, path: str) -> None:
+        if provider == "filebase":
+            self._get_filebase_storage().delete_pdf(path)
+        elif provider == "local":
+            self.storage.delete_file(path)
+        else:
+            raise StorageError("Stored file uses an unsupported storage provider.")
+
+    def read_stored_pdf(self, provider: str, path: str) -> bytes:
+        if provider == "filebase":
+            return self._get_filebase_storage().download_pdf(path)
+        if provider == "local":
+            return self.storage.read_file(path)
+        raise StorageError("Stored file uses an unsupported storage provider.")
 
     def save_cover(self, upload: UploadFile, book_id: UUID) -> str:
         """Store a validated cover image and return the value for ``books.cover_image_path``.
@@ -255,12 +268,7 @@ class FileService:
         The stored object goes first: if storage fails the row is kept, so the
         file is never left unreferenced in a private bucket.
         """
-        if book_file.storage_provider == "filebase":
-            self._get_filebase_storage().delete_pdf(book_file.storage_path)
-        elif book_file.storage_provider == "local":
-            self.storage.delete_file(book_file.storage_path)
-        else:
-            raise StorageError("Stored file uses an unsupported storage provider.")
+        self.delete_stored_pdf(book_file.storage_provider, book_file.storage_path)
         self.repository.delete(book_file)
 
     def delete_local_paths(self, paths: list[str]) -> None:

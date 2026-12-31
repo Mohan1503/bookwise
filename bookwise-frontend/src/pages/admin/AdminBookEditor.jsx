@@ -22,6 +22,7 @@ import {
   getAdminAiIndex,
   getAdminBook,
   getAdminSettings,
+  listAdminContributions,
   listAdminEntities,
   reindexAdminBook,
   setAdminBookPublished,
@@ -329,6 +330,7 @@ function BookEditorForm({ book, setBook, lookups, setLookups }) {
         ) : (
           <>
             <PublishPanel book={book} setBook={setBook} setForm={setForm} />
+            <ContributorPanel bookId={book.id} />
             <CoverPanel book={book} setBook={setBook} settings={lookups.settings} />
             <FilesPanel book={book} setBook={setBook} settings={lookups.settings} />
             <AiReaderPanel book={book} />
@@ -377,6 +379,19 @@ function PublishPanel({ book, setBook, setForm }) {
           </a>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+/** Who sent this book, if a reader did. */
+function ContributorPanel({ bookId }) {
+  const item = useApiData(listAdminContributions).data?.find((entry) => entry.book_id === bookId);
+  if (!item) return null;
+  return (
+    <section className="panel admin-card">
+      <h2 className="admin-card__title">Contributed by a reader</h2>
+      <p>{item.reader_name}, <a href={`mailto:${item.reader_email}`} className="text-link">{item.reader_email}</a></p>
+      <p className="admin-card__hint">Name shown to readers: <strong>{item.credit_name}</strong></p>
     </section>
   );
 }

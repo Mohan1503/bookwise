@@ -159,3 +159,15 @@
     justify-content: center;
   }
 }
+
+.details__contributor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 7px 14px;
+  border-radius: var(--radius-leaf);
+  background: var(--leaf-soft);
+  color: var(--leaf-deep);
+  overflow-wrap: anywhere;
+}

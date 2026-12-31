@@ -102,3 +102,13 @@
     transform: translateX(0);
   }
 }
+
+.admin-sidebar__count {
+  margin-left: auto;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  background: #f0b45a;
+  color: #2b1c02;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
