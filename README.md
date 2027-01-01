@@ -72,8 +72,8 @@ flowchart LR
 4. **Answer:** only those passages go to the language model. The answer streams back
    with links to the pages it used.
 
-Books without a PDF are answered from catalogue details and general knowledge, and
-those answers are clearly labelled.
+The AI Reader keeps to the chosen book. Books without full text aren't offered, and
+questions about anything else are politely turned down.
 
 ### Decisions worth knowing
 

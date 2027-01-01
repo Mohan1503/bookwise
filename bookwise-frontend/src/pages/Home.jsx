@@ -340,11 +340,10 @@ export default function Home() {
           <div className="home-ai">
             <div>
               <span className="eyebrow eyebrow--light">Bookoleaf AI Reader</span>
-              <h2 className="home-ai__title">A reading partner for every book in the catalogue.</h2>
+              <h2 className="home-ai__title">A reading partner for every book you can read here.</h2>
               <p className="home-ai__text">
-                Choose a title and ask a question. When Bookoleaf has the book&rsquo;s text, answers come
-                from its own pages, with page references. For other titles, the AI Reader uses the
-                catalogue details and what it knows about the book.
+                Choose a title and ask a question. Answers come from the book&rsquo;s own pages, with
+                page references, and the AI Reader keeps to the book you chose.
               </p>
               <ul className="home-ai__list">
                 <li><Check size={16} aria-hidden="true" /> Three-point summaries</li>

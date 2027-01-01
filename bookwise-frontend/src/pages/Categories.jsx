@@ -96,11 +96,10 @@ export default function Categories() {
             </span>
             <div>
               <h2 className="cta__title cta__title--small">
-                Not sure where to start?
+                Questions about a book?
               </h2>
               <p className="cta__text">
-                Ask the AI Reader for a recommendation based on what you loved
-                last.
+                Ask the AI Reader about its story, characters or ideas.
               </p>
             </div>
             <Link to="/ai-reader" className="btn btn--primary">

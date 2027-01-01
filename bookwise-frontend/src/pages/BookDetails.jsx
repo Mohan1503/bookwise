@@ -144,10 +144,12 @@ export default function BookDetails() {
                     <ExternalLink size={16} aria-hidden="true" />
                   </a>
                 ))}
-                <Link to={`/ai-reader?book=${book.id}`} className="btn btn--secondary btn--lg">
-                  <Sparkles size={17} aria-hidden="true" />
-                  Ask AI about this book
-                </Link>
+                {canRead ? (
+                  <Link to={`/ai-reader?book=${book.id}`} className="btn btn--secondary btn--lg">
+                    <Sparkles size={17} aria-hidden="true" />
+                    Ask AI about this book
+                  </Link>
+                ) : null}
                 {book.categories.includes('Stories') ? (
                   <Link to={`/stories/${book.id}`} className="btn btn--secondary btn--lg">
                     Read story by story

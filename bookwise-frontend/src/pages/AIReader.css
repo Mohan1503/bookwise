@@ -390,18 +390,6 @@
 }
 
 /* Books without full text */
-.ai-reader__note--catalogue {
-  border-color: var(--border);
-  background: var(--leaf-softer, var(--surface-muted));
-  color: var(--ink-soft);
-}
-
-.chat__mode {
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
 .chat__tools {
   display: flex;
   flex-wrap: wrap;

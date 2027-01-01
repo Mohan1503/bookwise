@@ -31,7 +31,7 @@ export default function AuthLayout() {
           <ul className="auth-layout__perks">
             <li>A hand-picked catalogue across every genre</li>
             <li>Save books to your wishlist and pick up where you left off</li>
-            <li>Ask the AI Reader about any book in the catalogue</li>
+            <li>Ask the AI Reader about any book you can read here</li>
           </ul>
 
           <p className="auth-layout__note">

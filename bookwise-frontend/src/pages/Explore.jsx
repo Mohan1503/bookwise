@@ -128,8 +128,8 @@ export default function Explore() {
               <Sparkles size={20} />
             </span>
             <span>
-              <strong>Not sure what to read?</strong>
-              <small>Ask the AI Reader about any title</small>
+              <strong>Reading something?</strong>
+              <small>Ask the AI Reader about your book</small>
             </span>
           </Link>
         </div>

@@ -63,12 +63,12 @@ class AiIndexStatus(BaseModel):
 
 
 class AiBookStatus(BaseModel):
-    """How the AI Reader answers about one published book."""
+    """A published book the AI Reader can answer about, from its indexed text."""
 
     model_config = ConfigDict(from_attributes=True)
 
     book_id: UUID
-    mode: Literal["text", "catalogue"]
+    mode: Literal["text"]
     page_count: int = 0
     chunk_count: int = 0
     indexed_at: datetime | None = None

@@ -341,25 +341,29 @@ def test_superadmin_can_preview_unpublished_books(admin, fake_claude):
     assert fake_claude.calls
 
 
-def test_books_without_text_are_answered_from_the_catalogue(reader, fake_claude):
+def test_books_without_text_are_refused_without_using_the_ai(reader, fake_claude):
     client, test_session, headers = reader
     with test_session() as db:
         book_id = str(_add_book(db, indexed=False))
-        book = db.get(Book, uuid.UUID(book_id))
-        book.description = "A witty novel of manners."
-        db.commit()
 
     response = client.post(f"{API}/ai/ask", headers=headers, json={"book_id": book_id, "question": "What is it about?"})
 
-    assert response.status_code == 200
-    events = _events(response)
-    assert events[0] == {"type": "sources", "mode": "catalogue", "sources": []}
-    assert events[-1]["type"] == "done"
-    call = fake_claude.calls[0]
-    assert "doesn't have this book's text" in call["system"]
-    assert "Description: A witty novel of manners." in call["system"]
-    assert call["messages"][-1] == {"role": "user", "content": "What is it about?"}  # no passages
-    assert fake_claude.searches == [] and fake_claude.rewrite_calls == []  # no search, no rewrite
+    assert response.status_code == 409
+    assert "full text" in response.json()["detail"]
+    assert fake_claude.calls == [] and fake_claude.rewrite_calls == []
+    with test_session() as db:
+        assert db.query(AiQuestion).count() == 0  # a refused question doesn't use up the reader's limit
+
+
+def test_answers_are_limited_to_the_chosen_book(reader, fake_claude):
+    client, test_session, headers = reader
+    with test_session() as db:
+        book_id = str(_add_book(db))
+
+    client.post(f"{API}/ai/ask", headers=headers, json={"book_id": book_id, "question": "Write me some code"})
+
+    for prompt in (fake_claude.calls[0]["system"], answer.GROQ_SYSTEM_PROMPT):
+        assert "Only help with this book" in prompt
 
 
 def test_ask_without_api_key_is_unavailable(reader, monkeypatch):
@@ -402,16 +406,15 @@ def test_question_limit_frees_up_after_an_hour(reader, fake_claude, monkeypatch)
     assert client.post(f"{API}/ai/ask", headers=headers, json={"book_id": book_id, "question": "Hi"}).status_code == 200
 
 
-def test_ai_books_lists_every_published_book_with_its_mode(api_client):
+def test_ai_books_lists_only_published_books_with_text(api_client):
     client, test_session = api_client
     with test_session() as db:
         with_text = str(_add_book(db, chunks=0))
-        catalogue_only = str(_add_book(db, indexed=False))
+        _add_book(db, indexed=False)
         _add_book(db, published=False)
     response = client.get(f"{API}/ai/books")
     assert response.status_code == 200
-    modes = {item["book_id"]: item["mode"] for item in response.json()}
-    assert modes == {with_text: "text", catalogue_only: "catalogue"}
+    assert [(item["book_id"], item["mode"]) for item in response.json()] == [(with_text, "text")]
 
 
 # --- Groq provider -------------------------------------------------------------

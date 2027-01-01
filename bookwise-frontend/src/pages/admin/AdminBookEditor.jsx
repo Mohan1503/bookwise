@@ -598,7 +598,7 @@ function AiReaderPanel({ book }) {
       {state === 'no_pdf' ? (
         <p className="admin-card__hint">
           Upload a PDF and it will be prepared for the AI Reader automatically. Until then,
-          readers can still ask about it: answers come from the catalogue details, without page links.
+          it isn&rsquo;t offered in the AI Reader.
         </p>
       ) : null}
       {state === 'pending' ? (
@@ -649,7 +649,7 @@ function AiReaderPanel({ book }) {
 function applyPreviewEvent(turn, event) {
   switch (event.type) {
     case 'sources':
-      return { ...turn, mode: event.mode ?? 'text', sources: event.sources };
+      return { ...turn, sources: event.sources };
     case 'text':
       return { ...turn, answer: turn.answer + event.text };
     case 'citations':
@@ -683,7 +683,7 @@ function AiPreviewPanel({ book }) {
     const earlier = turns.filter((turn) => turn.status === 'done');
     setTurns((current) => [
       ...current,
-      { id, question, answer: '', sources: [], mode: 'text', status: 'streaming', error: '' },
+      { id, question, answer: '', sources: [], status: 'streaming', error: '' },
     ]);
     setInput('');
     setBusy(true);
@@ -711,8 +711,8 @@ function AiPreviewPanel({ book }) {
     <section className="panel admin-card">
       <h2 className="admin-card__title">Preview AI chat</h2>
       <p className="admin-card__hint">
-        Asks exactly what readers get. Drafts work too (admins only); answers use the book&rsquo;s
-        text once it is prepared above.
+        Asks exactly what readers get. Drafts work too (admins only), once the book&rsquo;s
+        text is prepared above.
       </p>
 
       {turns.length ? (
@@ -724,9 +724,6 @@ function AiPreviewPanel({ book }) {
               {turn.status === 'streaming' ? <LoadingSpinner label="Reading the book…" inline size="sm" /> : null}
               {turn.status === 'error' ? (
                 <p className="admin-alert admin-alert--error" role="alert">{turn.error}</p>
-              ) : null}
-              {turn.status === 'done' && turn.mode === 'catalogue' ? (
-                <p className="admin-card__hint">Answered from the catalogue only: no book text is indexed.</p>
               ) : null}
               {turn.status === 'done' && turn.sources.length ? (
                 <ul className="admin-ai-preview__sources">

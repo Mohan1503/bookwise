@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { searchBooks } from '../services/api';
 import {
   askQuestion,
-  listAiBookModes,
+  listAiBookIds,
   messageText,
   studyBook,
   suggestedQuestions,
@@ -66,7 +66,7 @@ function readerLink(bookId, source) {
 function applyEvent(message, event) {
   switch (event.type) {
     case 'sources':
-      return { ...message, sources: event.sources, mode: event.mode ?? 'text' };
+      return { ...message, sources: event.sources };
     case 'text': {
       const segments = [...message.segments];
       const last = segments[segments.length - 1];
@@ -117,15 +117,12 @@ export default function AIReader() {
   const messages = (selectedBook && chats[selectedBook.id]) || NO_MESSAGES;
 
   useEffect(() => {
-    Promise.all([searchBooks({ size: 100, sort: 'title' }), listAiBookModes()])
-      .then(([catalog, modes]) => {
-        const ready = catalog.items
-          .filter((book) => modes.has(book.id))
-          .map((book) => ({ ...book, aiMode: modes.get(book.id) }));
+    Promise.all([searchBooks({ size: 100, sort: 'title' }), listAiBookIds()])
+      .then(([catalog, readyIds]) => {
+        const ready = catalog.items.filter((book) => readyIds.has(book.id));
         setBooks(ready);
-        // Keep the reader's last book; otherwise start on a book with full text.
-        const firstWithText = ready.find((book) => book.aiMode === 'text') ?? ready[0];
-        setSelectedId((current) => (ready.some((book) => book.id === current) ? current : firstWithText?.id ?? ''));
+        // Keep the reader's last book; otherwise start on the first one.
+        setSelectedId((current) => (ready.some((book) => book.id === current) ? current : ready[0]?.id ?? ''));
       })
       .catch((error) => setLoadError(error.message))
       .finally(() => setLoading(false));
@@ -232,9 +229,8 @@ export default function AIReader() {
             <span className="eyebrow">Bookoleaf AI Reader</span>
             <h1 className="ai-reader__title">Ask your books anything.</h1>
             <p className="ai-reader__subtitle">
-              Pick a title, then ask about its characters, ideas or plot. For
-              books with full text, answers come from the book itself, with links
-              to the pages they draw on.
+              Pick a title, then ask about its characters, ideas or plot. Answers
+              come from the book itself, with links to the pages they draw on.
             </p>
           </div>
 
@@ -261,24 +257,20 @@ export default function AIReader() {
                 onChange={(event) => setSelectedId(event.target.value)}
                 disabled={!books.length || isStreaming}
               >
-                {[
-                  ['text', 'Full text: answers with page links'],
-                  ['catalogue', 'Catalogue only: no full text'],
-                ].map(([mode, label]) => {
-                  const group = books.filter((book) => book.aiMode === mode);
-                  return group.length ? (
-                    <optgroup key={mode} label={label}>
-                      {group.map((book) => (
-                        <option key={book.id} value={book.id}>
-                          {book.title} — {book.author}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ) : null;
-                })}
+                {books.map((book) => (
+                  <option key={book.id} value={book.id}>
+                    {book.title} — {book.author}
+                  </option>
+                ))}
               </select>
             </div>
 
+            {requestedBook && books.length && !books.some((book) => book.id === requestedBook) ? (
+              <p className="ai-reader__note" role="status">
+                The AI Reader can&rsquo;t answer about that book because Bookoleaf doesn&rsquo;t have its full text.
+                Please choose one from the list.
+              </p>
+            ) : null}
             {loadError ? <p role="alert">{loadError}</p> : null}
             {loading ? <LoadingSpinner label="Loading books…" inline size="sm" /> : null}
             {selectedBook ? (
@@ -310,20 +302,12 @@ export default function AIReader() {
               <p className="ai-reader__note">No books are ready for the AI Reader yet.</p>
             ) : null}
 
-            {selectedBook?.aiMode === 'catalogue' ? (
-              <p className="ai-reader__note ai-reader__note--catalogue">
-                Bookoleaf doesn&rsquo;t have this book&rsquo;s text. Answers come
-                from its catalogue details and the AI&rsquo;s general knowledge,
-                without page links, so they are less reliable than answers for
-                books with full text.
-              </p>
-            ) : (
-              <p className="ai-reader__note">
-                Answers are written from passages of the book itself. The numbers
-                link to the page each passage comes from. AI answers can still be
-                wrong, so check the pages when it matters.
-              </p>
-            )}
+            <p className="ai-reader__note">
+              The AI Reader only answers questions about the book you choose, from
+              passages of the book itself. The numbers link to the page each passage
+              comes from. AI answers can still be wrong, so check the pages when it
+              matters.
+            </p>
           </aside>
 
           <div className="ai-reader__chat panel">
@@ -384,7 +368,7 @@ export default function AIReader() {
                     </button>
                   ))}
                 </div>
-                {selectedBook?.aiMode === 'text' ? (
+                {selectedBook ? (
                   <button type="button" className="chat__suggestion" onClick={() => sendMessage('Quiz me on this book', 'quiz')} disabled={isStreaming}>
                     <GraduationCap size={15} aria-hidden="true" /> Quiz me
                   </button>
@@ -476,12 +460,9 @@ function AssistantMessage({ message }) {
         <Sparkles size={15} />
       </span>
       <div className="chat__bubble">
-        <span className="chat__author">
-          AI Reader
-          {message.mode === 'catalogue' ? <span className="chat__mode"> · not from the book&rsquo;s text</span> : null}
-        </span>
+        <span className="chat__author">AI Reader</span>
         {waiting ? (
-          <LoadingSpinner label={isQuiz ? 'Writing your quiz…' : message.mode === 'catalogue' ? 'Thinking…' : 'Reading the book…'} inline size="sm" />
+          <LoadingSpinner label={isQuiz ? 'Writing your quiz…' : 'Reading the book…'} inline size="sm" />
         ) : null}
         {isQuiz && message.status === 'done' ? <QuizCard text={messageText(message)} /> : null}
         {!isQuiz && message.segments.length ? (

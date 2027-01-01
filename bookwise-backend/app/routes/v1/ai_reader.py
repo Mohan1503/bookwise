@@ -27,24 +27,19 @@ _STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 @router.get("/books", response_model=list[AiBookStatus])
 def list_ai_books(db: Session = Depends(get_db)):
-    """Every published book, with how the AI Reader answers about it.
-
-    `text`: from the book's indexed text, with page citations. `catalogue`: no text is
-    available (e.g. copyrighted titles), so answers come from the catalogue details and
-    the AI's general knowledge.
-    """
+    """Every published book the AI Reader can answer about: those with indexed text."""
     rows = db.execute(
         select(Book.id, BookIndex)
-        .outerjoin(BookIndex, and_(BookIndex.book_id == Book.id, BookIndex.status == "indexed"))
+        .join(BookIndex, and_(BookIndex.book_id == Book.id, BookIndex.status == "indexed"))
         .where(Book.status == "PUBLISHED", Book.visibility == "PUBLIC")
     ).all()
     return [
         AiBookStatus(
             book_id=book_id,
-            mode="text" if index else "catalogue",
-            page_count=index.page_count if index else 0,
-            chunk_count=index.chunk_count if index else 0,
-            indexed_at=index.indexed_at if index else None,
+            mode="text",
+            page_count=index.page_count,
+            chunk_count=index.chunk_count,
+            indexed_at=index.indexed_at,
         )
         for book_id, index in rows
     ]
@@ -62,8 +57,7 @@ def ask_about_book(
 ):
     """Answer a question about a book, streamed as server-sent events.
 
-    Events (JSON in each `data:` line): `sources` (with `mode` text or catalogue, and the
-    numbered passages used), `text` (answer deltas), `citations` (source numbers backing
+    Events (JSON in each `data:` line): `sources` (the numbered passages used), `text` (answer deltas), `citations` (source numbers backing
     the preceding text), then `done` or `error`.
     """
     book = _open_book(db, user, payload.book_id)
@@ -71,25 +65,13 @@ def ask_about_book(
     title = book.title
     authors = ", ".join(author.name for author in book.authors)
     history = [turn.model_dump() for turn in payload.history]
-    has_text = _has_text(db, book_id)
-    details = None if has_text else answer.catalogue_details(
-        title=title,
-        authors=authors,
-        year=book.publication_date.year if book.publication_date else None,
-        categories=", ".join(category.name for category in book.categories),
-        publisher=book.publisher.name if book.publisher else None,
-        language=book.language,
-        description=book.description,
-    )
+    if not _has_text(db, book_id):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The AI Reader can only answer about books with full text, and this book doesn't have it.",
+        )
 
     _count_question(db, user, book_id)
-
-    if not has_text:
-        events = answer.stream_catalogue_answer(
-            title=title, authors=authors, details=details, question=payload.question, history=history,
-            language=payload.language,
-        )
-        return StreamingResponse(events, media_type="text/event-stream", headers=_STREAM_HEADERS)
 
     # Whole-book questions already sample the whole book; others get search phrases.
     extra_queries = (

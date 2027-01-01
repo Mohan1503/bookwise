@@ -8,14 +8,10 @@ import { API_BASE_URL, ApiError, apiRequest, getAuthToken } from './api';
 const MAX_HISTORY_TURNS = 10;
 const MAX_TURN_CHARS = 8000;
 
-/**
- * How the AI Reader answers about each published book, as a Map of book id to mode:
- * 'text' (from the book's own text, with page links) or 'catalogue' (no text available:
- * from the catalogue details and the AI's general knowledge).
- */
-export async function listAiBookModes() {
+/** Ids of the published books the AI Reader can answer about: those with full text. */
+export async function listAiBookIds() {
   const items = await apiRequest('/ai/books');
-  return new Map(items.map((item) => [String(item.book_id), item.mode]));
+  return new Set(items.filter((item) => item.mode === 'text').map((item) => String(item.book_id)));
 }
 
 /** The earlier conversation in the shape the API accepts. */
