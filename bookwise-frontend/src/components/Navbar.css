@@ -241,7 +241,7 @@
   background: var(--border-soft);
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .navbar__links,
   .navbar__auth,
   .navbar__logout {
@@ -261,14 +261,14 @@
   }
 }
 
-@media (min-width: 1081px) {
+@media (min-width: 1121px) {
   .navbar__drawer {
     display: none;
   }
 }
 
 /* Small laptops: seven or eight links still fit on one line. */
-@media (min-width: 1081px) and (max-width: 1240px) {
+@media (min-width: 1121px) and (max-width: 1240px) {
   .navbar__inner {
     gap: 10px;
   }
@@ -302,4 +302,9 @@
   .navbar__actions .navbar__account {
     display: none;
   }
+}
+
+/* Phones have it in the menu. */
+@media (max-width: 480px) {
+  .navbar__my-books { display: none; }
 }

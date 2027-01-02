@@ -408,6 +408,21 @@
   font-size: 0.9rem;
 }
 
+/* Short messages sit on their own backing, above the bottom bar, so they read on any photo. */
+.reader__message {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  z-index: 4;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--reader-bar);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-50%);
+}
+
 /* The turning page --------------------------------------------------------------- */
 .reader__flip {
   position: absolute;

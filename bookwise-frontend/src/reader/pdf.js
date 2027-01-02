@@ -7,8 +7,17 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
+// Fetched only when a PDF needs them (see pdf-assets.js).
+const assets = (folder) => new URL(`/pdfjs/${folder}/`, window.location.origin).href;
+
 export function openPdf(data) {
-  return getDocument({ data }).promise;
+  return getDocument({
+    data,
+    cMapUrl: assets('cmaps'),
+    iccUrl: assets('iccs'),
+    standardFontDataUrl: assets('standard_fonts'),
+    wasmUrl: assets('wasm'),
+  }).promise;
 }
 
 /** Draw one page into a canvas, sharp on high-density screens. Returns the render task. */

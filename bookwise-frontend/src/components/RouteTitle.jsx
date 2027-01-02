@@ -4,6 +4,7 @@ import { PAGES, SITE_TITLE } from '../utils/pageInfo';
 
 const TITLES = {
   '/wishlist': 'Your wishlist',
+  '/my-books': 'My books',
   '/profile': 'Your profile',
   '/login': 'Sign in',
   '/signup': 'Create an account',

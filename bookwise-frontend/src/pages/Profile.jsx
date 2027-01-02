@@ -246,6 +246,10 @@ export default function Profile() {
                   </strong>
                 </li>
                 <li>
+                  <span>Your own PDFs</span>
+                  <strong><Link to="/my-books">My books</Link></strong>
+                </li>
+                <li>
                   <span>Reading list</span>
                   <strong>{inProgress.length} {inProgress.length === 1 ? 'book' : 'books'}</strong>
                 </li>

@@ -24,6 +24,8 @@ questions that are answered **from the book's own text, with page references**.
 - **Catalogue:** search, categories and a wishlist.
 - **Search engines and link previews:** each build writes a page for every book, a sitemap and
   `robots.txt` (see `bookwise-frontend/site-pages.js`). New books are included at the next deploy.
+- **My books:** readers can add their own PDFs and read them in the same reader. The files stay in the browser
+  (IndexedDB) and are never uploaded, unless the reader chooses to contribute one.
 - **Requests and contributions:** readers can ask for a book, share an idea, or send a book of their own
   with its PDF and cover. An admin replies, and accepted books name their contributor.
 - **Admin portal:** a protected area to manage books, covers, PDFs, authors,

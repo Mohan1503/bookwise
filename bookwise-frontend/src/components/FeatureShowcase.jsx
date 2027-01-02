@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Blocks, Flame, Headphones, Languages, Pause, Sparkles, Trees } from 'lucide-react';
+import { ArrowRight, Blocks, FileText, Flame, Headphones, Languages, LockKeyhole, Pause, Sparkles, Trees } from 'lucide-react';
 import { backgroundSrc, SCENERY } from '../reader/scenery';
 import './KidsStory.css';
 import './FeatureShowcase.css';
@@ -78,6 +78,25 @@ function KidsPreview() {
   );
 }
 
+const OWN_FILES = [['Physics notes', 62], ['Family recipes', 100], ['Exam guide', 18]];
+
+function OwnBooksPreview() {
+  return (
+    <div className="showcase__plain">
+      <ul className="showcase__files">
+        {OWN_FILES.map(([name, read]) => (
+          <li key={name}>
+            <FileText size={34} strokeWidth={1.4} aria-hidden="true" />
+            <strong>{name}</strong>
+            <i aria-hidden="true"><b style={{ width: `${read}%` }} /></i>
+          </li>
+        ))}
+      </ul>
+      <p className="showcase__private"><LockKeyhole size={17} aria-hidden="true" /> Only on your device</p>
+    </div>
+  );
+}
+
 function AskPreview() {
   return (
     <div className="showcase__plain">
@@ -132,6 +151,11 @@ const FEATURES = [
     id: 'listen', icon: Headphones, name: 'Listen', Preview: ListenPreview,
     text: 'Rest your eyes and have the page read aloud. Choose a voice and a speed you like.',
     link: { to: '/books', label: 'Find a book to hear' },
+  },
+  {
+    id: 'own', icon: FileText, name: 'Your own PDFs', Preview: OwnBooksPreview,
+    text: 'Add a PDF you already have and read it here like a real book. It stays on your device, and only you can see it.',
+    link: { to: '/my-books', label: 'Add your PDF' },
   },
   {
     id: 'kids', icon: Blocks, name: 'Kids mode', Preview: KidsPreview,

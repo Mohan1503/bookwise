@@ -37,6 +37,7 @@ export const footerColumns = [
     links: [
       { label: 'Login', to: '/login' },
       { label: 'Sign up', to: '/signup' },
+      { label: 'My books', to: '/my-books' },
       { label: 'Profile', to: '/profile' },
     ],
   },

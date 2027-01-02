@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -32,19 +32,9 @@ import {
   X,
 } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import {
-  createHighlight,
-  deleteBookmark,
-  deleteHighlight,
-  downloadBookFile,
-  getBook,
-  getBookAnnotations,
-  getReadingProgress,
-  readableFile,
-  saveBookmark,
-  saveReadingProgress,
-  updateHighlight,
-} from '../services/api';
+import * as libraryStore from '../services/api';
+import { readableFile } from '../services/api';
+import { myBookStore } from '../reader/myBooks';
 import { openPdf, readOutline, renderPage, renderTextLayer } from '../reader/pdf';
 import { READER_STEPS } from '../reader/tourSteps';
 import { useTour } from '../reader/useTour';
@@ -333,17 +323,24 @@ function Sheet({ pageNumber, source, width, height, side, total, label, pdf = nu
   );
 }
 
-/** Route entry: a fresh reader per book, so switching books resets all state. */
-export default function Reader() {
+/**
+ * Route entry: a fresh reader per book, so switching books resets all state.
+ * `mine`: the book is the reader's own PDF, kept on this device.
+ */
+export default function Reader({ mine = false }) {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   // ?page=N opens a specific page (used by AI Reader source links).
   const requestedPage = Number.parseInt(searchParams.get('page') ?? '', 10) || null;
-  return <BookReader key={`${id}:${requestedPage ?? ''}`} bookId={id} requestedPage={requestedPage} />;
+  return <BookReader key={`${id}:${requestedPage ?? ''}`} bookId={id} requestedPage={requestedPage} mine={mine} />;
 }
 
-function BookReader({ bookId, requestedPage }) {
-  const guest = !useAuth().isAuthenticated;
+function BookReader({ bookId, requestedPage, mine }) {
+  const { isAuthenticated, user } = useAuth();
+  const guest = !isAuthenticated;
+  const ownerId = mine ? user?.id : null;
+  // Where the book, its page and its notes are kept: this device, or the library's server.
+  const store = useMemo(() => (ownerId ? myBookStore(ownerId) : libraryStore), [ownerId]);
   const [join, setJoin] = useState(null); // what a visitor needs an account for
   const closeJoin = useCallback(() => setJoin(null), []);
   const [load, setLoad] = useState({ status: 'loading', progress: 0, message: '' });
@@ -415,8 +412,8 @@ function BookReader({ bookId, requestedPage }) {
     (async () => {
       try {
         const [bookData, saved] = await Promise.all([
-          getBook(bookId),
-          isGuest() ? { current_page: guestBook()?.page } : getReadingProgress(bookId).catch(() => null),
+          store.getBook(bookId),
+          isGuest() ? { current_page: guestBook()?.page } : store.getReadingProgress(bookId).catch(() => null),
         ]);
         if (!active) return;
         setBook(bookData);
@@ -426,7 +423,7 @@ function BookReader({ bookId, requestedPage }) {
           return;
         }
         setLoad({ status: 'downloading', progress: 0, message: '' });
-        const data = await downloadBookFile(bookId, file.id, (fraction) => {
+        const data = await store.downloadBookFile(bookId, file.id, (fraction) => {
           if (active) setLoad({ status: 'downloading', progress: fraction, message: '' });
         }, controller.signal);
         if (!active) return;
@@ -446,9 +443,9 @@ function BookReader({ bookId, requestedPage }) {
         if (!linked && startPage > 1) setResumedFrom(startPage);
         setPdf(doc);
         setLoad({ status: 'ready', progress: 1, message: '' });
-        startGuestBook(bookId, bookData.title);
+        if (!ownerId) startGuestBook(bookId, bookData.title);
         readOutline(doc).then((items) => active && setOutline(items)).catch(() => {});
-        if (!isGuest()) getBookAnnotations(bookId).then((data) => active && setAnnotations(data)).catch(() => {});
+        if (!isGuest()) store.getBookAnnotations(bookId).then((data) => active && setAnnotations(data)).catch(() => {});
       } catch (error) {
         if (active) setLoad({ status: 'error', progress: 0, message: error.message, code: error.status });
       }
@@ -458,7 +455,7 @@ function BookReader({ bookId, requestedPage }) {
       controller.abort();
       closePdf(doc);
     };
-  }, [bookId, requestedPage]);
+  }, [bookId, requestedPage, store, ownerId]);
 
   useEffect(() => {
     if (!book) return undefined;
@@ -512,18 +509,18 @@ function BookReader({ bookId, requestedPage }) {
         if (!opened && lastVisible >= pdf.numPages) setJoin('finished');
         return;
       }
-      saveReadingProgress({ bookId, page: lastVisible, totalPages: pdf.numPages })
+      store.saveReadingProgress({ bookId, page: lastVisible, totalPages: pdf.numPages })
         .then(() => {
           setSaveState('saved');
           // Opening the book isn't reading yet; turning a page is.
           const pages = pagesBetween(countedPageRef.current ?? lastVisible, lastVisible);
           countedPageRef.current = lastVisible;
-          if (pages) trackReading({ pages, finishedBookId: lastVisible >= pdf.numPages ? bookId : null });
+          if (pages) trackReading({ pages, finishedBookId: !ownerId && lastVisible >= pdf.numPages ? bookId : null });
         })
         .catch(() => setSaveState('error'));
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [bookId, lastVisible, pdf]);
+  }, [bookId, lastVisible, pdf, store, ownerId]);
 
   useEffect(() => {
     if (!resumedFrom) return undefined;
@@ -622,6 +619,8 @@ function BookReader({ bookId, requestedPage }) {
     if (listenOpen) {
       listen.stop();
       setListenOpen(false);
+    } else if (book.hasText === false) {
+      setActionMessage('This PDF is made of pictures of pages, so it can’t be read aloud.');
     } else {
       setListenOpen(true);
       listen.play(shownPages[0]);
@@ -650,10 +649,10 @@ function BookReader({ bookId, requestedPage }) {
     }
     try {
       if (currentBookmark) {
-        await deleteBookmark(currentBookmark.id);
+        await store.deleteBookmark(currentBookmark.id, bookId);
         setAnnotations((current) => ({ ...current, bookmarks: current.bookmarks.filter((item) => item.id !== currentBookmark.id) }));
       } else {
-        const saved = await saveBookmark({ bookId, page: bookmarkPage });
+        const saved = await store.saveBookmark({ bookId, page: bookmarkPage });
         setAnnotations((current) => ({
           ...current,
           bookmarks: [...current.bookmarks.filter((item) => item.id !== saved.id), saved]
@@ -663,7 +662,7 @@ function BookReader({ bookId, requestedPage }) {
     } catch (error) {
       showActionError(error);
     }
-  }, [bookId, bookmarkPage, currentBookmark, showActionError, guest]);
+  }, [bookId, bookmarkPage, currentBookmark, showActionError, guest, store]);
 
   // Selecting text on a page offers highlight colours.
   useEffect(() => {
@@ -693,7 +692,7 @@ function BookReader({ bookId, requestedPage }) {
       return;
     }
     try {
-      const created = await createHighlight({ bookId, page: pending.page, text: pending.text, color, rects: pending.rects });
+      const created = await store.createHighlight({ bookId, page: pending.page, text: pending.text, color, rects: pending.rects });
       setAnnotations((current) => ({ ...current, highlights: [...current.highlights, created] }));
     } catch (error) {
       showActionError(error);
@@ -716,7 +715,7 @@ function BookReader({ bookId, requestedPage }) {
 
   async function changeHighlight(id, changes) {
     try {
-      const updated = await updateHighlight(id, changes);
+      const updated = await store.updateHighlight(id, changes, bookId);
       setAnnotations((current) => ({ ...current, highlights: current.highlights.map((item) => (item.id === id ? updated : item)) }));
       return true;
     } catch (error) {
@@ -728,7 +727,7 @@ function BookReader({ bookId, requestedPage }) {
   async function removeHighlight(id) {
     setHighlightMenu(null);
     try {
-      await deleteHighlight(id);
+      await store.deleteHighlight(id, bookId);
       setAnnotations((current) => ({ ...current, highlights: current.highlights.filter((item) => item.id !== id) }));
     } catch (error) {
       showActionError(error);
@@ -737,7 +736,7 @@ function BookReader({ bookId, requestedPage }) {
 
   async function removeBookmark(id) {
     try {
-      await deleteBookmark(id);
+      await store.deleteBookmark(id, bookId);
       setAnnotations((current) => ({ ...current, bookmarks: current.bookmarks.filter((item) => item.id !== id) }));
     } catch (error) {
       showActionError(error);
@@ -834,14 +833,14 @@ function BookReader({ bookId, requestedPage }) {
     if (Number.isFinite(value)) goTo(value);
   }
 
-  const backTo = `/books/${bookId}`;
+  const backTo = mine ? '/my-books' : `/books/${bookId}`;
   const percent = totalPages ? (atEnd ? 100 : Math.round((lastVisible / totalPages) * 100)) : 0;
   const ThemeIcon = activeTheme.icon;
 
   if (load.status !== 'ready') {
     return (
       <div className={`reader reader--${activeTheme.value} reader--status`}>
-        <ReaderStatus load={load} book={book} backTo={backTo} />
+        <ReaderStatus load={load} book={book} backTo={backTo} mine={mine} />
       </div>
     );
   }
@@ -907,7 +906,7 @@ function BookReader({ bookId, requestedPage }) {
         />
       ) : null}
       <header className="reader__bar reader__bar--top">
-        <Link to={backTo} className="reader__icon-btn" aria-label="Back to book details">
+        <Link to={backTo} className="reader__icon-btn" aria-label={mine ? 'Back to My books' : 'Back to book details'}>
           <ArrowLeft size={19} />
         </Link>
         <div className="reader__title">
@@ -928,7 +927,8 @@ function BookReader({ bookId, requestedPage }) {
               <Headphones size={19} />
             </button>
           ) : null}
-          <button
+          {/* AI help works on the server, where a reader's own PDF never goes. */}
+          {mine ? null : <button
             type="button"
             className={`reader__icon-btn${study ? ' is-active' : ''}`}
             data-tour="study"
@@ -938,7 +938,7 @@ function BookReader({ bookId, requestedPage }) {
             title="AI study help: summary, quiz, Telugu"
           >
             <Sparkles size={19} />
-          </button>
+          </button>}
           <button
             type="button"
             className={`reader__icon-btn reader__bookmark-btn${currentBookmark ? ' is-active' : ''}`}
@@ -1181,7 +1181,7 @@ function BookReader({ bookId, requestedPage }) {
               <p className="reader__render-error" role="alert"><AlertCircle size={16} /> This page could not be displayed: {renderError}</p>
             ) : null}
             {actionMessage ? (
-              <p className="reader__render-error" role="alert"><AlertCircle size={16} /> {actionMessage}</p>
+              <p className="reader__render-error reader__message" role="alert"><AlertCircle size={16} /> {actionMessage}</p>
             ) : null}
           </div>
           <button type="button" className="reader__turn reader__turn--next" onClick={nextPage} disabled={atEnd} aria-label="Next page">
@@ -1270,10 +1270,10 @@ function BookReader({ bookId, requestedPage }) {
               />
             ))}
           </div>
-          <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
+          {mine ? null : <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
             <button type="button" onClick={() => studySelection('explain')}><Lightbulb size={14} aria-hidden="true" /> Explain</button>
             <button type="button" onClick={() => studySelection('translate')}><Languages size={14} aria-hidden="true" /> Telugu</button>
-          </div>
+          </div>}
         </Popover>
       ) : null}
 
@@ -1321,7 +1321,19 @@ function BookReader({ bookId, requestedPage }) {
   );
 }
 
-function ReaderStatus({ load, book, backTo }) {
+function ReaderStatus({ load, book, backTo, mine }) {
+  if (mine && load.code === 404) {
+    return (
+      <div className="reader__state">
+        <span className="reader__state-icon" aria-hidden="true"><BookOpen size={28} /></span>
+        <h1>This book isn&rsquo;t on this device</h1>
+        <p>Your own PDFs stay on the phone or computer where you added them. Add the file again to read it here.</p>
+        <div className="reader__state-actions">
+          <Link to={backTo} className="btn btn--primary">Go to My books</Link>
+        </div>
+      </div>
+    );
+  }
   if (load.code === 401) return <FreeBookNeedsAccount title={book?.title} />;
   if (load.status === 'unavailable' || load.status === 'error') {
     const unavailable = load.status === 'unavailable' || load.code === 404 || load.code === 403;
@@ -1342,7 +1354,7 @@ function ReaderStatus({ load, book, backTo }) {
           ) : (
             <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>Try again</button>
           )}
-          <Link to={backTo} className="btn btn--secondary">Back to the book</Link>
+          <Link to={backTo} className="btn btn--secondary">{mine ? 'Back to My books' : 'Back to the book'}</Link>
         </div>
       </div>
     );

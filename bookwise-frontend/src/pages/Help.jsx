@@ -35,6 +35,13 @@ export default function Help() {
         one in the same browser, your page moves with you.
       </p>
 
+      <h2>Can I read my own PDFs here?</h2>
+      <p>
+        Yes. Sign in, open <Link to="/my-books">My books</Link> and press <strong>Add a PDF</strong>. Only you can see
+        it, and it stays on the phone or computer where you added it. On a shared computer, remove your books when you
+        finish. The AI Reader can&rsquo;t help with your own PDFs, and scanned pages can&rsquo;t be read aloud.
+      </p>
+
       <h2>Can I ask for a book, or give one?</h2>
       <p>
         Yes. <Link to="/request">Request a book</Link> or share an idea, and we will reply on that page. If you wrote a

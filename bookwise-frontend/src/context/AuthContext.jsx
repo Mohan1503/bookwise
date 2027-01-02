@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { changePassword as changePasswordRequest, deleteAccount as deleteAccountRequest, getProfile, login as loginRequest, register, updateProfile as updateProfileRequest } from '../services/api';
 import { moveGuestPlace } from '../reader/guest';
+import { removeAllMyBooks } from '../reader/myBooks';
 import { clearStoryProgress } from '../reader/storyProgress';
 import { isValidEmail, MIN_PASSWORD, STORAGE_KEYS } from '../utils/auth';
 
@@ -165,13 +166,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const forgetDeletedAccount = useCallback(() => {
-    // Reading history kept in this browser goes too: story places and AI conversations.
+    // Reading history kept in this browser goes too: own PDFs, story places and AI conversations.
+    if (user) removeAllMyBooks(user.id).catch(() => {});
     clearStoryProgress();
     window.sessionStorage.clear();
     clearSession();
     setNotice('Your account has been deleted.');
     window.setTimeout(() => setNotice(''), 6000);
-  }, [clearSession]);
+  }, [clearSession, user]);
 
   const value = useMemo(() => ({
     user,

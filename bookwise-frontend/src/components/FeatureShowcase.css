@@ -316,6 +316,14 @@
   color: var(--ink-soft);
 }
 
+.showcase__files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 560px; margin: 0 auto; padding: 0; list-style: none; }
+.showcase__files li { display: grid; align-content: end; gap: 10px; aspect-ratio: 3 / 4; padding: 16px; border-radius: 3px 14px 14px 3px; background: var(--surface); box-shadow: inset 5px 0 0 var(--leaf-soft), var(--shadow-sm); }
+.showcase__files svg { margin-bottom: auto; color: var(--leaf); }
+.showcase__files strong { line-height: 1.3; }
+.showcase__files i { height: 5px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.showcase__files b { display: block; height: 100%; background: var(--leaf); }
+.showcase__private { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink-soft); font-weight: 600; }
+
 @media (max-width: 860px) {
   .showcase__body {
     grid-template-columns: minmax(0, 1fr);

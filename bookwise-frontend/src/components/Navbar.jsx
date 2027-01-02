@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Heart, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
+import { Heart, LibraryBig, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
 import { primaryLinks } from '../data/navigation';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -94,6 +94,10 @@ export default function Navbar() {
             {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
           </button>
 
+          <NavLink to="/my-books" className="navbar__icon-btn navbar__my-books" aria-label="My books" title="My books">
+            <LibraryBig size={19} aria-hidden="true" />
+          </NavLink>
+
           <NavLink
             to="/wishlist"
             className="navbar__icon-btn"
@@ -165,6 +169,10 @@ export default function Navbar() {
           ))}
 
           <span className="navbar__drawer-divider" />
+
+          <NavLink to="/my-books" className="navbar__drawer-link" onClick={() => setIsMenuOpen(false)}>
+            My books
+          </NavLink>
 
           <NavLink
             to="/wishlist"

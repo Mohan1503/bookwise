@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import CommunityPage, { SentItem } from '../components/CommunityPage';
 import { useAuth } from '../context/AuthContext';
 import useApiData from '../hooks/useApiData';
 import useFormSubmit from '../hooks/useFormSubmit';
+import { myBookForGiving } from '../reader/myBooks';
 import { contributeBook, listCategories, listMyContributions, withdrawContribution } from '../services/api';
 import { CONTRIBUTION_STATUS, LANGUAGES, RIGHTS } from '../utils/community';
 
@@ -17,6 +18,21 @@ export default function ContributeBook() {
   const { busy, message, setMessage, run } = useFormSubmit();
   const categories = useApiData(listCategories);
   const sent = useApiData(() => (user ? listMyContributions() : Promise.resolve([])), [user?.id ?? '']);
+
+  // Giving one of the reader's own PDFs: fill in what we know and attach its files.
+  const [params, setParams] = useSearchParams();
+  const mineId = params.get('mine');
+  const loadMine = useApiData(() => (user && mineId ? myBookForGiving(user.id, mineId) : Promise.resolve(null)), [user?.id ?? '', mineId ?? '']);
+  const mine = mineId ? loadMine.data : null;
+  const formRef = useRef(null);
+  useEffect(() => {
+    if (!mine || !formRef.current) return;
+    for (const [name, file] of [['pdf', mine.pdfFile], ['cover', mine.coverFile]]) {
+      const attached = new DataTransfer();
+      attached.items.add(file);
+      formRef.current.elements[name].files = attached.files;
+    }
+  }, [mine]);
 
   async function submit(event) {
     event.preventDefault();
@@ -33,6 +49,7 @@ export default function ContributeBook() {
     if (await run(() => contributeBook(data), 'Thank you! We will look at your book and reply on this page.')) {
       form.reset();
       setRights('OWN');
+      if (mineId) setParams({}, { replace: true });
       sent.reload();
     }
   }
@@ -49,17 +66,25 @@ export default function ContributeBook() {
       signIn="You need a free account to send a book, so we can reply to you and thank you by name."
       error={sent.error}
       form={(
-        <form className="community__card" onSubmit={submit}>
+        <form key={mine?.id ?? ''} ref={formRef} className="community__card" onSubmit={submit}>
+          {mine ? (
+            <p>
+              Your PDF “{mine.title}” is attached below, with its first page as the cover.{' '}
+              {mine.size > MAX_PDF_MB * MB ? <strong>It is {Math.ceil(mine.size / MB)} MB, and we can only take books up to {MAX_PDF_MB} MB. </strong> : null}
+              Nothing is sent until you press <strong>Send my book</strong>.
+            </p>
+          ) : null}
+          {mineId && loadMine.error ? <p className="community__message is-error" role="alert">{loadMine.error}</p> : null}
           <fieldset>
             <legend>About the book</legend>
             <div className="community__pair">
               <div className="field">
                 <label className="field__label" htmlFor="book-title">Title</label>
-                <input id="book-title" name="title" className="input" maxLength={255} required />
+                <input id="book-title" name="title" className="input" maxLength={255} required defaultValue={mine?.title} />
               </div>
               <div className="field">
                 <label className="field__label" htmlFor="book-author">Author</label>
-                <input id="book-author" name="author_name" className="input" maxLength={255} required />
+                <input id="book-author" name="author_name" className="input" maxLength={255} required defaultValue={mine?.author} />
               </div>
               <div className="field">
                 <label className="field__label" htmlFor="book-language">Language</label>

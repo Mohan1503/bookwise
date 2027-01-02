@@ -17,7 +17,7 @@ import {
 const SITE_URL = 'https://bookoleaf.vercel.app';
 // A push restarts the API too, and it answers with quick errors until it is back.
 const KEEP_TRYING_MS = 5 * 60_000;
-const PRIVATE_PATHS = ['/admin', '/wishlist', '/profile', '/login', '/signup', '/forgot-password', '/reset-password', '/read/'];
+const PRIVATE_PATHS = ['/admin', '/wishlist', '/my-books', '/profile', '/login', '/signup', '/forgot-password', '/reset-password', '/read/'];
 
 // Google takes the site's name and logo in its results from the home page's data.
 const SITE_DATA = {

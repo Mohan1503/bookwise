@@ -41,6 +41,7 @@ const ContributeBook = lazy(() => import('./pages/ContributeBook'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
+const MyBooks = lazy(() => import('./pages/MyBooks'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
@@ -108,6 +109,18 @@ export default function App() {
                 }
               />
 
+              {/* A reader's own PDF, kept on their device */}
+              <Route
+                path="/my-books/:id"
+                element={
+                  <ProtectedRoute>
+                    <Suspense fallback={<div className="reader-loading" role="status">Opening the reader…</div>}>
+                      <Reader mine />
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+
               {/* Story reader: full screen; visitors can open one book */}
               <Route
                 path="/stories/:bookId/:position"
@@ -149,6 +162,14 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       {page(Wishlist)}
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/my-books"
+                  element={
+                    <ProtectedRoute>
+                      {page(MyBooks)}
                     </ProtectedRoute>
                   }
                 />

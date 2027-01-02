@@ -1,0 +1,40 @@
+.my-books { min-height: 60vh; }
+.my-books p { margin: 0; }
+.my-books.is-dragging { background: var(--leaf-softer); box-shadow: inset 0 0 0 3px var(--leaf); }
+.my-books__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+.my-books__head p { max-width: 58ch; margin-top: 12px; color: var(--muted); font-size: 1.05rem; }
+.my-books__private { display: flex; gap: 12px; max-width: 78ch; padding-top: 24px; color: var(--ink-soft); line-height: 1.6; }
+.my-books__private svg { flex: none; margin-top: 4px; color: var(--leaf); }
+.my-books__message { padding-top: 16px; color: var(--success); font-weight: 600; overflow-wrap: anywhere; }
+.my-books__message:empty { display: none; }
+.my-books__message.is-error { color: var(--danger); }
+
+.my-books__empty { margin-top: 32px; padding: 56px 24px; border: 2px dashed var(--border); border-radius: 40px 8px 40px 8px; text-align: center; }
+.my-books__empty h2 { margin: 0 0 10px; font-size: 1.35rem; }
+.my-books__empty p { color: var(--muted); }
+
+.my-books__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 24px 0 0; padding: 0; list-style: none; }
+.my-book { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: start; gap: 22px; padding: 28px 0; border-top: 1px solid var(--border); }
+.my-book__cover { display: flex; align-items: flex-end; justify-content: center; height: 168px; }
+.my-book__cover img { max-width: 100%; max-height: 100%; border-radius: 2px 6px 6px 2px; box-shadow: var(--shadow-sm), 0 0 0 1px var(--border); }
+.my-book__body { display: grid; gap: 12px; }
+.my-book__body h2 { margin: 0; font-size: 1.2rem; line-height: 1.35; overflow-wrap: anywhere; }
+.my-book__body h2 a:hover { color: var(--leaf); }
+.my-book__body h2 + p,
+.my-book__place,
+.my-book__note { color: var(--muted); font-size: 0.92rem; }
+.my-book__bar { display: block; height: 5px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: var(--border); }
+.my-book__bar span { display: block; height: 100%; background: var(--leaf); }
+.my-book__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.my-book__tools { display: inline-flex; }
+.my-book__tools button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.my-book__tools button:hover { background: var(--leaf-softer); color: var(--leaf); }
+
+@media (max-width: 960px) {
+  .my-books__list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .my-books__head .btn { width: 100%; }
+  .my-book { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
+  .my-book__cover { height: 118px; }
+}

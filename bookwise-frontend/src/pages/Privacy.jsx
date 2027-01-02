@@ -8,7 +8,7 @@ export default function Privacy() {
     <InfoPage
       title="Privacy policy"
       intro="What Bookoleaf saves about you, why, and who else handles it. We show no ads, use no visitor tracking, and do not sell your information."
-      updated="31 December 2026"
+      updated="2 January 2027"
     >
       <h2>What we save</h2>
       <ul>
@@ -32,6 +32,13 @@ export default function Privacy() {
         Your browser stores your sign-in and your choices, such as dark mode, text size and voice. If you read without an account, it also remembers which book you opened and your page. We don&rsquo;t use
         advertising or tracking cookies. Logging out removes the sign-in; clearing this site&rsquo;s data in your browser
         removes everything.
+      </p>
+
+      <p>
+        <strong>Your own PDFs</strong> in My books, with your page, bookmarks and highlights in them, stay in your browser
+        on that device. They are not sent to us, except a PDF you choose to give to Bookoleaf. Logging out does not
+        remove them, so on a shared computer remove them yourself first. If you read one, we only count the pages
+        towards your reading streak.
       </p>
 
       <h2>Other companies involved</h2>
