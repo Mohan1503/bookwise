@@ -39,7 +39,7 @@ export default function Help() {
       <p>
         Yes. Sign in, open <Link to="/my-books">My books</Link> and press <strong>Add a PDF</strong>. Only you can see
         it, and it stays on the phone or computer where you added it. On a shared computer, remove your books when you
-        finish. The AI Reader can&rsquo;t help with your own PDFs, and scanned pages can&rsquo;t be read aloud.
+        finish. In your own PDFs, the AI helps only with text you select. Scanned pages can&rsquo;t be read aloud or selected.
       </p>
 
       <h2>Can I ask for a book, or give one?</h2>
@@ -64,9 +64,15 @@ export default function Help() {
         book&rsquo;s own text it shows page numbers, so you can read the page yourself.
       </p>
 
+      <h2>What if a line is hard to understand?</h2>
+      <p>
+        Select the line or paragraph and choose <strong>Simple</strong>. The AI rewrites it in easy words,
+        in English or Telugu, and you can then ask questions about it.
+      </p>
+
       <h2>How much can I ask the AI Reader?</h2>
       <p>
-        Up to 10 requests an hour and 20 a day, counting questions, summaries, quizzes, explanations and translations.
+        Up to 10 requests an hour and 20 a day, counting questions, summaries, quizzes, simple versions, explanations and translations.
         All readers share a small free allowance, and this keeps it fair.
       </p>
 

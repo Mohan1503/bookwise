@@ -107,15 +107,25 @@ def study_book(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Explain or translate selected text, or summarise or quiz on some pages.
+    """Simplify, explain, translate or discuss selected text, or summarise or quiz on some pages.
 
     Streams the same events as /ai/ask, without citations. Counts towards the same limits.
     """
-    book = _open_book(db, user, payload.book_id)
-    book_id, title = book.id, book.title
-    authors = ", ".join(author.name for author in book.authors)
-    passages = []
-    if payload.text is None:
+    book_id = title = None
+    authors = ""
+    passages, around = [], payload.around or ""
+    if payload.book_id is None:  # text from the reader's own PDF
+        _require_ai()
+    else:
+        book = _open_book(db, user, payload.book_id)
+        book_id, title = book.id, book.title
+        authors = ", ".join(author.name for author in book.authors)
+    if payload.text is not None:
+        if book_id is not None and payload.page_from:
+            around = study.text_around(db, book_id, payload.page_from, payload.page_to or payload.page_from)
+        if payload.task == "translate":
+            around = ""
+    else:
         if not _has_text(db, book_id):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -130,7 +140,8 @@ def study_book(
     _count_question(db, user, book_id)
     events = study.stream_study(
         task=payload.task, language=payload.language, title=title, authors=authors,
-        text=payload.text, passages=passages,
+        text=payload.text, passages=passages, around=around,
+        question=payload.question, history=[turn.model_dump() for turn in payload.history],
     )
     return StreamingResponse(events, media_type="text/event-stream", headers=_STREAM_HEADERS)
 
@@ -141,12 +152,16 @@ def _open_book(db: Session, user: User, book_id) -> Book:
     # Superadmins can preview the answer for drafts and private books from the admin editor.
     if book is None or (not is_public and not is_superadmin(db, user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    _require_ai()
+    return book
+
+
+def _require_ai() -> None:
     if not answer.is_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The AI Reader is not available yet: no AI service key is configured.",
         )
-    return book
 
 
 def _has_text(db: Session, book_id) -> bool:

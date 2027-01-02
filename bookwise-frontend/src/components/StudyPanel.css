@@ -80,6 +80,80 @@
   opacity: 0.5;
 }
 
+.study__actions .study__main-action {
+  grid-column: 1 / -1;
+  border-color: var(--reader-accent);
+  color: var(--reader-accent);
+}
+
+.study__turn {
+  margin-top: 16px;
+}
+
+.study__asked {
+  width: fit-content;
+  max-width: 90%;
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 12px 12px 2px;
+  background: var(--reader-hover);
+  font-size: 0.87rem;
+  overflow-wrap: anywhere;
+}
+
+.study__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.study__quick button {
+  padding: 7px 11px;
+  border: 1px solid var(--reader-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--reader-text);
+  font-size: 0.8rem;
+}
+
+.study__quick button:hover:not(:disabled) {
+  border-color: var(--reader-accent);
+  color: var(--reader-accent);
+}
+
+.study__ask {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.study__ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--reader-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--reader-text);
+  font-size: 1rem; /* smaller text makes iPhones zoom in */
+}
+
+.study__ask button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  border: 1px solid var(--reader-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--reader-accent);
+}
+
+.study__quick button:disabled,
+.study__ask button:disabled {
+  opacity: 0.5;
+}
+
 .study__result {
   margin-top: 18px;
   padding-top: 14px;

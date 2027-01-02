@@ -36,7 +36,7 @@ export default function Privacy() {
 
       <p>
         <strong>Your own PDFs</strong> in My books, with your page, bookmarks and highlights in them, stay in your browser
-        on that device. They are not sent to us, except a PDF you choose to give to Bookoleaf. Logging out does not
+        on that device. They are not sent to us, except a PDF you choose to give to Bookoleaf. If you select text in one and ask the AI about it, we send that text, a little of the page around it and your questions to the AI company, and do not save them. Logging out does not
         remove them, so on a shared computer remove them yourself first. If you read one, we only count the pages
         towards your reading streak.
       </p>

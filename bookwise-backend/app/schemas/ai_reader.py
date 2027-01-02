@@ -28,23 +28,38 @@ class AskRequest(BaseModel):
 
 
 class StudyRequest(BaseModel):
-    """Explain or translate selected `text`, or summarise or make a quiz from some pages."""
+    """Help with selected `text`, or summarise or make a quiz from some pages.
 
-    book_id: UUID
-    task: Literal["explain", "translate", "summary", "quiz"]
+    With `text`, the pages say where it is, so the AI can read what surrounds it. A
+    `followup` asks a `question` about the text; `history` starts with the help given.
+
+    Leave `book_id` out for text from a reader's own PDF, which never reaches the server:
+    the app then sends the words `around` the selection itself.
+    """
+
+    book_id: UUID | None = None
+    task: Literal["simplify", "explain", "translate", "followup", "summary", "quiz"]
     language: Literal["en", "te"] = "en"
     text: str | None = Field(default=None, max_length=2000)
+    around: str | None = Field(default=None, max_length=3000)
+    question: str | None = Field(default=None, max_length=500)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)
     page_from: int | None = Field(default=None, ge=1)
     page_to: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def check_task_input(self) -> "StudyRequest":
-        if self.task in ("explain", "translate"):
+        if self.task in ("simplify", "explain", "translate", "followup"):
             self.text = (self.text or "").strip()
             if not self.text:
                 raise ValueError("Select some text first")
         else:
             self.text = None
+            if self.book_id is None:
+                raise ValueError("Choose a book first")
+        self.question = (self.question or "").strip() if self.task == "followup" else None
+        if self.question == "":
+            raise ValueError("Type a question first")
         if self.page_from and self.page_to and self.page_from > self.page_to:
             raise ValueError("page_from must not be after page_to")
         return self

@@ -83,7 +83,7 @@ export default function MyBooks() {
         <p className="my-books__private">
           <LockKeyhole size={18} aria-hidden="true" />
           <span>
-            <strong>Private, and only on this device.</strong> Your PDFs are not sent to Bookoleaf. To read one on
+            <strong>Private, and only on this device.</strong> Your PDFs are not sent to Bookoleaf. If you ask the AI about a line, only that text and a little around it is sent. To read one on
             another phone or computer, add it there too. Clearing this site&rsquo;s browser data removes them, so keep
             your original files.
           </span>

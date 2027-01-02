@@ -122,11 +122,18 @@ function readSelection(bookElement) {
   }
   const text = selection.toString().replace(/\s+/g, ' ').trim();
   if (!text || !merged.length) return null;
+  // What surrounds it on the page, so the AI can tell who "he" is in a reader's own PDF.
+  // Each span is one piece of a line; joined with spaces, or lines would run together.
+  const pieces = [...sheet.querySelectorAll('.textLayer span')].filter((span) => !span.firstElementChild);
+  const first = Math.max(0, pieces.findIndex((span) => range.intersectsNode(span)));
+  const join = (spans) => spans.map((span) => span.textContent).join(' ').replace(/\s+/g, ' ');
+  const around = `${join(pieces.slice(0, first)).slice(-1000)} ${join(pieces.slice(first)).slice(0, text.length + 500)}`.trim().slice(0, 2900);
   const clamp = (value) => Math.min(1, Math.max(0, value));
   const end = range.getBoundingClientRect();
   return {
     page: Number(sheet.dataset.page),
     text: text.slice(0, 2000),
+    around,
     rects: merged.slice(0, 200).map((r) => ({ x: clamp(r.x), y: clamp(r.y), w: clamp(r.w) || 0.001, h: clamp(r.h) || 0.001 })),
     x: end.left + end.width / 2,
     y: end.top,
@@ -701,10 +708,10 @@ function BookReader({ bookId, requestedPage, mine }) {
 
   /** Open the AI study panel on the selected text. */
   function studySelection(task) {
-    const { text } = selectionMenu;
+    const { text, page, around } = selectionMenu;
     setSelectionMenu(null);
     window.getSelection()?.removeAllRanges();
-    togglePanel('study', { task, text });
+    togglePanel('study', { task, text, page, around });
   }
 
   function openHighlight(highlight, event) {
@@ -1047,7 +1054,7 @@ function BookReader({ bookId, requestedPage, mine }) {
         {study ? (
           <StudyPanel
             key={study.id}
-            bookId={bookId}
+            bookId={mine ? undefined : bookId}
             job={study.job}
             part={studyPart(outline, lastVisible, totalPages)}
             onClose={() => setStudy(null)}
@@ -1270,10 +1277,11 @@ function BookReader({ bookId, requestedPage, mine }) {
               />
             ))}
           </div>
-          {mine ? null : <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
+          <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
+            <button type="button" onClick={() => studySelection('simplify')} title="Rewrite this in easy words"><Sparkles size={14} aria-hidden="true" /> Simple</button>
             <button type="button" onClick={() => studySelection('explain')}><Lightbulb size={14} aria-hidden="true" /> Explain</button>
             <button type="button" onClick={() => studySelection('translate')}><Languages size={14} aria-hidden="true" /> Telugu</button>
-          </div>}
+          </div>
         </Popover>
       ) : null}
 

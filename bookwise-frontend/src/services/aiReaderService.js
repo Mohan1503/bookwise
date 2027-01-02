@@ -40,11 +40,12 @@ export function askQuestion({ bookId, question, history = [], language = 'en', s
 }
 
 /**
- * Study help, streamed as the same events: `explain` or `translate` the given `text`, or a
- * `summary` or `quiz` of pages `pageFrom` to `pageTo` (the whole book when left out).
+ * Study help, streamed as the same events: `simplify`, `explain` or `translate` the given
+ * `text` (on page `pageFrom`), a `followup` `question` about it (without a
+ * `bookId`, for the reader's own PDF, the words `around` the text go along), or a `summary` or `quiz` of pages `pageFrom` to `pageTo` (the whole book when left out).
  */
-export function studyBook({ bookId, task, language = 'en', text, pageFrom, pageTo, signal, onEvent }) {
-  const body = { book_id: bookId, task, language, text, page_from: pageFrom, page_to: pageTo };
+export function studyBook({ bookId, task, language = 'en', text, around, question, history, pageFrom, pageTo, signal, onEvent }) {
+  const body = { book_id: bookId, task, language, text, around, question, history, page_from: pageFrom, page_to: pageTo };
   return streamEvents('/ai/study', body, { signal, onEvent });
 }
 

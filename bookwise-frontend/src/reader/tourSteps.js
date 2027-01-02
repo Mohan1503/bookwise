@@ -16,7 +16,7 @@ export const READER_STEPS = [
   { target: 'theme', title: 'Rest your eyes', text: 'Switch the paper between Light, Sepia and Night.' },
   { target: 'listen', title: 'Listen instead', text: 'The book is read aloud and pages turn by themselves. You can change the voice and speed.' },
   { target: 'bookmark', title: 'Save what matters', text: 'Bookmark a page here. To highlight a sentence, select it with your mouse or finger.', account: true },
-  { target: 'study', title: 'Get help from AI', text: 'Summarise the chapter or take a short quiz. Select a sentence to explain it or see it in Telugu.', account: true },
+  { target: 'study', title: 'Get help from AI', text: 'Summarise the chapter or take a short quiz. Select a line or paragraph to see it in simple words, or in Telugu.', account: true },
   { target: 'zoom', title: 'Change the size', text: 'Make the page bigger or smaller. The buttons beside it show one page or two.' },
   { target: 'guide', title: 'That’s everything', text: 'Open this guide again from here at any time. Enjoy your book.' },
 ];

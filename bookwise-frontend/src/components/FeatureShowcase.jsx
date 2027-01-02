@@ -169,7 +169,7 @@ const FEATURES = [
   },
   {
     id: 'telugu', icon: Languages, name: 'Help in Telugu', Preview: TeluguPreview,
-    text: 'Select a difficult passage to have it explained in simple words or translated into Telugu.',
+    text: 'Select a difficult passage to have it rewritten in simple words, explained or translated into Telugu.',
     link: { to: '/books', label: 'Find a book to read' },
   },
   {
