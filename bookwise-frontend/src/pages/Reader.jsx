@@ -10,8 +10,6 @@ import {
   Columns2,
   File,
   Headphones,
-  Languages,
-  Lightbulb,
   Pause,
   Play,
   Square,
@@ -49,6 +47,7 @@ import ReaderTour from '../components/ReaderTour';
 import { FreeBookNeedsAccount } from '../components/ReaderAccess';
 import { useAuth } from '../context/AuthContext';
 import VoiceSelect from '../components/VoiceSelect';
+import Popover, { StudyActions } from '../components/SelectionMenu';
 import StudyPanel from '../components/StudyPanel';
 import './Reader.css';
 
@@ -138,40 +137,6 @@ function readSelection(bookElement) {
     x: end.left + end.width / 2,
     y: end.top,
   };
-}
-
-/** A small floating menu that closes on Escape or a click elsewhere. */
-function Popover({ x, y, onClose, label, children }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    function handlePointer(event) {
-      if (ref.current && !ref.current.contains(event.target)) onClose();
-    }
-    function handleKey(event) {
-      if (event.key === 'Escape') onClose();
-    }
-    document.addEventListener('mousedown', handlePointer);
-    document.addEventListener('touchstart', handlePointer);
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('mousedown', handlePointer);
-      document.removeEventListener('touchstart', handlePointer);
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [onClose]);
-  const left = Math.min(Math.max(x, 140), window.innerWidth - 140);
-  const below = y < 120;
-  return (
-    <div
-      ref={ref}
-      className={`reader__popover${below ? ' is-below' : ''}`}
-      style={{ left, top: below ? y + 28 : y - 10 }}
-      role="dialog"
-      aria-label={label}
-    >
-      {children}
-    </div>
-  );
 }
 
 /** First page shown in a two-page spread containing `page` (page 1 sits alone on the right). */
@@ -1277,11 +1242,7 @@ function BookReader({ bookId, requestedPage, mine }) {
               />
             ))}
           </div>
-          <div className="reader__study-actions" onMouseDown={(event) => event.preventDefault()}>
-            <button type="button" onClick={() => studySelection('simplify')} title="Rewrite this in easy words"><Sparkles size={14} aria-hidden="true" /> Simple</button>
-            <button type="button" onClick={() => studySelection('explain')}><Lightbulb size={14} aria-hidden="true" /> Explain</button>
-            <button type="button" onClick={() => studySelection('translate')}><Languages size={14} aria-hidden="true" /> Telugu</button>
-          </div>
+          <StudyActions onPick={studySelection} />
         </Popover>
       ) : null}
 

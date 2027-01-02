@@ -31,10 +31,12 @@ import { useReadingBackground } from '../reader/useReadingBackground';
 import { LISTEN_RATES, speechSupported, splitSentences, useListen, useVoices } from '../reader/useListen';
 import { getStory, getStoryCollection } from '../services/api';
 import KidsStory from '../components/KidsStory';
+import Popover, { StudyActions } from '../components/SelectionMenu';
+import StudyPanel from '../components/StudyPanel';
 import ReadingBackgroundPicker from '../components/ReadingBackgroundPicker';
 import ReaderTour from '../components/ReaderTour';
 import { FreeBookNeedsAccount } from '../components/ReaderAccess';
-import { JoinLinks } from '../components/JoinPrompt';
+import JoinPrompt, { JoinLinks } from '../components/JoinPrompt';
 import { useAuth } from '../context/AuthContext';
 import { startGuestBook } from '../reader/guest';
 import { KIDS_STEPS, STORY_STEPS } from '../reader/tourSteps';
@@ -78,6 +80,32 @@ function layoutStory(story) {
   });
   return { sentences, title, blocks };
 }
+
+/**
+ * The text selected in the story, with the sentences around it so the AI knows who "he" is,
+ * and where to show the menu. Null when nothing in the story is selected.
+ */
+function readStorySelection(sentences) {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  const spans = [...document.querySelectorAll('.tale__story [data-s], .kids [data-s]')]
+    .filter((span) => !span.closest('.tale__stage') && range.intersectsNode(span));
+  const text = selection.toString().replace(/\s+/g, ' ').trim();
+  if (!spans.length || !text) return null;
+  const first = Number(spans[0].dataset.s);
+  const last = Number(spans[spans.length - 1].dataset.s);
+  const before = sentences.slice(Math.max(0, first - 10), first).join(' ').slice(-1000);
+  const box = range.getBoundingClientRect();
+  return {
+    text: text.slice(0, 2000),
+    around: `${before} ${sentences.slice(first, last + 5).join(' ')}`.trim().slice(0, 2900),
+    x: box.left + box.width / 2,
+    y: box.top,
+  };
+}
+
+const hasSelection = () => window.getSelection()?.isCollapsed === false;
 
 function Sentence({ part, current, onPick }) {
   return (
@@ -178,7 +206,10 @@ function StoryReader({ bookId, position }) {
   const guest = !useAuth().isAuthenticated;
   const tour = useTour(kids ? 'kids' : 'story', Boolean(data));
   const [card, setCard] = useState(0);
-  const [panel, setPanel] = useState(null); // null | 'contents' | 'text'
+  const [panel, setPanel] = useState(null); // null | 'contents' | 'text' | 'background' | 'study'
+  const [selected, setSelected] = useState(null); // text selected, choosing what to do with it
+  const [study, setStudy] = useState(null); // what the AI panel works on: { id, job }
+  const [join, setJoin] = useState(false);
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(() => readStoryProgress(bookId).finished.includes(position));
   const endRef = useRef(null);
@@ -314,7 +345,7 @@ function StoryReader({ bookId, position }) {
   function handleBookTouchEnd(event) {
     const start = touchStart.current;
     touchStart.current = null;
-    if (!start || listenOpen) return;
+    if (!start || listenOpen || hasSelection()) return;
     const x = event.changedTouches[0].clientX - start.x;
     const y = event.changedTouches[0].clientY - start.y;
     if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) turnPage(x < 0 ? 1 : -1);
@@ -345,8 +376,42 @@ function StoryReader({ bookId, position }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [data, goToStory, view, atBookEnd, pageIndex, turnPage, kids]);
 
-  // --- Listen mode -------------------------------------------------------------------
   const layout = useMemo(() => (data ? layoutStory(data) : null), [data]);
+
+  // --- AI help with selected text ------------------------------------------------------
+  const sentences = layout?.sentences;
+  useEffect(() => {
+    if (!sentences) return undefined;
+    let timer = null;
+    const onSelect = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const next = readStorySelection(sentences);
+        if (next || !hasSelection()) setSelected(next);
+      }, 200);
+    };
+    document.addEventListener('selectionchange', onSelect);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('selectionchange', onSelect);
+    };
+  }, [sentences]);
+  const closeSelection = useCallback(() => setSelected(null), []);
+
+  function studySelection(task) {
+    const { text, around } = selected;
+    setSelected(null);
+    window.getSelection()?.removeAllRanges();
+    if (guest) {
+      setJoin(true);
+      return;
+    }
+    if (listening) listen.pause();
+    setStudy((open) => ({ id: (open?.id ?? 0) + 1, job: { task, text, around } }));
+    setPanel('study');
+  }
+
+  // --- Listen mode -------------------------------------------------------------------
   // Coming from the previous story while listening: carry straight on.
   const autoStart = Boolean(location.state?.listen) && speechSupported();
   const [listenOpen, setListenOpen] = useState(autoStart);
@@ -480,7 +545,7 @@ function StoryReader({ bookId, position }) {
     setKidsChoice(!kids);
   }
 
-  const pickSentence = useCallback((index) => listenFrom(1, index), [listenFrom]);
+  const pickSentence = useCallback((index) => { if (!hasSelection()) listenFrom(1, index); }, [listenFrom]);
   const pick = listenOpen ? pickSentence : null;
 
   // --- Render ---------------------------------------------------------------------------
@@ -843,6 +908,18 @@ function StoryReader({ bookId, position }) {
           </label>
         </div>
       ) : null}
+
+      {panel === 'study' && study ? (
+        <div className="tale__study">
+          <StudyPanel key={study.id} bookId={bookId} job={study.job} onClose={() => setPanel(null)} />
+        </div>
+      ) : null}
+      {selected ? (
+        <Popover x={selected.x} y={selected.y} onClose={closeSelection} label="Get help with the selected text">
+          <StudyActions onPick={studySelection} />
+        </Popover>
+      ) : null}
+      {join ? <JoinPrompt reason="study" onClose={() => setJoin(false)} /> : null}
 
       {tour.open ? (
         <ReaderTour key={kids ? 'kids' : 'story'} steps={kids ? KIDS_STEPS : STORY_STEPS} guest={guest} background={readingBackground} onClose={tour.close} />

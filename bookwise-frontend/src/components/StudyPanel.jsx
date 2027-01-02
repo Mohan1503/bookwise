@@ -30,8 +30,9 @@ export default function StudyPanel({ bookId, part, job = null, onClose }) {
   const abortRef = useRef(null);
   const streaming = result?.status === 'streaming' || chat.some((turn) => turn.status === 'streaming');
 
-  // The server has the library's pages, but never a reader's own PDF.
-  const selection = job && { text: job.text, ...(bookId ? { pageFrom: job.page } : { around: job.around }) };
+  // The server has a library book's pages, but never a reader's own PDF. Stories have no page
+  // numbers, so they send the sentences around the selection too.
+  const selection = job && { text: job.text, ...(bookId && job.page ? { pageFrom: job.page } : { around: job.around }) };
 
   /** Send one request; `change(fn)` updates whatever shows its answer. */
   async function stream(request, change) {

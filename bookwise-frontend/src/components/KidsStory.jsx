@@ -56,6 +56,7 @@ export default function KidsStory({ story, cards, index, onTurn, current, listen
     if (touchX.current == null) return;
     const moved = event.changedTouches[0].clientX - touchX.current;
     touchX.current = null;
+    if (window.getSelection()?.isCollapsed === false) return; // choosing words, not turning
     if (Math.abs(moved) > 60) onTurn(moved < 0 ? 1 : -1);
   }
 

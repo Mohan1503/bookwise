@@ -27,6 +27,7 @@ export const STORY_STEPS = [
   { target: 'text', title: 'Make it easy to read', text: 'Change the size of the words, the font and the paper colour.' },
   { target: 'view', title: 'Turn pages like a book', text: 'Switch between scrolling and pages that turn.' },
   { target: 'listen', title: 'Listen instead', text: 'The story is read aloud. You can change the voice and speed, or tap a sentence to jump to it.' },
+  { title: 'A line you don’t understand?', text: 'Select it to see it in simple words, have it explained or read it in Telugu.', account: true },
   { target: 'kids', title: 'Reading with a child?', text: 'Kids mode shows big words and pictures, one small page at a time.' },
   { target: 'contents', title: 'Find another story', text: 'See every story in this book and the ones you have read.' },
   { target: 'guide', title: 'That’s everything', text: 'Open this guide again from here at any time. Enjoy the story.' },

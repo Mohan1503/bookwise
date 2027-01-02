@@ -1,0 +1,44 @@
+/* The menu beside selected text, in the book and story readers (both define --reader-*). */
+.reader__popover {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--reader-line);
+  border-radius: 12px;
+  background: var(--reader-bar);
+  color: var(--reader-text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -100%);
+}
+
+.reader__popover.is-below {
+  transform: translate(-50%, 0);
+}
+
+.reader__study-actions {
+  display: flex;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--reader-line);
+}
+
+.reader__study-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--reader-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.reader__study-actions button:hover {
+  background: var(--reader-hover);
+  color: var(--reader-accent);
+}

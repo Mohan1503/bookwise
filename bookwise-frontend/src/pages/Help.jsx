@@ -66,7 +66,7 @@ export default function Help() {
 
       <h2>What if a line is hard to understand?</h2>
       <p>
-        Select the line or paragraph and choose <strong>Simple</strong>. The AI rewrites it in easy words,
+        In any book or story, select the line or paragraph and choose <strong>Simple</strong>. The AI rewrites it in easy words,
         in English or Telugu, and you can then ask questions about it.
       </p>
 
