@@ -55,7 +55,9 @@ class Settings(BaseSettings):
     AI_MODEL: str = "claude-opus-5-5"
     AI_EFFORT: str = "low"
     AI_MAX_OUTPUT_TOKENS: int = Field(default=16000, gt=0)
-    AI_REQUESTS_PER_HOUR: int = Field(default=30, ge=0)
+    # Each reader's share of the free AI allowance, which everyone uses together (0 = no limit).
+    AI_REQUESTS_PER_HOUR: int = Field(default=10, ge=0)
+    AI_REQUESTS_PER_DAY: int = Field(default=20, ge=0)
     AI_AUTO_INDEX_UPLOADS: bool = True
     # Local embedding model run on the API server (fastembed / ONNX). Its vector size
     # is fixed by the book_chunks migration (384), so changing it needs a new migration;

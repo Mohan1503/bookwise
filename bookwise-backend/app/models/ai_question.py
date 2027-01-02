@@ -11,7 +11,7 @@ from app.database.base import Base
 
 
 class AiQuestion(Base):
-    """One question asked in the AI Reader: enforces the per-user hourly limit and logs usage.
+    """One question asked in the AI Reader: enforces the per-user limits and logs usage.
 
     Kept in the database so the limit holds across server restarts and multiple workers.
     No question text is stored.

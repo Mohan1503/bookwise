@@ -406,6 +406,30 @@ def test_question_limit_frees_up_after_an_hour(reader, fake_claude, monkeypatch)
     assert client.post(f"{API}/ai/ask", headers=headers, json={"book_id": book_id, "question": "Hi"}).status_code == 200
 
 
+def test_daily_question_limit_outlasts_the_hourly_one(reader, fake_claude, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    client, test_session, headers = reader
+    monkeypatch.setattr(settings, "AI_REQUESTS_PER_HOUR", 10)
+    monkeypatch.setattr(settings, "AI_REQUESTS_PER_DAY", 2)
+    with test_session() as db:
+        book_id = str(_add_book(db))
+        user_id = db.query(User).filter_by(email="reader@example.com").one().id
+        now = datetime.now(timezone.utc)
+        for hours in (30, 20, 5):  # the first is more than a day old, so it no longer counts
+            db.add(AiQuestion(user_id=user_id, created_at=now - timedelta(hours=hours)))
+        db.commit()
+    body = {"book_id": book_id, "question": "Hi"}
+    limited = client.post(f"{API}/ai/ask", headers=headers, json=body)
+    assert limited.status_code == 429
+    assert "about 4 hours" in limited.json()["detail"]
+    assert 3.9 * 3600 < int(limited.headers["Retry-After"]) <= 4 * 3600
+    with test_session() as db:
+        db.query(AiQuestion).filter(AiQuestion.created_at < now - timedelta(hours=10)).delete()
+        db.commit()
+    assert client.post(f"{API}/ai/ask", headers=headers, json=body).status_code == 200
+
+
 def test_ai_books_lists_only_published_books_with_text(api_client):
     client, test_session = api_client
     with test_session() as db:

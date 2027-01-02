@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import math
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
@@ -108,7 +109,7 @@ def study_book(
 ):
     """Explain or translate selected text, or summarise or quiz on some pages.
 
-    Streams the same events as /ai/ask, without citations. Counts towards the same hourly limit.
+    Streams the same events as /ai/ask, without citations. Counts towards the same limits.
     """
     book = _open_book(db, user, payload.book_id)
     book_id, title = book.id, book.title
@@ -154,13 +155,26 @@ def _has_text(db: Session, book_id) -> bool:
     ).first() is not None
 
 
+def _in_words(seconds: int) -> str:
+    minutes = math.ceil(seconds / 60)
+    if minutes < 60:
+        return "a minute" if minutes == 1 else f"{minutes} minutes"
+    hours = math.ceil(minutes / 60)
+    return "about an hour" if hours == 1 else f"about {hours} hours"
+
+
 def _count_question(db: Session, user: User, book_id) -> None:
-    """Record one AI request, or refuse it when the reader is over the hourly limit."""
-    retry_after = record_question(db, user.id, book_id, settings.AI_REQUESTS_PER_HOUR)
+    """Record one AI request, or refuse it when the reader is over the hourly or daily limit."""
+    retry_after = record_question(
+        db, user.id, book_id, hourly=settings.AI_REQUESTS_PER_HOUR, daily=settings.AI_REQUESTS_PER_DAY
+    )
     if retry_after is not None:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="You've asked a lot of questions in the last hour. Please try again later.",
+            detail=(
+                "You've used your AI help for now. Everyone shares a small free allowance. "
+                f"You can ask again in {_in_words(retry_after)}."
+            ),
             headers={"Retry-After": str(retry_after)},
         )
 

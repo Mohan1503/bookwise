@@ -16,7 +16,7 @@ export default function Privacy() {
         <li><strong>Your reading:</strong> your place in each book, the days you read, books you finished, your yearly goal, bookmarks, highlights, wishlist and chosen background.</li>
         <li><strong>Your reviews:</strong> the stars and words you post about a book. Everyone can see them with your first name.</li>
         <li><strong>What you send us:</strong> book requests, ideas, and books you contribute with their files and what you tell us about permission. Only our admins see these. If we accept a book, everyone can see it with the name you chose.</li>
-        <li><strong>AI Reader use:</strong> when you asked and about which book, so we can apply the hourly limit. We do not save your questions or the answers.</li>
+        <li><strong>AI Reader use:</strong> when you asked and about which book, so we can apply the hourly and daily limits. We do not save your questions or the answers.</li>
       </ul>
       <p>We use this to run your account, remember your place and see which books are popular. You can browse the catalogue and read one book without an account.</p>
 

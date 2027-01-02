@@ -242,7 +242,7 @@ The AI Reader answers questions about a book from the book's own PDF text:
    knowledge, with no search, no page links, and a "not from the book's text"
    label in the UI. These answers are less reliable.
 5. **Limits**: each signed-in reader may ask `AI_REQUESTS_PER_HOUR` questions per
-   hour, counted in the `ai_questions` table (survives restarts; no question text
+   hour and `AI_REQUESTS_PER_DAY` in any 24 hours, counted in the `ai_questions` table (survives restarts; no question text
    is stored). On Groq, a model at its free-tier limit hands over to the next one in
    `GROQ_FALLBACK_MODELS` (each model has its own allowance).
 
@@ -258,7 +258,7 @@ Two services can write the answers (`AI_PROVIDER`):
 
 Without the chosen provider's key `/ai/ask` returns 503. Other settings:
 `AI_EFFORT` (default `low`),
-`AI_REQUESTS_PER_HOUR` per user (default 30, `0` disables; stored in Postgres), `EMBEDDING_MODEL`. The embedding size (384) is fixed by the migration. Changing to
+`AI_REQUESTS_PER_HOUR` and `AI_REQUESTS_PER_DAY` per user (defaults 10 and 20, `0` disables; stored in Postgres), `EMBEDDING_MODEL`. The embedding size (384) is fixed by the migration. Changing to
 another 384-size model only needs re-indexing, which starts automatically on the next
 server start; until a book is re-indexed it is searched by keywords only.
 

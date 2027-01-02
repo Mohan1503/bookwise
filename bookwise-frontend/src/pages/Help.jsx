@@ -64,6 +64,12 @@ export default function Help() {
         book&rsquo;s own text it shows page numbers, so you can read the page yourself.
       </p>
 
+      <h2>How much can I ask the AI Reader?</h2>
+      <p>
+        Up to 10 requests an hour and 20 a day, counting questions, summaries, quizzes, explanations and translations.
+        All readers share a small free allowance, and this keeps it fair.
+      </p>
+
       <h2>How do I change my password?</h2>
       <p>
         Open your <Link to="/profile">profile</Link> and choose <strong>Change password</strong>. If you type a wrong
