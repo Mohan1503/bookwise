@@ -4,9 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Compass,
-  Heart,
-  LayoutDashboard,
   MessageSquare,
   Search,
   Sparkles,
@@ -16,6 +13,7 @@ import BookCover from '../components/BookCover';
 import BookPicks from '../components/BookPicks';
 import CategoryCard from '../components/CategoryCard';
 import ContinueReading from '../components/ContinueReading';
+import FeatureShowcase from '../components/FeatureShowcase';
 import HeroSprig from '../components/HeroSprig';
 import LibraryInvite from '../components/LibraryInvite';
 import { BookCardSkeletons, CategorySkeletons, Skeleton } from '../components/Skeleton';
@@ -26,34 +24,6 @@ import { listAuthors, listCategories, readableFile, searchBooks } from '../servi
 import './Home.css';
 
 const SPOTLIGHT_CATEGORY = 'Indian Literature';
-
-const FEATURES = [
-  {
-    icon: Compass,
-    title: 'Explore the catalogue',
-    text: 'Search by title, author or category, filter by genre and sort by popularity or newest arrivals.',
-  },
-  {
-    icon: Heart,
-    title: 'Keep a wishlist',
-    text: 'Save books for later. Your wishlist is stored with your account, so it follows you to any device.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Read in your browser',
-    text: 'Open books that have a reading copy in the built-in reader, with light, sepia and night themes. Your page is saved, so you can pick up where you left off on any device.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Ask the AI Reader',
-    text: 'Pick a book and ask for a summary, key ideas or a reading plan. Answers are grounded in the book’s own text, with page references. In the reader it can also explain a passage, translate it into Telugu, or quiz you.',
-  },
-  {
-    icon: LayoutDashboard,
-    title: 'Curated by editors',
-    text: 'Every book, author, category and publisher is managed in a secure admin portal, with covers and files.',
-  },
-];
 
 const STEPS = [
   { title: 'Find a book', text: 'Browse a category or search the catalogue for a title or author you love.' },
@@ -184,6 +154,8 @@ export default function Home() {
         </div>
       </section>
 
+      <FeatureShowcase />
+
       {home.error ? (
         <div className="container section section--tight">
           <div className="empty-state" role="alert">
@@ -291,28 +263,6 @@ export default function Home() {
       {/* ------------------------------------- Popular, new, highest rated */}
       {view?.total ? <BookPicks /> : null}
 
-      {/* ---------------------------------------------------------- Features */}
-      <section className="section home-features">
-        <div className="container">
-          <div className="section-head section-head--center">
-            <div className="section-head__text">
-              <span className="eyebrow">What you can do</span>
-              <h2 className="section-title">Everything in Bookoleaf</h2>
-              <p className="section-subtitle">Try one book without signing up. Everything is free with an account.</p>
-            </div>
-          </div>
-          <div className="home-features__grid home-row">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <article className="home-feature" key={title}>
-                <span className="home-feature__icon" aria-hidden="true"><Icon size={22} /></span>
-                <h3 className="home-feature__title">{title}</h3>
-                <p className="home-feature__text">{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ------------------------------------------------------ How it works */}
       <section className="section">
         <div className="container">
@@ -347,7 +297,7 @@ export default function Home() {
               </p>
               <ul className="home-ai__list">
                 <li><Check size={16} aria-hidden="true" /> Three-point summaries</li>
-                <li><Check size={16} aria-hidden="true" /> Key ideas and who the book is for</li>
+                <li><Check size={16} aria-hidden="true" /> Characters and themes</li>
                 <li><Check size={16} aria-hidden="true" /> Seven-day reading plans</li>
               </ul>
               <Link to="/ai-reader" className="btn btn--primary btn--lg">
@@ -358,11 +308,11 @@ export default function Home() {
               <div className="home-ai__bubble home-ai__bubble--user">Give me a 7-day plan for Pride and Prejudice.</div>
               <div className="home-ai__bubble home-ai__bubble--ai">
                 <span className="home-ai__label"><Sparkles size={13} /> AI Reader</span>
-                Day 1–2: read the opening third and note the core claim.
-                <br />Day 3–4: write down one question per chapter.
-                <br />Day 5: summarise the argument in three sentences.
+                Day 1–2: read up to the Netherfield ball.
+                <br />Day 3–4: read on to Mr. Darcy&rsquo;s letter.
+                <br />Day 5–7: finish with the visit to Pemberley and after.
               </div>
-              <div className="home-ai__bubble home-ai__bubble--user">Who should read it?</div>
+              <div className="home-ai__bubble home-ai__bubble--user">Who are the main characters?</div>
             </div>
           </div>
         </div>
